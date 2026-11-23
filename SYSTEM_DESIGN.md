@@ -19,6 +19,7 @@
 | 成長・報酬 | progression.js、drop-system.js、reinforcements.js | EXP・二段階ドロップ・保存RNG・増援 |
 | オーグメント | augments.js、augment-view.js、augment-art.js | 30効果・3択・計算・共通画像付き表示・配信URL |
 | 画面統括 | app.js、index.html、style.css、screens.css、antique-ui.css | 入力・フェイズ表示・ダイアログ停止・描画・保存 |
+| 図鑑 | codex-book.js、codex-book-view.js、codex-opening.js、codex-page-turn.js | 一覧・詳細・背表紙固定の開閉・ページ送り・中断制御 |
 | 共通UI装飾 | gold-ui.js、gold-art.js、art/ui/antique-gold-v1 | 共通アイコン・見出しの別描画・同一階層の外枠接続タブ・通常/または条件の同画像・無移動色変換・反復面と固定角の分離・古金縁・通常操作のグレー面と土台・スクロールの固定端・反復面・種類別全面色・ホバー強調・共通スクロール素材・画像ハッシュ配信 |
 | 指示UI | card-editor.js、editor-scroll.js | ドラッグ／タップ・行ゴースト・再描画前後の位置保持 |
 | 準備予測 | exploration-forecast.js、forecast-view.js | 複製状態の非同期試行、比較表と指示行の診断 |
@@ -229,4 +230,6 @@ floor-info-view.jsのfloorInfoMarkupで準備とClearの次フロア情報を共
 
 図鑑のオーグメント詳細はaugment-view.jsのaugmentCardを共用し、augment-inner-clipで黒い背景をフレーム内側へ切り抜く。フレーム・本文・背景の重なりを個別に制御し、紙面は透明な外周越しに見える。
 
-図鑑一覧は画面高550pxを境に10件／6件へ切り替え、codexBookViewとcodexPageの既定は10件とする。開く待機とCSS遷移は1000ms、閉じる待機とCSS遷移は800msに揃える。動きを減らす設定では1msを維持する。
+図鑑一覧は画面高550pxを境に10件／6件へ切り替え、codexBookViewとcodexPageの既定は10件とする。開閉はcodex-opening.jsのCanvasへ投影し、各1400ms。動きを減らす設定では描画の終点へ即時移動する。tweenの中断時は待機Promiseも解決し、開閉やページめくりを中断しても次の表示に待機が残らない。
+
+codex-opening.jsは表紙・左右の紙を等倍率のテクスチャへ準備し、48分割の三角形メッシュで手前向きの奥行きを投影する。背表紙の全辺は固定。カメラ距離6000の投影で自由端の上下変位を48px以内に収め、固定の表示領域に切り替えず表示する。Canvasは本体の上100pxから配置し、静止時の紙面と同じ基準点へ着地する。開閉中は実際の本文を隠し、完了後にDOMの目次・詳細を表示する。

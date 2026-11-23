@@ -110,3 +110,7 @@ html body #codex-dialog .codex-book-page button:focus-visible{outline:3px solid 
 html body #codex-dialog .book-entry{height:38px;min-height:38px!important;padding:4px 12px!important;line-height:1.2!important}
 #codex-dialog .book-list{gap:4px}
 @media(max-height:550px){html body #codex-dialog .book-entry{height:52px;min-height:52px!important;padding:5px 10px!important}}
+/* Opening surface keeps the same spine as the static book and page turn. */
+#codex-dialog .codex-open-book{transition:none!important;transform:none!important}
+#codex-dialog .is-book-moving .codex-open-book{visibility:hidden;pointer-events:none}
+#codex-dialog #codex-opening{position:absolute;left:0;top:-100px;width:1200px;height:1000px;pointer-events:none;z-index:8}
