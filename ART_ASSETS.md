@@ -47,3 +47,6 @@ art/props/traps-v1/atlas-64.pngを採用。map-traps/v1、64pxセル、横2状�
 ## 図鑑の一体型外装
 
 art/ui/codex-case-v1/continuous-case.pngを表表紙・背・裏表紙に共用。左右の切り出しは同じ寸法・等倍率で、元画像の隣接UVを背の曲面へ連続させる。薄い板・厚い紙束は描画側で分離する。制作条件と画像SHA256は同フォルダのPROMPT.md・format.json・ARTWORK.md。CODEX_ART.caseが配信ハッシュを持つ。既存codex-v2/open-book.pngの紙面質感とページ送り素材は保持する。
+
+## ボス固有技
+art/effects/boss-skills-v1/：封門斬・霧冠の波動・暁門の一撃。新規透過原画と8コマ×3種類のatlas.png、登録JSONと制作条件を保持。各128pxセル・ワールド64px基準、等倍率描画。

@@ -233,3 +233,5 @@ floor-info-view.jsのfloorInfoMarkupで準備とClearの次フロア情報を共
 図鑑一覧は画面高550pxを境に10件／6件へ切り替え、codexBookViewとcodexPageの既定は10件とする。開閉はcodex-opening.jsのCanvasへ投影し、各2000ms。動きを減らす設定では描画の終点へ即時移動する。tweenの中断時は待機Promiseも解決し、開閉やページめくりを中断しても次の表示に待機が残らない。再表示後に届いた古いcloseイベントはdialog.openで判別して無視し、新しい紙面を消さない。
 
 codex-case-layout.jsが一枚外装の切り出し座標、codex-case-model.jsが薄い板厚5・標準紙束56・連続した背・一定長542の紙面を登録座標で定義する。codex-case-textures.jsは元の外装を等倍率で準備し、codex-depth-renderer.jsのWebGL2深度判定で遮蔽する。外装のUVは表表紙端844→背844..744→裏表紙端744、上下16..976を連続させる。内部の半透明画素も不透明な革・紙として深度を書き、外周だけ切り抜く。紙の角と上下端を丸め、露出時の紙束内端を綴じ線x=600へ合わせる。codex-opening.jsは1400×1300の面を1200×1200の表示Canvasへ写し、本体上200pxまでを使う。舞台は1000高の表示領域内で上170pxを基準に置き、紙の持ち上がりと端末全体を等倍率で収める。静止背景も同じ全開面から生成する。開閉中はDOM本文を隠し、完了後に目次・詳細を表示する。WebGL2の初期化失敗・喪失時は別の2D Canvasで同じ素材の静止面を作り、開閉を省略する。画面高550px未満は表示倍率に応じて本文相当12pxを保ち、一覧6行と補助札の省略で見切れを防ぐ。演出状態は保存しない。
+
+ボス固有技はgame-engine.jsの実発動分岐でonSkillEffectへboss-b20／boss-b10／boss-b1のenemyイベントと骸の対象座標を渡す。game stateへ演出情報を保存せず、追加乱数も消費しない。boss-skills-v1/format.jsonの3行登録をupdate-assets.jsで既存SKILL_EFFECT_FORMATへ統合し、既存の読込ゲート・enqueueSkillEffects・drawSkillEffectsで描画する。アトラス下3行は互換用の透明領域。

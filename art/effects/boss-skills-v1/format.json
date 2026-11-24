@@ -1,0 +1,49 @@
+{
+  "format": "boss-skill-effects/v1",
+  "worldTile": 64,
+  "cellSize": 128,
+  "columns": 8,
+  "rows": 6,
+  "usedRows": 3,
+  "image": "atlas.png",
+  "source": "source.png",
+  "durationsMs": [
+    180,
+    180,
+    160,
+    120,
+    200,
+    160,
+    180,
+    220
+  ],
+  "skills": {
+    "boss-b20": {
+      "theme": "boss",
+      "row": 0,
+      "anchor": [
+        64,
+        64
+      ],
+      "placement": "hit"
+    },
+    "boss-b10": {
+      "theme": "boss",
+      "row": 1,
+      "anchor": [
+        64,
+        64
+      ],
+      "placement": "hit"
+    },
+    "boss-b1": {
+      "theme": "boss",
+      "row": 2,
+      "anchor": [
+        64,
+        64
+      ],
+      "placement": "hit"
+    }
+  }
+}

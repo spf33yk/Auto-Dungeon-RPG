@@ -273,6 +273,7 @@ export function tick(s,{onSkillEffect,onTrapEffect,onPickup,onRuleCheck,onRuleAc
     if(skill&&e.hp/e.maxHp<=skill.hpRatio&&distance(e,s.player)<=skill.range&&lineOfSight(s,e,s.player)&&!skillLocked(s,'attackLock',e)){
      e.bossSkillUsed=true;log(s,e.name+'は「'+skill.name+'」を放った。','bad');
      controlledHitHero(s,e,{controlled:false,power:skill.power,skill:true,skillId:e.baseId||e.id});
+     if(onSkillEffect)onSkillEffect({id:e.baseId||e.id,side:'enemy',from:{x:e.x,y:e.y},caster:{x:e.x,y:e.y},targets:[{x:s.player.x,y:s.player.y}]});
      if(s.hp<=0)return;
     }
     else if(distance(e,s.player)===1){if(!skillLocked(s,'attackLock',e))controlledHitHero(s,e,{controlled:false});if(s.hp<=0)return;}

@@ -109,7 +109,7 @@ test('B25 route preserves legacy saves and exposes debug boss techniques',async(
   const boss=s.enemies.find(e=>e.boss),skill=bossSkills[boss.id];
   assert.ok(nextStageHint({...s,floor:s.floor-1}).text.includes(skill.name));
   const before=captureFieldMessages(s);
-  tick(s);
+  const twin=structuredClone(s),fx=[];tick(s,{onSkillEffect:e=>fx.push(e)});tick(twin);assert.deepEqual(s,twin);assert.equal(fx.length,1);assert.equal(fx[0].id,boss.id);assert.equal(fx[0].side,'enemy');assert.deepEqual(fx[0].targets,[{...s.player}]);
   const messages=collectFieldMessages(before,s);
   assert.equal(messages[0].kind,'skill');
   assert.ok(messages[0].text.includes(skill.name));
@@ -118,6 +118,8 @@ test('B25 route preserves legacy saves and exposes debug boss techniques',async(
   assert.ok(s.damageEvents.some(event=>event.skillId===boss.id));
   const loaded=normalizeSave(s);
   assert.equal(loaded.enemies.find(e=>e.boss).bossSkillUsed,true);
+  const repeated=[];tick(loaded,{onSkillEffect:e=>repeated.push(e)});assert.equal(repeated.length,0);
+  const initial=debugJourney(first,basement,true);initial.profile.normalClears=0;const firstFx=[];tick(initial,{onSkillEffect:e=>firstFx.push(e)});assert.equal(firstFx.length,0);
  }
 });
 
