@@ -1,6 +1,6 @@
 # 骸の旅路 ― システム設計書
 
-更新日：2026-11-10。保存v16。現行仕様は[SPEC.md](SPEC.md)、企画は[DESIGN.md](DESIGN.md)。
+更新日：2026-11-24。保存v16。現行仕様は[SPEC.md](SPEC.md)、企画は[DESIGN.md](DESIGN.md)。
 
 ## 1. 構成と責務
 
@@ -84,7 +84,7 @@ openDialog／finishDialogは元のpausedを保持し、他のダイアログが�
 
 ## 8. 指示とセット・報酬の共通化
 
-actor-rules.jsが実行者の対応範囲を定義し、敵はenemy-control.jsの状態と通常AIの周期を共有する。カード条件は実行者へバインド。directive-safety.jsで待機・停滞・1000ターンを検出し、本編と予測の共通tickで適用する。
+actor-rules.jsが実行者の対応範囲を定義し、敵はenemy-control.jsの状態と通常AIの周期を共有する。HP条件はhp-condition.jsでsubject=self／enemyを独立評価。subject未定義だけ従来の実行者へバインドする。敵参照はcanSeeの現在視認・生存・正の最大HPで絞り、ボス優先→マンハッタン距離→Y→Xの順に選ぶ。条件の重複キーはHPだけID＋有効判定対象とし、他はIDのまま。新規HP配置は明示subjectを保存し、既存セーブ・プリセットの未定義subjectは書き換えない。編集UIのsubject変更はreplaceCardRuleで原子的に確定し、不可なら選択値を戻す。予測署名と履歴はorders全体を含むためsubjectを保持する。directive-safety.jsで待機・停滞・1000ターンを検出し、本編と予測の共通tickで適用する。
 
 active-directive.jsが実際のexecutingRuleから番号・対象・条件・効果を整形し、thought-stack内のmemory-quote直前へ表示する。基本AI時は空欄。ログ消去と分離する。
 

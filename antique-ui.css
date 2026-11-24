@@ -608,3 +608,11 @@ body:is(.preparing,.exploring) #hud-top :is(#exp-text,#hp-text){font:400 15px/22
 body:is(.preparing,.exploring) #hud-top :is(.level-vitals,.player-vitals){flex:0 0 220px!important;min-width:220px}body:is(.preparing,.exploring) #hud-top :is(.level-heading,.player-name,#exp-text,#hp-text){white-space:nowrap}
 html body #card-choice-dialog .reward-card-name{top:30%;height:49%;line-height:1}
 html body #card-choice-dialog .reward-card-name{top:28%;height:47%;font-size:13px!important;line-height:1!important}html body #card-choice-dialog .reward-card-rarity{font-size:8px!important}
+/* HP subject uses the existing card's text area without resizing the card or its socket. */
+.fitted-card-editor .card-content .condition-subject-select{pointer-events:auto;position:relative;z-index:5;display:inline-block;flex:0 0 auto;width:3.9em;min-width:0;max-width:3.9em;padding:0;margin:0 1px 0 0;border:0;border-image:none;border-radius:2px;background:#111916;color:#f4dfaa;font:inherit;line-height:1.3;touch-action:manipulation;cursor:pointer}
+.fitted-card-editor .condition-subject-select:focus-visible{outline:2px solid #e5ce8b;outline-offset:1px}
+#prepare-scene .fitted-card-editor .card-content select.condition-subject-select{width:44px;min-width:44px;max-width:44px;flex:0 0 44px;font-size:11px;margin:0 1px 0 0}
+#prepare-scene .fitted-card-editor [data-hp-condition] .card-content input{width:3ch;flex:0 0 3ch}
+#prepare-scene .fitted-card-editor [data-hp-condition] .card-content .condition-value-select{width:13px;flex:0 0 13px;margin:0}
+
+#prepare-scene .fitted-card-editor [data-hp-condition] .card-content{left:28%;width:65%}

@@ -1,3 +1,4 @@
+import{isHpCondition,conditionIdentity,hpConditionMatches,hpConditionName}from'./hp-condition.js';
 import {fixedChestUnlocked} from './story-text.js';
 import{activeOrderCount}from'./order-capacity.js';
 import{DIRECTIVE_LIMITS}from'./directive-safety.js';
@@ -34,13 +35,14 @@ export const actionCards=[
 ];
 export const skillCards=themedSkills.map(c=>({...c,detail:c.detail+' 指示で発動。骸・敵で各階1回を共有。'+(enemySkillReasons[c.id]?' 敵には使用不可：'+enemySkillReasons[c.id]+'。':''),...(c.id==='warp'?{reward:'warp'}:{ability:c.id})}));
 for(const[kind,list]of Object.entries({target:targetCards,condition:conditionCards,action:actionCards,skill:skillCards}))for(const c of list){c.cardKind=kind;c.rarity=cardRarity(kind,c.id);if(!c.detail)c.detail=kind==='target'?'指示を実行する者を選びます。':c.param?`${c.name}を${c.min}〜${c.max}の範囲で指定します。`:'この条件が成立した場合だけ指示を実行します。';}
-const cardDetails={self:'骸を実行者にする。HP条件は骸のHPを参照する。',enemy:'視界内で最も近い通常敵1体を実行者にする。ボスは操作しない。HP条件はその敵のHPを参照し、攻撃は骸へ向かう。','weak-enemy':'視界内の敵を残りHPの低い順に対象にする。','danger-enemy':'視界内の敵を攻撃力の高い順に対象にする。','one-hit':'最も近い視認相手のHPと通常攻撃ダメージを比べ、一撃で倒せる場合だけ実行。スキル倍率は含まない。',visible:'目的地・対象が現在の視界に入っている場合に実行。'};
+const cardDetails={self:'骸を実行者にする。HP条件の初期選択は自分。条件カード内で敵のHPへ切り替えられる。',enemy:'視界内で最も近い通常敵1体を実行者にする。ボスは操作しない。HP条件の初期選択は敵。判定対象は条件カード内で自分／敵へ切り替えられ、攻撃は骸へ向かう。','weak-enemy':'視界内の敵を残りHPの低い順に対象にする。','danger-enemy':'視界内の敵を攻撃力の高い順に対象にする。','one-hit':'最も近い視認相手のHPと通常攻撃ダメージを比べ、一撃で倒せる場合だけ実行。スキル倍率は含まない。',visible:'目的地・対象が現在の視界に入っている場合に実行。'};
+for(const c of conditionCards.filter(isHpCondition))c.detail='条件内の自分／敵でHPの判定対象を選択。敵は視認中のボスを優先し、いなければ最も近い通常敵。敵が見えないときは不成立。行動する者はターゲットカードで指定。';
 for(const c of [...targetCards,...conditionCards])if(cardDetails[c.id])c.detail=cardDetails[c.id];
 export const cardCapacity=s=>4+(s.levels.cardSlots||0);
 export const conditionById=Object.fromEntries(conditionCards.map(c=>[c.id,c]));
 export const effectDefinition=r=>(r.effect?.kind==='skill'?skillCards:actionCards).find(c=>c.id===r.effect?.id);
 export const effectUnlocked=(s,e)=>Boolean(e&&cardOwned(s,e.cardKind||'action',e.id)&&(!e.ability||s.abilities?.includes(e.ability))&&(!e.reward||s.unlockedOrders?.includes(e.reward)));
-export const conditionDefault=id=>{const c=conditionById[id];return {id,...(c.param?{value:c.value}:{})};};
+export const conditionDefault=(id,subject='self')=>{const c=conditionById[id];return {id,...(c.param?{value:c.value}:{}),...(isHpCondition(c)?{subject}:{})};};
 export const createCardRule=(target='self',conditions=[],kind='action',effect='stairs')=>({id:'cards',cards:true,target,conditions:structuredClone(conditions),effect:{kind,id:effect}});
 
 export const FIXED_STAIR_RULE=Object.freeze({id:'cards',cards:true,target:'self',conditions:Object.freeze([]),effect:Object.freeze({kind:'action',id:'stairs'})});
@@ -69,8 +71,8 @@ export function validCardRule(s,input,{requireOwned=true}={}){
  if(!r.cards||!r.effect||!targetCards.some(t=>t.id===r.target)||!['skill','action'].includes(r.effect.kind)||!effect||!actorCanUse(r.target,effect))return false;
  if(requireOwned&&!effectUnlocked(s,effect))return false;
  if(requireOwned&&(!cardOwned(s,'target',r.target)||(Array.isArray(r.conditions)&&r.conditions.some(c=>!c||!cardOwned(s,'condition',c.id)))))return false;
- if(!Array.isArray(r.conditions)||r.conditions.some(c=>!c||(c.or!==undefined&&typeof c.or!=='boolean')||typeof c.id!=='string')||r.conditions.length+2>cardCapacity(s)||new Set(r.conditions.map(c=>c.id)).size!==r.conditions.length)return false;
- return r.conditions.every(c=>{const d=conditionById[c.id];return d&&(!d.param||(Number.isFinite(c.value)&&c.value>=d.min&&c.value<=d.max&&(c.value-d.min)%d.step===0));});
+ if(!Array.isArray(r.conditions)||r.conditions.some(c=>!c||(c.or!==undefined&&typeof c.or!=='boolean')||typeof c.id!=='string')||r.conditions.length+2>cardCapacity(s)||new Set(r.conditions.map(c=>conditionIdentity(c,r.target))).size!==r.conditions.length)return false;
+ return r.conditions.every(c=>{const d=conditionById[c.id];return d&&(c.subject===undefined||isHpCondition(c)&&['self','enemy'].includes(c.subject))&&(!d.param||(Number.isFinite(c.value)&&c.value>=d.min&&c.value<=d.max&&(c.value-d.min)%d.step===0));});
 }
 export function addCardRule(s){if(s.phase!=='prepare'||activeOrderCount(s.orders)>=2+s.levels.commandSlots)return false;s.orders.push(createCardRule());s.mode='custom';return true;}
 export function replaceCardRule(s,index,rule){if(s.phase!=='prepare'||!s.orders[index]||!validCardRule(s,rule)||s.orders[index].disabled===true&&rule.disabled!==true&&activeOrderCount(s.orders)>=2+s.levels.commandSlots)return false;s.orders[index]=legacyToCards(rule);s.mode='custom';return true;}
@@ -91,11 +93,11 @@ function destinations(s,r,ctx){
  return [s.player];
 }
 function match(s,r,subject,destination,ctx){
- const enemy=r.target!=='self',hp=enemy?subject.hp:s.hp,maxHp=enemy?subject.maxHp:ctx.stats(s).maxHp;
+ const enemy=r.target!=='self';
  const test=c=>{
   switch(c.id){
-   case'hp-below':return hp/maxHp*100<=c.value;
-   case'hp-above':return hp/maxHp*100>=c.value;
+   case'hp-below':return hpConditionMatches(s,c,subject,enemy,ctx);
+   case'hp-above':return hpConditionMatches(s,c,subject,enemy,ctx);
    case'visible':return ctx.canSee(s,destination.x,destination.y);
    case'range':return dist(s.player,destination)<=c.value;
    case'turns':return s.steps>=c.value;
@@ -167,7 +169,7 @@ export function chooseCardOrder(s,ctx){
 
 export function describeCardRule(input){
  const r=legacyToCards(input),target=targetCards.find(t=>t.id===r.target)?.name||'？',effect=effectDefinition(r);
- const conditions=r.conditions.map(c=>{const d=conditionById[c.id];if(c.id==='visible')return (r.effect.id==='stairs'?'階段':r.effect.id==='chests'?'宝箱':r.effect.id==='avoid-traps'?'トラップ':r.target==='self'?'対象':'敵')+'が視界内';return d?.param?d.name.replace('指定%',String(c.value)+'%').replace('指定距離',String(c.value)+'マス').replace('指定ターン',String(c.value)+'ターン').replace('指定数',String(c.value)):d?.name||'？';});
+ const conditions=r.conditions.map(c=>{const d=conditionById[c.id];if(isHpCondition(c))return hpConditionName(c,r.target);if(c.id==='visible')return (r.effect.id==='stairs'?'階段':r.effect.id==='chests'?'宝箱':r.effect.id==='avoid-traps'?'トラップ':r.target==='self'?'対象':'敵')+'が視界内';return d?.param?d.name.replace('指定%',String(c.value)+'%').replace('指定距離',String(c.value)+'マス').replace('指定ターン',String(c.value)+'ターン').replace('指定数',String(c.value)):d?.name||'？';});
  return `${target}が、${conditions.length?conditions.map((text,i)=>(i?(r.conditions[i].or?'、または':'、かつ'):'')+text).join('')+(/(?:いる|ある|できる|倒せる)$/.test(conditions.at(-1))?'とき、':'のとき、'):''}${effect?.name||'？'}${r.effect.kind==='skill'?'を発動する':r.effect.id==='wait'?'する':''}。`;
 }
 
