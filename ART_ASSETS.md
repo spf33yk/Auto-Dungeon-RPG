@@ -43,3 +43,7 @@ art/props/traps-v1/atlas-64.pngを採用。map-traps/v1、64pxセル、横2状�
 回復ポーション・記憶の欠片・武器・防具はhost_imageで新規生成し64pxへピクセル仕上げ。回復ポーションと階段は今回描き直し、階段の横向きの上り方向を維持して段差・側面の陰影を強調。現行の宝箱・赤箱・墓石・ひび割れ墓石・旧報酬は縦横比を保って拡縮し再配置。art/props/readable-v1/format.jsonにセル・別名・足元・色数を定義。原画はローカルoutput/object-icons-20261108-r1/、軽量なアトラス・プロンプト・SHA256のみGitへ保持。床・壁、主人公・敵、罠6種の採用素材は変更しない。
 
 霧はfog-effect.jsによる手続き描画で追加画像なし。敵の2px待機はenemies/v2の既存64pxセルを上半身／固定足元へ分けて等倍率描画する。原画と配信アトラスは変更せず、比較GIFはローカルoutputだけに保持する。
+
+## 図鑑の一体型外装
+
+art/ui/codex-case-v1/continuous-case.pngを表表紙・背・裏表紙に共用。左右の切り出しは同じ寸法・等倍率で、元画像の隣接UVを背の曲面へ連続させる。薄い板・厚い紙束は描画側で分離する。制作条件と画像SHA256は同フォルダのPROMPT.md・format.json・ARTWORK.md。CODEX_ART.caseが配信ハッシュを持つ。既存codex-v2/open-book.pngの紙面質感とページ送り素材は保持する。

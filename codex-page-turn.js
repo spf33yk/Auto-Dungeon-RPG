@@ -2,7 +2,7 @@
 export const CODEX_TURN_DURATION=383.334;
 export function createCodexPageTurn(ctx,sheet){
 // Native timestamps measured from six turns in the user-uploaded MP4; median cycle 383.334ms.
-const TRACE_DURATION=383.334,TRACE_ANCHOR={x:600,y:184,w:540,h:710};
+const TRACE_DURATION=383.334,TRACE_ANCHOR={x:600,y:179,w:542,h:710};
 const TRACE_POSES=[
 {at:50,tl:[.06,-.04],tr:[.94,.04],br:[.96,.98],bl:[.08,.93],tc:[.12,-.13,.52,.02],rc:[.96,.32,.95,.70],bc:[.78,1.03,.44,.84],lc:[.08,.62,.05,.17],roll:.025},
 {at:100,tl:[.06,-.08],tr:[.76,.02],br:[.78,.94],bl:[.09,.91],tc:[.18,-.18,.38,.02],rc:[.77,.32,.77,.67],bc:[.58,.96,.38,.73],lc:[.09,.61,.05,.18],roll:.045},
@@ -22,9 +22,8 @@ function drawReverseLip(k,index){const points=reverseLipPoints(k,index);ctx.save
 function drawPage(p){ctx.clearRect(0,0,1200,1050);const index=traceIndex(p);if(index<0)return;const k=boundPose(TRACE_POSES[index],index),C=tracePoint(k.br),D=tracePoint(k.bl),B1=tracePoint(k.bc.slice(0,2)),B2=tracePoint(k.bc.slice(2)),r=k.roll*TRACE_ANCHOR.h;ctx.save();ctx.imageSmoothingEnabled=false;
 // A thin, tapered paper edge; no enclosed underside pocket or punched ellipse.
 drawReverseLip(k,index);
-traceFront(k);ctx.save();ctx.clip();ctx.fillStyle='#b8a17c';ctx.fillRect(60,120,1100,850);const pairs=[k.tl,k.tr,k.bl,k.br,k.tc.slice(0,2),k.tc.slice(2),k.rc.slice(0,2),k.rc.slice(2),k.bc.slice(0,2),k.bc.slice(2),k.lc.slice(0,2),k.lc.slice(2)],X=Math.min(...pairs.map(v=>v[0])),Y=Math.min(...pairs.map(v=>v[1])),W=Math.max(...pairs.map(v=>v[0]))-X,H=Math.max(...pairs.map(v=>v[1]))-Y;const ox=600+X*540,oy=184+Y*710;paperTexture(ox-2,oy-2,W*540+4,H*710+4);const grad=ctx.createLinearGradient(ox,0,ox+Math.max(20,W*540),0);grad.addColorStop(0,'#514b3619');grad.addColorStop(.48,'#ffffff00');grad.addColorStop(1,'#514b3624');ctx.fillStyle=grad;ctx.fillRect(60,120,1100,850);ctx.restore();traceFront(k);ctx.strokeStyle='#75684d';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();ctx.save();ctx.globalCompositeOperation='source-atop';const seam=ctx.createLinearGradient(590,0,610,0);seam.addColorStop(0,'#63402b00');seam.addColorStop(.5,'#63402b35');seam.addColorStop(1,'#63402b00');ctx.fillStyle=seam;ctx.fillRect(590,184,20,710);ctx.restore();ctx.beginPath();ctx.moveTo(600,184);ctx.lineTo(600,894);ctx.strokeStyle='#51483135';ctx.lineWidth=1;ctx.stroke();ctx.restore();}
+traceFront(k);ctx.save();ctx.clip();ctx.fillStyle='#b8a17c';ctx.fillRect(60,120,1100,850);const pairs=[k.tl,k.tr,k.bl,k.br,k.tc.slice(0,2),k.tc.slice(2),k.rc.slice(0,2),k.rc.slice(2),k.bc.slice(0,2),k.bc.slice(2),k.lc.slice(0,2),k.lc.slice(2)],X=Math.min(...pairs.map(v=>v[0])),Y=Math.min(...pairs.map(v=>v[1])),W=Math.max(...pairs.map(v=>v[0]))-X,H=Math.max(...pairs.map(v=>v[1]))-Y;const ox=600+X*542,oy=179+Y*710;paperTexture(ox-2,oy-2,W*542+4,H*710+4);const grad=ctx.createLinearGradient(ox,0,ox+Math.max(20,W*542),0);grad.addColorStop(0,'#514b3619');grad.addColorStop(.48,'#ffffff00');grad.addColorStop(1,'#514b3624');ctx.fillStyle=grad;ctx.fillRect(60,120,1100,850);ctx.restore();traceFront(k);ctx.strokeStyle='#75684d';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();ctx.save();ctx.globalCompositeOperation='source-atop';const seam=ctx.createLinearGradient(590,0,610,0);seam.addColorStop(0,'#63402b00');seam.addColorStop(.5,'#63402b35');seam.addColorStop(1,'#63402b00');ctx.fillStyle=seam;ctx.fillRect(590,179,20,710);ctx.restore();ctx.beginPath();ctx.moveTo(600,179);ctx.lineTo(600,889);ctx.strokeStyle='#51483135';ctx.lineWidth=1;ctx.stroke();ctx.restore();}
 function drawPose(idx){drawPage((TRACE_POSES[Math.max(0,Math.min(6,idx))].at+4)/TRACE_DURATION);}
 
 return {draw:(p,reverse=false)=>{ctx.save();if(reverse){ctx.translate(1200,0);ctx.scale(-1,1);}drawPage(p);ctx.restore();},index:traceIndex,pose:i=>boundPose(TRACE_POSES[i],i),duration:TRACE_DURATION};
 }
-

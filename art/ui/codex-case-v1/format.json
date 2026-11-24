@@ -1,0 +1,40 @@
+{
+  "schema": "codex-case/v1",
+  "image": "continuous-case.png",
+  "imageSize": {
+    "width": 1586,
+    "height": 992
+  },
+  "sourcePanels": {
+    "back": {
+      "x": 40,
+      "y": 16,
+      "width": 704,
+      "height": 960
+    },
+    "spine": {
+      "x": 744,
+      "y": 16,
+      "width": 100,
+      "height": 960
+    },
+    "front": {
+      "x": 844,
+      "y": 16,
+      "width": 704,
+      "height": 960
+    }
+  },
+  "display": {
+    "bookWidth": 1200,
+    "bookHeight": 798,
+    "boardThickness": 5,
+    "paperThickness": 56,
+    "animationWidth": 1400,
+    "animationHeight": 1300,
+    "openMs": 2000,
+    "closeMs": 2000
+  },
+  "notes": "UI design coordinates, not world tiles. Identical uniform scaling for both panels. Keep the case as one continuous UV surface.",
+  "sha256": "6f1c3b8ec2ee171fa1198aa563ec12237a28a537c3cae43107eb7d0282077179"
+}

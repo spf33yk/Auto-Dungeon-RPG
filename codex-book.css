@@ -113,4 +113,24 @@ html body #codex-dialog .book-entry{height:38px;min-height:38px!important;paddin
 /* Opening surface keeps the same spine as the static book and page turn. */
 #codex-dialog .codex-open-book{transition:none!important;transform:none!important}
 #codex-dialog .is-book-moving .codex-open-book{visibility:hidden;pointer-events:none}
-#codex-dialog #codex-opening{position:absolute;left:0;top:-100px;width:1200px;height:1000px;pointer-events:none;z-index:8}
+#codex-dialog #codex-opening{position:absolute;left:0;top:-200px;width:1200px;height:1200px;pointer-events:none;z-index:8}
+
+#codex-dialog .codex-open-book::before,#codex-dialog .codex-open-book::after{display:none}
+
+/* Retain readable type in the registered book on short landscape displays. */
+@media(max-height:550px){
+ #codex-dialog .codex-book-page{top:68px;bottom:100px;gap:6px}
+ #codex-dialog .codex-book-page h2{font-size:calc(15px / var(--book-scale))!important}
+ #codex-dialog .codex-book-page p{font-size:calc(12px / var(--book-scale))!important}
+ html body #codex-dialog .book-entry{height:58px;min-height:58px!important;padding:3px 8px!important;font-size:calc(12px / var(--book-scale))!important}
+ #codex-dialog .book-entry small{display:none}
+ #codex-dialog .book-toc button{min-height:calc(40px / var(--book-scale));font-size:calc(13px / var(--book-scale))!important}
+ #codex-dialog .book-filters{gap:5px}
+ #codex-dialog .book-filters label,#codex-dialog .book-filters select{font-size:calc(10px / var(--book-scale))!important}
+ #codex-dialog .book-filters select{max-width:calc(90px / var(--book-scale));padding:3px}
+ #codex-dialog .book-pagination{font-size:calc(11px / var(--book-scale))}
+ #codex-dialog .book-pagination button,#codex-dialog .book-return{font-size:calc(12px / var(--book-scale))!important;padding:5px 10px}
+ #codex-dialog .book-detail .book-meta{font-size:calc(10px / var(--book-scale))!important}
+ #codex-dialog .book-stats{grid-template-columns:1fr;gap:6px}
+ #codex-dialog .book-stats dt,#codex-dialog .book-stats dd{font-size:calc(12px / var(--book-scale))}
+}
