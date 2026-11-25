@@ -12,6 +12,6 @@ export function hpConditionMatches(s,c,actor,actorIsEnemy,ctx){
  const ratio=reference.hp/reference.maxHp*100;return c.id==='hp-below'?ratio<=c.value:ratio>=c.value;
 }
 export function hpConditionName(c,actor='self'){
- const owner=c.subject===undefined?'':hpSubject(c,actor)==='self'?'自分の':'敵の';
+ const owner=hpSubject(c,actor)==='self'?'自分の':'敵の';
  return owner+'HPが'+c.value+'%'+(c.id==='hp-below'?'以下':'以上');
 }
