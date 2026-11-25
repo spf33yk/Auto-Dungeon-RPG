@@ -1,6 +1,6 @@
 # 骸の旅路 ― システム設計書
 
-更新日：2026-11-24。保存v16。現行仕様は[SPEC.md](SPEC.md)、企画は[DESIGN.md](DESIGN.md)。
+更新日：2026-11-25。保存v16。現行仕様は[SPEC.md](SPEC.md)、企画は[DESIGN.md](DESIGN.md)。
 
 ## 1. 構成と責務
 
@@ -114,7 +114,7 @@ TRUE本編、仲間指定、追加アニメーション、実機スマホは残�
 
 app.jsはtick完了後に通知を積み、入場通知中だけ次tickと宝箱・オーグメントの自動表示を抑止する。専用native dialogをマップの実矩形へ位置合わせし、下部HUDの上へ配置。入場ダイアログの閉じるイベントには汎用finishDialogを適用せず、paused／dialogWasPausedを書き換えない。最後の確認でlastを更新しrenderを再実行して報酬表示へ引き継ぐ。resizeで位置を再計算、暗転やぼかしを使わず、prefers-reduced-motion時は▼を動かさない。
 
-スキル通知は別の非モーダルDOMとFIFO列で扱い、active（進行停止）は入場通知列だけを参照する。requestAnimationFrameで表示中の実時間2000msを消費。別ダイアログ・画面非表示時はタイマーを止めるが、スキル列の存在はtick・報酬表示・フォーカス・休止フラグへ影響しない。pointer-events:noneで操作を遮らず、階／旅変更で表示と列をともに破棄する。
+スキル通知は別の非モーダルDOMとFIFO列で扱い、active（進行停止）は入場通知列だけを参照する。requestAnimationFrameで表示中の実時間3200msを消費。別ダイアログ・画面非表示時はタイマーを止めるが、スキル列の存在はtick・報酬表示・フォーカス・休止フラグへ影響しない。pointer-events:noneで操作を遮らず、階／旅変更で表示と列をともに破棄する。
 
 card-editor.jsのfixedInstructionRowsは隣接攻撃・階段探索の読取専用2行を描画する。data-fixed-order領域への配置を拒否し、説明行はs.ordersに格納しない。FIXED_STAIR_RULEとplanHeroTurnの未踏探索で階段探索を構成する。planHeroTurnから非隣接の可視敵への接近フォールバックを削除し、隣接戦闘と能動指示の優先は維持する。
 
@@ -130,7 +130,7 @@ tick(s,{onSkillEffect})は任意の表示用観測者を受け取る。skill-eff
 
 app.jsは発動前に捕捉した敵の参照へイベント座標を対応づけ、skill-effects.jsのUI列へ渡す。各entity描画と同じ補間・presentation offsetを使って身体中心を計算。生存中はその中心、死亡済みは命中座標に元スプライトの中心補正を適用する。主人公の中心はcharacterDrawBoxと同じ等倍率変換。全FXをワールド描画の後へ置き、名前や数値はその上に描く。
 
-skill-effect-art.jsはscripts/update-assets.jsがformat.jsonから生成し、5画像のSHA256付きURLと登録データを一緒に提供する。5枚のアトラスだけを本編へ採用し、原画・試作GIFは配信しない。heroClockで単発1400msを進め、休止では停止、Clear直後の残り再生を許可。動きを減らす時はピーク静止。場面変更でUI列を破棄し、保存へ含めない。
+skill-effect-art.jsはscripts/update-assets.jsがformat.jsonから生成し、5テーマ＋ボスの6画像のSHA256付きURLと登録データを一緒に提供する。6枚のアトラスだけを本編へ採用し、原画・試作GIFは配信しない。heroClockで単発2800msを進め、休止では停止、Clear直後の残り再生を許可。動きを減らす時はピーク静止。場面変更でUI列を破棄し、保存へ含めない。
 
 ## 起動と準備画面の表示
 
@@ -226,7 +226,7 @@ syncPreparationTabFrameの接続マスクは左＋3px・幅−6px。タブ擬似
 
 screen-assets.jsはデコード・映像準備・30秒期限・先読み・キャッシュとscreen-asset-loadingを提供する。installScreenAssetGuardはMutationObserverを1バッチへまとめ、実表示されるimg/videoを監視。複数の準備要求が重なった時は参照カウントで待機を保ち、全要求完了後に次の描画フレームで解除する。失敗は同じモーダルの再試行で処理する。従来のループのdialog[open]判定により探索ターン・字幕を停止する。開始前動画とending-title-transitionはprepareScreenAssetsを明示awaitし、素材準備前にタイマーを登録しない。
 
-floor-info-view.jsのfloorInfoMarkupで準備とClearの次フロア情報を共通描画する。preparationFloorInfoのfloor引数で次階を指定し、状態を変更しない。報酬のテーマはスキルだけ描画し、指示行ではempty指定により空の銘板を維持する。スキル名ポップアップは1800ms、アトラスは1400msで、探索ターン速度は変えない。
+floor-info-view.jsのfloorInfoMarkupで準備とClearの次フロア情報を共通描画する。preparationFloorInfoのfloor引数で次階を指定し、状態を変更しない。報酬のテーマはスキルだけ描画し、指示行ではempty指定により空の銘板を維持する。スキル名ポップアップとアトラスは2800msで、探索ターン速度は変えない。
 
 図鑑のオーグメント詳細はaugment-view.jsのaugmentCardを共用し、augment-inner-clipで黒い背景をフレーム内側へ切り抜く。フレーム・本文・背景の重なりを個別に制御し、紙面は透明な外周越しに見える。
 
@@ -235,3 +235,5 @@ floor-info-view.jsのfloorInfoMarkupで準備とClearの次フロア情報を共
 codex-case-layout.jsが一枚外装の切り出し座標、codex-case-model.jsが薄い板厚5・標準紙束56・連続した背・一定長542の紙面を登録座標で定義する。codex-case-textures.jsは元の外装を等倍率で準備し、codex-depth-renderer.jsのWebGL2深度判定で遮蔽する。外装のUVは表表紙端844→背844..744→裏表紙端744、上下16..976を連続させる。内部の半透明画素も不透明な革・紙として深度を書き、外周だけ切り抜く。紙の角と上下端を丸め、露出時の紙束内端を綴じ線x=600へ合わせる。codex-opening.jsは1400×1300の面を1200×1200の表示Canvasへ写し、本体上200pxまでを使う。舞台は1000高の表示領域内で上170pxを基準に置き、紙の持ち上がりと端末全体を等倍率で収める。静止背景も同じ全開面から生成する。開閉中はDOM本文を隠し、完了後に目次・詳細を表示する。WebGL2の初期化失敗・喪失時は別の2D Canvasで同じ素材の静止面を作り、開閉を省略する。画面高550px未満は表示倍率に応じて本文相当12pxを保ち、一覧6行と補助札の省略で見切れを防ぐ。演出状態は保存しない。
 
 ボス固有技はgame-engine.jsの実発動分岐でonSkillEffectへboss-b20／boss-b10／boss-b1のenemyイベントと骸の対象座標を渡す。game stateへ演出情報を保存せず、追加乱数も消費しない。boss-skills-v1/format.jsonの3行登録をupdate-assets.jsで既存SKILL_EFFECT_FORMATへ統合し、既存の読込ゲート・enqueueSkillEffects・drawSkillEffectsで描画する。アトラス下3行は互換用の透明領域。
+
+boss-techniques.jsが2周目以降の構え・遅延発動・空振り・回復中断を本編と予測で共用する。bossCastはstartedAt／releaseAt／origin／targetを保存し、開始でbossSkillUsedを立てる。継続中は敵の行動周期に依存せず各floor stepsで処理し、通常攻撃・移動を省く。validateSaveで登録技・正しい待機長・床座標・開始steps・使用済みフラグを検査する。ログのboss-warning／boss-skill／boss-cancel分類からfield-messagesが通知を作り、通常のダメージ由来通知との重複を避ける。boss-techniques-view.jsは見えているボスと床に限って予告を描き、照明の後へ置いて視認性を保つ。空振りFXはground参照を持ち、架空の命中やダメージを追加しない。スキル・罠・頭上名はheroClock、通知はheld付き実時間3200msで進め、speedを掛けない。

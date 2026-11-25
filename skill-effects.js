@@ -3,7 +3,7 @@ export function captureEffectActors(s){return s.enemies.map(actor=>({actor,...po
 export function enqueueSkillEffects(active,events,roster,s,time,format){
  const result=[...active];
  const bind=(side,at,from=at)=>side==='hero'?{kind:'hero',at:point(at)}:{kind:'enemy',at:point(at),actor:roster.find(e=>e.x===from.x&&e.y===from.y)?.actor||s.enemies.find(e=>e.x===at.x&&e.y===at.y)};
- for(const event of events){const definition=format.skills[event.id];if(!definition)continue;const attack=definition.placement==='hit'&&event.targets.length,bindings=attack?event.targets.map(at=>bind(event.side==='hero'?'enemy':'hero',at)):[bind(event.side,event.caster,event.from)];for(const target of bindings)result.push({id:event.id,target,time});}
+ for(const event of events){const definition=format.skills[event.id];if(!definition)continue;const attack=definition.placement==='hit'&&event.targets.length,bindings=event.ground?[{kind:'ground',at:point(event.ground)}]:attack?event.targets.map(at=>bind(event.side==='hero'?'enemy':'hero',at)):[bind(event.side,event.caster,event.from)];for(const target of bindings)result.push({id:event.id,target,time});}
  return result;
 }
 export function skillEffectFrame(effect,time,format,{reducedMotion=false}={}){

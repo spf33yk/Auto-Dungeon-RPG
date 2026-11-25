@@ -6,9 +6,9 @@ export const startFloorFor=()=>SHORT_START_FLOOR;
 export const zoneIndexForFloor=floor=>[0,1,3,4,9][Math.max(0,Math.floor((floor-SHORT_START_FLOOR)/5))]??9;
 export const bossForFloor=floor=>minibosses.find(b=>b.basement===NORMAL_FLOORS+1-floor);
 export const bossSkills={
- 'boss-b20':{name:'封門斬',range:1,power:1.25,hpRatio:.75,detail:'HP75%以下で隣接する骸に1.25倍の斬撃。'},
- 'boss-b10':{name:'霧冠の波動',range:2,power:.8,hpRatio:.65,detail:'HP65%以下で見通せる2マス以内の骸に0.8倍の波動。'},
- 'boss-b1':{name:'暁門の一撃',range:1,power:1.5,hpRatio:.35,detail:'HP35%以下で隣接する骸に1.5倍の一撃。'}
+ 'boss-b20':{name:'封門斬',pattern:'tile',chargeTurns:1,range:1,power:1.25,hpRatio:.75,detail:'ボスHP75%以下で1ターン構え、予告床へ1.25倍。離れれば回避。'},
+ 'boss-b10':{name:'霧冠の波動',pattern:'ring',chargeTurns:2,minRange:2,range:3,power:.8,hpRatio:.65,detail:'ボスHP65%以下で2ターン構え、距離2〜3マスへ0.8倍。隣接は安全。'},
+ 'boss-b1':{name:'暁門の一撃',pattern:'burst',chargeTurns:2,range:4,power:1.5,hpRatio:.35,cancelHeroHpRatio:.5,detail:'ボスHP35%以下で2ターン構え、4マス以内へ1.5倍。自分HP50%超で中断。'}
 };
 export const fieldEvents={
  boss:{id:'boss',name:'封印された闘技場',hint:'門番の気配がする。固定の闘技場で門番を倒すまで階段は封印される。'},

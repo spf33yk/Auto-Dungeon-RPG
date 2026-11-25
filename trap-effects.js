@@ -1,7 +1,8 @@
 import {TRAPS} from './traps.js';
 
 const CELL=128,ANCHOR_X=64,ANCHOR_Y=105;
-const effects=Object.fromEntries(TRAPS.map((trap,index)=>[trap.id,{index,duration:trap.id==='mist'?1080:780}]));
+export const TRAP_EFFECT_MS=2400;
+const effects=Object.fromEntries(TRAPS.map((trap,index)=>[trap.id,{index,duration:TRAP_EFFECT_MS}]));
 
 export function trapEffectAlive(event,time){
  return time-event.start<(effects[event.type]?.duration??0);

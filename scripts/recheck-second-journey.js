@@ -1,0 +1,10 @@
+// Reuse a recorded first-journey cohort and re-run every successful profile through the current second journey.
+import fs from'node:fs';import assert from'node:assert/strict';import{dirname}from'node:path';import{execFileSync}from'node:child_process';import{createHash}from'node:crypto';import{simulateAuditRun}from'./verify-clearability.js';
+const input=process.argv[2],out=process.argv[3]||'test-results/boss-balance.json';
+if(!input)throw Error('Usage: node scripts/recheck-second-journey.js baseline.json output.json');
+const old=JSON.parse(fs.readFileSync(input,'utf8'));if(!Array.isArray(old.runs)||!Array.isArray(old.policies)||old.runs.length!==old.samples*old.policies.length)throw Error('Baseline is incomplete');
+const started=performance.now(),commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+const runtimeHashes=Object.fromEntries(fs.readdirSync('.').filter(n=>n.endsWith('.js')&&!n.endsWith('.test.js')).map(n=>[n,createHash('sha256').update(fs.readFileSync(n)).digest('hex')]));
+const firstChecks=[];for(const policy of old.policies){const base=old.runs.find(r=>r.policy===policy),now=simulateAuditRun(base.seed,policy),strip=x=>{const y=structuredClone(x);delete y.seconds;return y;};assert.deepEqual(strip(now),strip(base),'First-journey behavior changed: '+policy);firstChecks.push({policy,seed:base.seed,identical:true});}
+const data={...old,date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo'}).format(new Date()),baseline:commit+' (worktree runtimeHashes)',firstBaseline:old.baseline,firstRuntimeHashes:old.runtimeHashes,runtimeHashes,firstChecks,secondRuns:[]};
+fs.mkdirSync(dirname(out),{recursive:true});for(const base of old.runs.filter(r=>r.phase==='ending')){const r=simulateAuditRun((base.seed+19)%10000000,base.policy,base.profile,{round:2});data.secondRuns.push(r);data.elapsedSeconds=(performance.now()-started)/1000;fs.writeFileSync(out,JSON.stringify(data));console.log(JSON.stringify({done:data.secondRuns.length,policy:r.policy,phase:r.phase,trueEnding:r.trueEnding}));}

@@ -18,7 +18,8 @@ export function collectFieldMessages(before,s){
   if(memory)messages.push(memory);
  }
  if(!before.triggered&&before.house===s.gimmick?.id&&s.gimmick?.triggered&&['monsters','traps'].includes(s.gimmick.id))messages.push({kind:'house',text:s.gimmick.id==='monsters'?'モンスターハウスだ！！':'トラップハウスだ！！'});
- for(const event of s.damageEvents||[]){const skill=bossSkills[event.skillId];if(skill){const actor=s.enemies.find(e=>(e.baseId||e.id)===event.skillId);messages.push({kind:'skill',skill:event.skillId,text:(actor?.name||'ボス')+'が「'+skill.name+'」を発動！'});}}
+ const bossNotices=(s.logs||[]).filter(l=>l.turn===s.turn&&/boss-(warning|skill|cancel)/.test(l.type||'')).reverse();for(const l of bossNotices)messages.push({kind:'skill',text:l.text});
+ if(!bossNotices.length)for(const event of s.damageEvents||[]){const skill=bossSkills[event.skillId];if(skill){const actor=s.enemies.find(e=>(e.baseId||e.id)===event.skillId);messages.push({kind:'skill',skill:event.skillId,text:(actor?.name||'ボス')+'が「'+skill.name+'」を発動！'});}}
  const used=new Set(before.used);
  for(const id of s.themeState?.used||[])if(!used.has(id)&&themedSkillById[id]){const event=s.actorSkillEvent,actor=event?.name===id?s.enemies.find(e=>e.x===event.x&&e.y===event.y):null;const label=s.bossFloor?(actor?.name||'骸')+'が':'';messages.push({kind:'skill',skill:id,text:label+'「'+themedSkillById[id].name+'」を発動！'});used.add(id);}
  return messages;
@@ -33,7 +34,7 @@ export class FieldMessageQueue{
  clear(){this.messages=[];}
 }
 // UI-only queue: no engine, save, RNG or pause-flag mutations.
-export const SKILL_MESSAGE_MS=2000;
+export const SKILL_MESSAGE_MS=3200;
 export const houseEntryReady=(motion,time)=>!motion||time>=motion.time+motion.duration;
 export function fieldMessageLayout(r,hud){
  const top=Number.isFinite(r.top)?r.top:r.bottom-r.height,inset=Math.min(8,r.width*.02),width=Math.max(1,r.width*.76),bottom=Math.max(r.height*.115,hud.height+12),height=Math.max(1,Math.min(Math.max(72,r.height*.14),r.height-bottom-inset)),left=Math.round((r.left+(r.width-width)/2)*1000)/1000,y=Math.max(top+inset,r.bottom-bottom-height);
@@ -127,7 +128,7 @@ export function installFieldMessages({dialog,button,text,skillBox,skillText,host
  willClose.addEventListener('click',advance);
  dialog.addEventListener('cancel',e=>{e.preventDefault();advance();});
  dialog.addEventListener('close',()=>{willMessage=null;if(queue.active){queue.clear();onIdle();}});
- const animate=(time,blocked=false)=>{
+ const animate=(time,blocked=false,paused=false)=>{
   const elapsed=lastTime===null?0:Math.max(0,Math.min(100,time-lastTime));lastTime=time;
   if(dialog.open&&dialog.dataset.kind==='will'&&!willPlayer.full&&!willPage.ownerDocument.hidden){
    if(willIntroRemaining>0){
@@ -142,7 +143,7 @@ export function installFieldMessages({dialog,button,text,skillBox,skillText,host
    }
   }
   if(blocked||queue.active||!skills.active){skillBox.hidden=true;visibility();return;}
-  if(displayed!==skills.current){displayed=skills.current;remaining=SKILL_MESSAGE_MS;}else remaining-=elapsed;
+  if(displayed!==skills.current){displayed=skills.current;remaining=SKILL_MESSAGE_MS;}else if(!paused)remaining-=elapsed;
   if(remaining<=0){skills.advance();displayed=skills.current;remaining=SKILL_MESSAGE_MS;}
   if(!displayed){skillBox.hidden=true;visibility();return;}
   if(skillText.textContent!==displayed.text)skillText.textContent=displayed.text;

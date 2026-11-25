@@ -35,6 +35,7 @@ export function debugJourney(current,basement,second=false){
     boss.hp=Math.max(1,Math.floor(boss.maxHp*.3));
     const adjacent=[[0,1],[0,-1],[1,0],[-1,0]].map(([x,y])=>({x:boss.x+x,y:boss.y+y})).find(p=>state.grid[p.y]?.[p.x]);
     if(adjacent)state.player=adjacent;
+    if(basement===1)state.hp=Math.max(1,Math.floor(stats(state).maxHp*.45));
     state.turn=boss.period-1;
     state.orders=[];
     state.phase='explore';
