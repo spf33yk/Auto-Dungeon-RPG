@@ -1014,3 +1014,4 @@ TRUE ENDの炎に添付SEを5%で追加し、映像の消え際と同じ1.5秒�
 - 同じ本編Canvas描画から実時間を測定。1倍スキル2773ms／デバフ2397ms、4倍スキル2795ms／デバフ2400ms。各フレームの描画端までの値で、1フレーム前後の差がある。Runtime例外なし。証跡output/effect-timing-results.jsonとoutput/effect-timing-demo/。OS音声設定は変更しない。
 - 既存初周400例のうち4方針各1例を再走し全結果一致。成功プロフィール由来の2周目81例は現コードで全て再走し、TRUE END22・打切り0・エラー0。初周の集計は再利用と明記し、今回の再走とruntimeHashesを分けた。CURRENT_BALANCE.md・集計JSON・CSVを更新。固定自動方針であり人間の一般勝率ではない。
 - SPEC・SYSTEM_DESIGN・DESIGN・README・ART_ASSETS・素材登録資料を同期。update-assets.js／--check、カード一覧--check、git diff --check成功。ソース・仕様を同一コミットへ含め、既にローカルコミット済みの図鑑・専用FX・HP判定選択もまとめてGitHub mainへ送信する。公開ゲームの通し走行は未実施で、GitHubのビルド・配信結果を確認する。スマートフォン実機は未確認。既存の未追跡JOURNEY_REVIEW_2026-11-18.mdは対象外。
+- GitHub mainの4b90d41でGame tests（45533102827）とPublish game（45533102810）の成功を確認。公開ゲーム自体の通し走行は未実施。
