@@ -1032,3 +1032,6 @@ TRUE ENDの炎に添付SEを5%で追加し、映像の消え際と同じ1.5秒�
 - 全635テスト成功。音源ハッシュ・QA資料、ロード失敗再試行、音量の即時反映、同音抑制、6音上限／優先度、OFF・0・検証ミュート、resume待ち停止、スキル種別の振り分けを追加検査。
 - CUAで通常の本編コードとメモリ内検証セーブを起動。33/33デコード後のタイトル表示、ロード→準備→図鑑開く／目次→めくる／閉じるのイベント、探索1倍→4倍でsword・hurt・heal・pickup・floor-clearの要求を確認。verify=1で実ボイス0、Runtimeエラー0。検証ページoutput/lumina-game-qa/。聴感とBGMを重ねた実機試聴は未実施。ゲーム状態・OS音声に触れず無音で検証した。
 - SPEC・DESIGN・SYSTEM_DESIGN・README・ART_ASSETS・素材READMEを同期。今後の制作・差し替えはlumina-sfx必須として本ワークツリーと親ルートのAGENTS.mdへ記録。公開走行は音接続変更をローカルで確認したため未実施。GitHubは今回送信していない。未追跡のJOURNEY_REVIEWは対象外。
+
+### Lumina適用版のGitHub反映（2026-11-28）
+- 6db94b7をmainへ送信。Game tests（46051859005）とPublish game（46051859083）の成功を確認。98d9a7cのHP説明と遺書×修正も含む。公開ゲームの通し走行・BGMと重ねた聴感確認は未実施。
