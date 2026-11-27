@@ -1,0 +1,30 @@
+{
+  "id": "mukuro-critical",
+  "name": "会心・連撃",
+  "layers": [
+    {
+      "id": "light-blade-swish",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -2,
+        "space": "dry",
+        "wetness": 0
+      }
+    },
+    {
+      "id": "light-blade-swish",
+      "gain": 0.8,
+      "offsetSec": 0.12,
+      "macros": {
+        "pitchShift": -5,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

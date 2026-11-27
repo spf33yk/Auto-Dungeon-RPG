@@ -1,0 +1,299 @@
+[
+  {
+    "id": "ui-focus",
+    "seconds": 0.05900226757369614,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -18.633691333494365,
+    "rmsDb": -36.69490632145623,
+    "clippedSamples": 0
+  },
+  {
+    "id": "ui-tab",
+    "seconds": 0.13700680272108842,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -10.496894470715969,
+    "rmsDb": -31.31767014400843,
+    "clippedSamples": 0
+  },
+  {
+    "id": "ui-confirm",
+    "seconds": 0.20501133786848072,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -7.4281059569753705,
+    "rmsDb": -28.064276658254798,
+    "clippedSamples": 0
+  },
+  {
+    "id": "ui-back",
+    "seconds": 0.16399092970521542,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -12.551028937256914,
+    "rmsDb": -33.97316181322678,
+    "clippedSamples": 0
+  },
+  {
+    "id": "ui-toggle-on",
+    "seconds": 0.12299319727891156,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -8.592488028779497,
+    "rmsDb": -30.847549944625218,
+    "clippedSamples": 0
+  },
+  {
+    "id": "ui-toggle-off",
+    "seconds": 0.12,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -13.58884951668373,
+    "rmsDb": -30.994206511963224,
+    "clippedSamples": 0
+  },
+  {
+    "id": "ui-slider",
+    "seconds": 0.04900226757369615,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -19.275120396649864,
+    "rmsDb": -35.89066676198143,
+    "clippedSamples": 0
+  },
+  {
+    "id": "card-lift",
+    "seconds": 0.20501133786848072,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -10.361271011248093,
+    "rmsDb": -36.02625748888723,
+    "clippedSamples": 0
+  },
+  {
+    "id": "card-seat",
+    "seconds": 0.18900226757369615,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -8.490441647562205,
+    "rmsDb": -32.686353042355755,
+    "clippedSamples": 0
+  },
+  {
+    "id": "card-reject",
+    "seconds": 0.25299319727891156,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -12.853057899402389,
+    "rmsDb": -33.96559943446498,
+    "clippedSamples": 0
+  },
+  {
+    "id": "reward-select",
+    "seconds": 0.37501133786848073,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -11.259930770733693,
+    "rmsDb": -29.144171770217024,
+    "clippedSamples": 0
+  },
+  {
+    "id": "reroll",
+    "seconds": 0.45099773242630387,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -12.849566084425488,
+    "rmsDb": -29.733888041521553,
+    "clippedSamples": 0
+  },
+  {
+    "id": "book-open",
+    "seconds": 0.78,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -9.809439257281864,
+    "rmsDb": -27.70700355925507,
+    "clippedSamples": 0
+  },
+  {
+    "id": "book-page",
+    "seconds": 0.45099773242630387,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -13.454318320228966,
+    "rmsDb": -29.732740567640086,
+    "clippedSamples": 0
+  },
+  {
+    "id": "book-close",
+    "seconds": 0.34800453514739227,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -13.438114460281657,
+    "rmsDb": -32.21772035585562,
+    "clippedSamples": 0
+  },
+  {
+    "id": "letter",
+    "seconds": 0.45099773242630387,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -12.597251575401238,
+    "rmsDb": -29.730683433224208,
+    "clippedSamples": 0
+  },
+  {
+    "id": "sword",
+    "seconds": 0.34,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -9.008614416469275,
+    "rmsDb": -30.512638862545,
+    "clippedSamples": 0
+  },
+  {
+    "id": "critical",
+    "seconds": 0.46,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -8.669098193748395,
+    "rmsDb": -29.565083714811067,
+    "clippedSamples": 0
+  },
+  {
+    "id": "skill",
+    "seconds": 0.69,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -11.889844580085374,
+    "rmsDb": -24.30662694509455,
+    "clippedSamples": 0
+  },
+  {
+    "id": "hurt",
+    "seconds": 0.58,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -1.1990063488679046,
+    "rmsDb": -24.189800292512874,
+    "clippedSamples": 0
+  },
+  {
+    "id": "guard",
+    "seconds": 0.62,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -6.539991575462659,
+    "rmsDb": -28.093971402617516,
+    "clippedSamples": 0
+  },
+  {
+    "id": "heal",
+    "seconds": 0.83,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -10.447331485233118,
+    "rmsDb": -24.228912268287658,
+    "clippedSamples": 0
+  },
+  {
+    "id": "warp",
+    "seconds": 0.34,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -8.776917927522142,
+    "rmsDb": -27.372533789873295,
+    "clippedSamples": 0
+  },
+  {
+    "id": "trap",
+    "seconds": 1.17,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -14.230301701917522,
+    "rmsDb": -31.316401441238305,
+    "clippedSamples": 0
+  },
+  {
+    "id": "debuff",
+    "seconds": 0.51,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -12.041199826559248,
+    "rmsDb": -25.255948980974637,
+    "clippedSamples": 0
+  },
+  {
+    "id": "pickup",
+    "seconds": 0.34,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -11.685945928728493,
+    "rmsDb": -26.802115350378187,
+    "clippedSamples": 0
+  },
+  {
+    "id": "chest",
+    "seconds": 0.9160090702947846,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -4.26064831618191,
+    "rmsDb": -32.15387469598823,
+    "clippedSamples": 0
+  },
+  {
+    "id": "floor-clear",
+    "seconds": 0.83,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -9.309141560791508,
+    "rmsDb": -25.866139669024637,
+    "clippedSamples": 0
+  },
+  {
+    "id": "boss-charge",
+    "seconds": 0.83,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -11.276420822461596,
+    "rmsDb": -24.515591279417464,
+    "clippedSamples": 0
+  },
+  {
+    "id": "boss-b20",
+    "seconds": 0.77,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -8.493260140209006,
+    "rmsDb": -29.762664232434602,
+    "clippedSamples": 0
+  },
+  {
+    "id": "boss-b10",
+    "seconds": 1.1,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -7.3424994384180176,
+    "rmsDb": -25.48663274263507,
+    "clippedSamples": 0
+  },
+  {
+    "id": "boss-b1",
+    "seconds": 0.93,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -6.806883881454038,
+    "rmsDb": -24.641146912722135,
+    "clippedSamples": 0
+  },
+  {
+    "id": "boss-cancel",
+    "seconds": 0.87,
+    "sampleRate": 44100,
+    "channels": 1,
+    "peakDb": -16.198566430741014,
+    "rmsDb": -29.428149434114136,
+    "clippedSamples": 0
+  }
+]

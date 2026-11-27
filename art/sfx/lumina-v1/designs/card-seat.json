@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-card-seat",
+  "name": "カードが土台にはまる",
+  "layers": [
+    {
+      "id": "inventory-magnet-seat",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -4,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

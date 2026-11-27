@@ -27,7 +27,7 @@
 | 視界・地図 | map-view.js、map-discovery.js、scene-lighting.js、scene-depth.js | 追従カメラ・入室式地図・明暗・足元ソート |
 | 素材描画 | skill-effects.js、character-animation.js、terrain-view.js、wall-tileset.js、entrance-view.js、prop-view.js、readable-props.js、enemy-view.js | 形式検証・セル切出し・統合壁・小物・敵HP表示 |
 | 演出 | awakening.js、normal-ending.js、subtitle-player.js、opening.js、thought-view.js、story-text.js、damage-view.js、log-visibility.js、field-messages.js | 回想・終了・文字送り・タイトル版・思考・ダメージ・5秒ログ |
-| 音 | scene-music.js、app.js | 場面BGM・ループ・音量・ブラウザの再生許可、Web Audio効果音 |
+| 音 | scene-music.js、game-sfx.js、sfx-assets.js、app.js | 場面BGM・ループ・音量・ブラウザの再生許可、Web Audio効果音 |
 | 検証 | *.test.js、test-support/ | Node標準テスト。画面確認は隔離したローカル保存で実施 |
 
 ## 2. 状態と遷移
@@ -237,3 +237,6 @@ codex-case-layout.jsが一枚外装の切り出し座標、codex-case-model.js�
 ボス固有技はgame-engine.jsの実発動分岐でonSkillEffectへboss-b20／boss-b10／boss-b1のenemyイベントと骸の対象座標を渡す。game stateへ演出情報を保存せず、追加乱数も消費しない。boss-skills-v1/format.jsonの3行登録をupdate-assets.jsで既存SKILL_EFFECT_FORMATへ統合し、既存の読込ゲート・enqueueSkillEffects・drawSkillEffectsで描画する。アトラス下3行は互換用の透明領域。
 
 boss-techniques.jsが2周目以降の構え・遅延発動・空振り・回復中断を本編と予測で共用する。bossCastはstartedAt／releaseAt／origin／targetを保存し、開始でbossSkillUsedを立てる。継続中は敵の行動周期に依存せず各floor stepsで処理し、通常攻撃・移動を省く。validateSaveで登録技・正しい待機長・床座標・開始steps・使用済みフラグを検査する。ログのboss-warning／boss-skill／boss-cancel分類からfield-messagesが通知を作り、通常のダメージ由来通知との重複を避ける。boss-techniques-view.jsは見えているボスと床に限って予告を描き、照明の後へ置いて視認性を保つ。空振りFXはground参照を持ち、架空の命中やダメージを追加しない。スキル・罠・頭上名はheroClock、通知はheld付き実時間3200msで進め、speedを掛けない。
+
+## 効果音の接続
+GameSfxがハッシュ付きWAVを起動時にfetch・AudioContext.decodeAudioDataで準備する。playは設定・検証・可視状態を確認し、100msの同音抑制と6ボイスの優先度制御を行う。1音ごとのBufferSource/Gainを使い、endedで切断。停止時はepochを進め、resume待ちの古い再生も無効にする。UIは共通操作音と成功イベントを分け、codex-book・tactics-ui・card-editorは任意onSoundコールバックを受ける。判定・乱数・保存処理には接続しない。詳しい対応とゲインはSPECとart/sfx/lumina-v1/README.md。

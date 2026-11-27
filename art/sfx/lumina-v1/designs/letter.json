@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-letter",
+  "name": "古びた遺書を広げる",
+  "layers": [
+    {
+      "id": "book-page-turn",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -5,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

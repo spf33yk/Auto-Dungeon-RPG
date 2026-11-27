@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-card-lift",
+  "name": "カードを持ち上げる",
+  "layers": [
+    {
+      "id": "menu-item-lifted-for-dragging",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -3,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-ui-slider",
+  "name": "音量等の目盛り",
+  "layers": [
+    {
+      "id": "settings-slider-knurled-index",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -3,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

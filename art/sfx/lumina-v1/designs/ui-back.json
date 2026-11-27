@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-ui-back",
+  "name": "戻る・閉じる",
+  "layers": [
+    {
+      "id": "settings-back-suede-release",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -3,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

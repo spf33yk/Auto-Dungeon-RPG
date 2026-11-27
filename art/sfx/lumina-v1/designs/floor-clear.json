@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-floor-clear",
+  "name": "階の踏破",
+  "layers": [
+    {
+      "id": "rune-puzzle-solved",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -3,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "mukuro-boss-cancel",
+  "name": "回復で大技を中断",
+  "layers": [
+    {
+      "id": "settings-back-suede-release",
+      "gain": 0.5,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -4,
+        "space": "dry",
+        "wetness": 0
+      }
+    },
+    {
+      "id": "healing-spell-bloom",
+      "gain": 0.6,
+      "offsetSec": 0.04,
+      "macros": {
+        "pitchShift": -5,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-boss-b10",
+  "name": "霧冠の波動",
+  "layers": [
+    {
+      "id": "frost-spell-cast",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -7,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

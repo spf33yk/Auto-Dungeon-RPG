@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-sword",
+  "name": "通常攻撃",
+  "layers": [
+    {
+      "id": "light-blade-swish",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -3,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

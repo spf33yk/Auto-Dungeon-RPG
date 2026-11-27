@@ -1,0 +1,2551 @@
+{
+  "version": 1,
+  "status": "ゲーム採用",
+  "created": "2026-11-28",
+  "studio": "Lumina SFX 1.5.0",
+  "cues": [
+    {
+      "id": "ui-focus",
+      "label": "選択位置の移動",
+      "group": "UI",
+      "file": "mukuro-ui-focus.wav",
+      "design": "designs/ui-focus.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-ui-focus",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-ui-focus.wav",
+        "format": "wav",
+        "isolation": "isolated",
+        "masterSha256": "2bba866894a14e481f8fd7085fa6a720cd803cba21e2ed2ba0b7dc404a2fe248",
+        "sha256": "2bba866894a14e481f8fd7085fa6a720cd803cba21e2ed2ba0b7dc404a2fe248",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Normal click",
+            "author": "Breviceps",
+            "url": "https://freesound.org/people/Breviceps/sounds/448086/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "settings-focus-felt-tick",
+          "name": "Felt tick · settings focus",
+          "category": "Footsteps & UI",
+          "revision": 2,
+          "editorialAction": "focus",
+          "isolation": "isolated",
+          "markers": {
+            "focus": 0
+          },
+          "contains": [
+            "felt-lined focus tick"
+          ],
+          "perspective": "local interface",
+          "collection": "Tactile menus",
+          "tags": [
+            "menu",
+            "ui",
+            "focus",
+            "hover",
+            "navigation",
+            "quiet",
+            "rapid",
+            "scroll",
+            "felt",
+            "tick"
+          ],
+          "loopable": false,
+          "durationSec": 0.059,
+          "params": {
+            "pressure": {
+              "label": "Finger pressure",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -32,
+          "mixRole": "interface",
+          "recording": {
+            "title": "Normal click",
+            "author": "Breviceps",
+            "url": "https://freesound.org/people/Breviceps/sounds/448086/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/settings-focus-felt-tick.ts"
+        }
+      ],
+      "duration": 0.05900226757369614
+    },
+    {
+      "id": "ui-tab",
+      "label": "タブの切り替え",
+      "group": "UI",
+      "file": "mukuro-ui-tab.wav",
+      "design": "designs/ui-tab.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-ui-tab",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-ui-tab.wav",
+        "format": "wav",
+        "isolation": "isolated",
+        "masterSha256": "ed1b6efd8dba6b2a61437ea21f27a381204c72a26a0eb16aed920ec3a6726639",
+        "sha256": "ed1b6efd8dba6b2a61437ea21f27a381204c72a26a0eb16aed920ec3a6726639",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Light Switch ON / OFF",
+            "author": "FillSoko",
+            "url": "https://freesound.org/people/FillSoko/sounds/257958/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "settings-tab-walnut-detent",
+          "name": "Walnut detent · switch settings tab",
+          "category": "Footsteps & UI",
+          "revision": 2,
+          "editorialAction": "tab",
+          "isolation": "isolated",
+          "markers": {
+            "seat": 0.028
+          },
+          "contains": [
+            "walnut contact and cushioned detent"
+          ],
+          "perspective": "local interface",
+          "collection": "Tactile menus",
+          "tags": [
+            "menu",
+            "ui",
+            "settings",
+            "tabs",
+            "switch",
+            "selection",
+            "click",
+            "wood",
+            "warm",
+            "tactile"
+          ],
+          "loopable": false,
+          "durationSec": 0.137,
+          "params": {
+            "pressure": {
+              "label": "Finger pressure",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -26,
+          "mixRole": "interface",
+          "recording": {
+            "title": "Light Switch ON / OFF",
+            "author": "FillSoko",
+            "url": "https://freesound.org/people/FillSoko/sounds/257958/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/settings-tab-walnut-detent.ts"
+        }
+      ],
+      "duration": 0.13700680272108842
+    },
+    {
+      "id": "ui-confirm",
+      "label": "決定・適用",
+      "group": "UI",
+      "file": "mukuro-ui-confirm.wav",
+      "design": "designs/ui-confirm.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-ui-confirm",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-ui-confirm.wav",
+        "format": "wav",
+        "isolation": "isolated",
+        "masterSha256": "9c0c6df51a148e2701c4d6d354d1dd241e4ff7a0216cdb81f45c92486375082e",
+        "sha256": "9c0c6df51a148e2701c4d6d354d1dd241e4ff7a0216cdb81f45c92486375082e",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Light Switch ON / OFF",
+            "author": "FillSoko",
+            "url": "https://freesound.org/people/FillSoko/sounds/257958/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "settings-apply-overcentre-latch",
+          "name": "Over-centre latch · apply changes",
+          "category": "Footsteps & UI",
+          "revision": 2,
+          "editorialAction": "confirm",
+          "isolation": "isolated",
+          "markers": {
+            "commit": 0.071
+          },
+          "contains": [
+            "over-centre travel and damped latch"
+          ],
+          "perspective": "local interface",
+          "collection": "Tactile menus",
+          "tags": [
+            "menu",
+            "ui",
+            "settings",
+            "apply",
+            "commit",
+            "save",
+            "confirm",
+            "changes",
+            "firm",
+            "latch"
+          ],
+          "loopable": false,
+          "durationSec": 0.205,
+          "params": {
+            "pressure": {
+              "label": "Finger pressure",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -24,
+          "mixRole": "interface",
+          "recording": {
+            "title": "Light Switch ON / OFF",
+            "author": "FillSoko",
+            "url": "https://freesound.org/people/FillSoko/sounds/257958/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/settings-apply-overcentre-latch.ts"
+        }
+      ],
+      "duration": 0.20501133786848072
+    },
+    {
+      "id": "ui-back",
+      "label": "戻る・閉じる",
+      "group": "UI",
+      "file": "mukuro-ui-back.wav",
+      "design": "designs/ui-back.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-ui-back",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-ui-back.wav",
+        "format": "wav",
+        "isolation": "isolated",
+        "masterSha256": "b6d9048ea2977b0290672d84a6771846b8f61ffee2bd2107f2d486ad7b4b1ee1",
+        "sha256": "b6d9048ea2977b0290672d84a6771846b8f61ffee2bd2107f2d486ad7b4b1ee1",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "SWITCH BUTTON PRESSING.wav",
+            "author": "EricsSoundschmiede",
+            "url": "https://freesound.org/people/EricsSoundschmiede/sounds/457411/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "settings-back-suede-release",
+          "name": "Suede release · back to parent",
+          "category": "Footsteps & UI",
+          "revision": 2,
+          "editorialAction": "back",
+          "isolation": "isolated",
+          "markers": {
+            "release": 0.05
+          },
+          "contains": [
+            "suede brush and low release"
+          ],
+          "perspective": "local interface",
+          "collection": "Tactile menus",
+          "tags": [
+            "menu",
+            "ui",
+            "settings",
+            "back",
+            "return",
+            "cancel",
+            "submenu",
+            "suede",
+            "soft",
+            "release"
+          ],
+          "loopable": false,
+          "durationSec": 0.164,
+          "params": {
+            "pressure": {
+              "label": "Finger pressure",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -28,
+          "mixRole": "interface",
+          "recording": {
+            "title": "SWITCH BUTTON PRESSING.wav",
+            "author": "EricsSoundschmiede",
+            "url": "https://freesound.org/people/EricsSoundschmiede/sounds/457411/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/settings-back-suede-release.ts"
+        }
+      ],
+      "duration": 0.16399092970521542
+    },
+    {
+      "id": "ui-toggle-on",
+      "label": "設定オン",
+      "group": "UI",
+      "file": "mukuro-ui-toggle-on.wav",
+      "design": "designs/ui-toggle-on.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-ui-toggle-on",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-ui-toggle-on.wav",
+        "format": "wav",
+        "isolation": "isolated",
+        "masterSha256": "6e4fbecb218f744fc688b7099cec32782afaa970cb45ec99d1da4ec29888422d",
+        "sha256": "6e4fbecb218f744fc688b7099cec32782afaa970cb45ec99d1da4ec29888422d",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Light Switch On Off.flac",
+            "author": "qubodup",
+            "url": "https://freesound.org/people/qubodup/sounds/183994/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "settings-toggle-engage-brass",
+          "name": "Brass rocker · toggle on",
+          "category": "Footsteps & UI",
+          "revision": 2,
+          "editorialAction": "toggle",
+          "isolation": "isolated",
+          "markers": {
+            "seat": 0.033
+          },
+          "contains": [
+            "rocker travel and brass snap"
+          ],
+          "perspective": "local interface",
+          "collection": "Tactile menus",
+          "tags": [
+            "menu",
+            "ui",
+            "settings",
+            "toggle",
+            "on",
+            "enable",
+            "switch",
+            "brass",
+            "snap"
+          ],
+          "loopable": false,
+          "durationSec": 0.123,
+          "params": {
+            "pressure": {
+              "label": "Finger pressure",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -26,
+          "mixRole": "interface",
+          "recording": {
+            "title": "Light Switch On Off.flac",
+            "author": "qubodup",
+            "url": "https://freesound.org/people/qubodup/sounds/183994/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/settings-toggle-engage-brass.ts"
+        }
+      ],
+      "duration": 0.12299319727891156
+    },
+    {
+      "id": "ui-toggle-off",
+      "label": "設定オフ",
+      "group": "UI",
+      "file": "mukuro-ui-toggle-off.wav",
+      "design": "designs/ui-toggle-off.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-ui-toggle-off",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-ui-toggle-off.wav",
+        "format": "wav",
+        "isolation": "isolated",
+        "masterSha256": "0986c7106c50a8fb540e1a0abaec3b9a38f9406813a2f1f54d3c7099b8ba820d",
+        "sha256": "0986c7106c50a8fb540e1a0abaec3b9a38f9406813a2f1f54d3c7099b8ba820d",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Light Switch ON / OFF",
+            "author": "FillSoko",
+            "url": "https://freesound.org/people/FillSoko/sounds/257958/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "settings-toggle-off-cork",
+          "name": "Cork stop · toggle off",
+          "category": "Footsteps & UI",
+          "revision": 2,
+          "editorialAction": "toggle",
+          "isolation": "isolated",
+          "markers": {
+            "seat": 0.041
+          },
+          "contains": [
+            "muted rocker and cork seat"
+          ],
+          "perspective": "local interface",
+          "collection": "Tactile menus",
+          "tags": [
+            "menu",
+            "ui",
+            "settings",
+            "toggle",
+            "off",
+            "disable",
+            "switch",
+            "cork",
+            "muted"
+          ],
+          "loopable": false,
+          "durationSec": 0.12,
+          "params": {
+            "pressure": {
+              "label": "Finger pressure",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -28,
+          "mixRole": "interface",
+          "recording": {
+            "title": "Light Switch ON / OFF",
+            "author": "FillSoko",
+            "url": "https://freesound.org/people/FillSoko/sounds/257958/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/settings-toggle-off-cork.ts"
+        }
+      ],
+      "duration": 0.12
+    },
+    {
+      "id": "ui-slider",
+      "label": "音量等の目盛り",
+      "group": "UI",
+      "file": "mukuro-ui-slider.wav",
+      "design": "designs/ui-slider.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-ui-slider",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-ui-slider.wav",
+        "format": "wav",
+        "isolation": "isolated",
+        "masterSha256": "9d471f85a76fd10e82cfb71a1bd6d57aea34e4ba40cfd820df7f5ac7e0fd988b",
+        "sha256": "9d471f85a76fd10e82cfb71a1bd6d57aea34e4ba40cfd820df7f5ac7e0fd988b",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Normal click",
+            "author": "Breviceps",
+            "url": "https://freesound.org/people/Breviceps/sounds/448086/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "settings-slider-knurled-index",
+          "name": "Knurled dial · slider step",
+          "category": "Footsteps & UI",
+          "revision": 2,
+          "editorialAction": "scroll",
+          "isolation": "isolated",
+          "markers": {
+            "step": 0
+          },
+          "contains": [
+            "single fine dial increment"
+          ],
+          "perspective": "local interface",
+          "collection": "Tactile menus",
+          "tags": [
+            "menu",
+            "ui",
+            "settings",
+            "slider",
+            "notch",
+            "step",
+            "dial",
+            "index",
+            "single",
+            "fine",
+            "increment"
+          ],
+          "loopable": false,
+          "durationSec": 0.049,
+          "params": {
+            "pressure": {
+              "label": "Finger pressure",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -32,
+          "mixRole": "interface",
+          "recording": {
+            "title": "Normal click",
+            "author": "Breviceps",
+            "url": "https://freesound.org/people/Breviceps/sounds/448086/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/settings-slider-knurled-index.ts"
+        }
+      ],
+      "duration": 0.04900226757369615
+    },
+    {
+      "id": "card-lift",
+      "label": "カードを持ち上げる",
+      "group": "カード",
+      "file": "mukuro-card-lift.wav",
+      "design": "designs/card-lift.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-card-lift",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-card-lift.wav",
+        "format": "wav",
+        "isolation": "isolated",
+        "masterSha256": "e4b9b268826843af34ce9a1f7c38e9373eb5880b707257b5b770cfe7910cc781",
+        "sha256": "e4b9b268826843af34ce9a1f7c38e9373eb5880b707257b5b770cfe7910cc781",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Keyboard typing",
+            "author": "Breviceps",
+            "url": "https://freesound.org/people/Breviceps/sounds/447909/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "menu-item-lifted-for-dragging",
+          "name": "Menu item lifted for dragging",
+          "category": "Sci-Fi & UI",
+          "revision": 2,
+          "editorialAction": "grab",
+          "isolation": "isolated",
+          "markers": {
+            "contact": 0
+          },
+          "contains": [
+            "device contact"
+          ],
+          "perspective": "close and dry",
+          "collection": "Interface · Tactile decisions",
+          "tags": [
+            "ui",
+            "menu",
+            "drag",
+            "handle",
+            "grab",
+            "pickup",
+            "lift",
+            "soft"
+          ],
+          "loopable": false,
+          "durationSec": 0.205,
+          "params": {
+            "pressure": {
+              "label": "Pressure",
+              "min": 0,
+              "max": 1,
+              "default": 0.52
+            }
+          },
+          "targetRmsDbfs": -29,
+          "mixRole": "interface",
+          "recording": {
+            "title": "Keyboard typing",
+            "author": "Breviceps",
+            "url": "https://freesound.org/people/Breviceps/sounds/447909/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/menu-item-lifted-for-dragging.ts"
+        }
+      ],
+      "duration": 0.20501133786848072
+    },
+    {
+      "id": "card-seat",
+      "label": "カードが土台にはまる",
+      "group": "カード",
+      "file": "mukuro-card-seat.wav",
+      "design": "designs/card-seat.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-card-seat",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-card-seat.wav",
+        "format": "wav",
+        "isolation": "isolated",
+        "masterSha256": "2a3cba0c5d33499e4bb64c710909e74fafb6255180c78eee80a7d163f49e11d8",
+        "sha256": "2a3cba0c5d33499e4bb64c710909e74fafb6255180c78eee80a7d163f49e11d8",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "SWITCH BUTTON PRESSING.wav",
+            "author": "EricsSoundschmiede",
+            "url": "https://freesound.org/people/EricsSoundschmiede/sounds/457411/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "inventory-magnet-seat",
+          "name": "Magnetic seat · inventory drop",
+          "category": "Footsteps & UI",
+          "revision": 2,
+          "editorialAction": "drop",
+          "isolation": "isolated",
+          "markers": {
+            "seat": 0.061
+          },
+          "contains": [
+            "fabric drag and magnetic seat"
+          ],
+          "perspective": "local interface",
+          "collection": "Tactile menus",
+          "tags": [
+            "menu",
+            "ui",
+            "inventory",
+            "drag",
+            "drop",
+            "valid",
+            "slot",
+            "magnet",
+            "magnetic",
+            "seat"
+          ],
+          "loopable": false,
+          "durationSec": 0.189,
+          "params": {
+            "pressure": {
+              "label": "Finger pressure",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -26,
+          "mixRole": "interface",
+          "recording": {
+            "title": "SWITCH BUTTON PRESSING.wav",
+            "author": "EricsSoundschmiede",
+            "url": "https://freesound.org/people/EricsSoundschmiede/sounds/457411/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/inventory-magnet-seat.ts"
+        }
+      ],
+      "duration": 0.18900226757369615
+    },
+    {
+      "id": "card-reject",
+      "label": "配置できない・警告",
+      "group": "カード",
+      "file": "mukuro-card-reject.wav",
+      "design": "designs/card-reject.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-card-reject",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-card-reject.wav",
+        "format": "wav",
+        "isolation": "isolated",
+        "masterSha256": "56e06f52e4b33d0b039ac28f92aa341f30063299d0344ea89906ec24d630dd18",
+        "sha256": "56e06f52e4b33d0b039ac28f92aa341f30063299d0344ea89906ec24d630dd18",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "SWITCH BUTTON PRESSING.wav",
+            "author": "EricsSoundschmiede",
+            "url": "https://freesound.org/people/EricsSoundschmiede/sounds/457411/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "settings-list-edge-felt-bumper",
+          "name": "Felt bumper · end of list",
+          "category": "Footsteps & UI",
+          "revision": 2,
+          "editorialAction": "disabled",
+          "isolation": "isolated",
+          "markers": {
+            "stop": 0.059
+          },
+          "contains": [
+            "damped double bumper contact"
+          ],
+          "perspective": "local interface",
+          "collection": "Tactile menus",
+          "tags": [
+            "menu",
+            "ui",
+            "settings",
+            "list",
+            "boundary",
+            "limit",
+            "end",
+            "blocked",
+            "soft",
+            "stop"
+          ],
+          "loopable": false,
+          "durationSec": 0.143,
+          "params": {
+            "pressure": {
+              "label": "Finger pressure",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -29,
+          "mixRole": "interface",
+          "recording": {
+            "title": "SWITCH BUTTON PRESSING.wav",
+            "author": "EricsSoundschmiede",
+            "url": "https://freesound.org/people/EricsSoundschmiede/sounds/457411/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/settings-list-edge-felt-bumper.ts"
+        },
+        {
+          "id": "settings-list-edge-felt-bumper",
+          "name": "Felt bumper · end of list",
+          "category": "Footsteps & UI",
+          "revision": 2,
+          "editorialAction": "disabled",
+          "isolation": "isolated",
+          "markers": {
+            "stop": 0.059
+          },
+          "contains": [
+            "damped double bumper contact"
+          ],
+          "perspective": "local interface",
+          "collection": "Tactile menus",
+          "tags": [
+            "menu",
+            "ui",
+            "settings",
+            "list",
+            "boundary",
+            "limit",
+            "end",
+            "blocked",
+            "soft",
+            "stop"
+          ],
+          "loopable": false,
+          "durationSec": 0.143,
+          "params": {
+            "pressure": {
+              "label": "Finger pressure",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -29,
+          "mixRole": "interface",
+          "recording": {
+            "title": "SWITCH BUTTON PRESSING.wav",
+            "author": "EricsSoundschmiede",
+            "url": "https://freesound.org/people/EricsSoundschmiede/sounds/457411/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/settings-list-edge-felt-bumper.ts"
+        }
+      ],
+      "duration": 0.25299319727891156
+    },
+    {
+      "id": "reward-select",
+      "label": "報酬・オーグメントの決定",
+      "group": "報酬",
+      "file": "mukuro-reward-select.wav",
+      "design": "designs/reward-select.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-reward-select",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-reward-select.wav",
+        "format": "wav",
+        "masterSha256": "138986bbdcfe7a8dd8a07cf15387a7a50f83ecef370fed301b75cafe1ec554dd",
+        "sha256": "138986bbdcfe7a8dd8a07cf15387a7a50f83ecef370fed301b75cafe1ec554dd",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Light Switch On Off.flac",
+            "author": "qubodup",
+            "url": "https://freesound.org/people/qubodup/sounds/183994/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "settings-toggle-engage-brass",
+          "name": "Brass rocker · toggle on",
+          "category": "Footsteps & UI",
+          "revision": 2,
+          "editorialAction": "toggle",
+          "isolation": "isolated",
+          "markers": {
+            "seat": 0.033
+          },
+          "contains": [
+            "rocker travel and brass snap"
+          ],
+          "perspective": "local interface",
+          "collection": "Tactile menus",
+          "tags": [
+            "menu",
+            "ui",
+            "settings",
+            "toggle",
+            "on",
+            "enable",
+            "switch",
+            "brass",
+            "snap"
+          ],
+          "loopable": false,
+          "durationSec": 0.123,
+          "params": {
+            "pressure": {
+              "label": "Finger pressure",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -26,
+          "mixRole": "interface",
+          "recording": {
+            "title": "Light Switch On Off.flac",
+            "author": "qubodup",
+            "url": "https://freesound.org/people/qubodup/sounds/183994/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/settings-toggle-engage-brass.ts"
+        },
+        {
+          "id": "crystal-pickup-tick",
+          "name": "Crystal Pickup Tick",
+          "category": "Sci-Fi & UI",
+          "collection": "Fantasy · Spells & Pickups",
+          "tags": [
+            "gem",
+            "crystal",
+            "pickup",
+            "rewards"
+          ],
+          "loopable": false,
+          "durationSec": 0.34,
+          "params": {
+            "bloom": {
+              "label": "Bloom",
+              "min": 0,
+              "max": 1,
+              "default": 0.58
+            }
+          },
+          "targetRmsDbfs": -23,
+          "channels": 1,
+          "file": "recipes/crystal-pickup-tick.ts"
+        }
+      ],
+      "duration": 0.37501133786848073
+    },
+    {
+      "id": "reroll",
+      "label": "候補のリロール",
+      "group": "報酬",
+      "file": "mukuro-reroll.wav",
+      "design": "designs/reroll.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-reroll",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-reroll.wav",
+        "format": "wav",
+        "masterSha256": "914c0742b5180aa82ef78c364dcf44aa32552f7a67db39383952c80dc7005811",
+        "sha256": "914c0742b5180aa82ef78c364dcf44aa32552f7a67db39383952c80dc7005811",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Page Flip",
+            "author": "qubodup",
+            "url": "https://freesound.org/people/qubodup/sounds/442858/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          {
+            "title": "Light Switch ON / OFF",
+            "author": "FillSoko",
+            "url": "https://freesound.org/people/FillSoko/sounds/257958/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "book-page-turn",
+          "name": "Book Page Turn",
+          "category": "Props & Interactions",
+          "collection": "Props · Handheld",
+          "tags": [
+            "paper",
+            "book",
+            "journal",
+            "map",
+            "page",
+            "turn",
+            "flip",
+            "foley",
+            "cc0"
+          ],
+          "loopable": false,
+          "durationSec": 0.451,
+          "params": {
+            "pace": {
+              "label": "Pace",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -29,
+          "recording": {
+            "title": "Page Flip",
+            "author": "qubodup",
+            "url": "https://freesound.org/people/qubodup/sounds/442858/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/book-page-turn.ts"
+        },
+        {
+          "id": "settings-tab-walnut-detent",
+          "name": "Walnut detent · switch settings tab",
+          "category": "Footsteps & UI",
+          "revision": 2,
+          "editorialAction": "tab",
+          "isolation": "isolated",
+          "markers": {
+            "seat": 0.028
+          },
+          "contains": [
+            "walnut contact and cushioned detent"
+          ],
+          "perspective": "local interface",
+          "collection": "Tactile menus",
+          "tags": [
+            "menu",
+            "ui",
+            "settings",
+            "tabs",
+            "switch",
+            "selection",
+            "click",
+            "wood",
+            "warm",
+            "tactile"
+          ],
+          "loopable": false,
+          "durationSec": 0.137,
+          "params": {
+            "pressure": {
+              "label": "Finger pressure",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -26,
+          "mixRole": "interface",
+          "recording": {
+            "title": "Light Switch ON / OFF",
+            "author": "FillSoko",
+            "url": "https://freesound.org/people/FillSoko/sounds/257958/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/settings-tab-walnut-detent.ts"
+        }
+      ],
+      "duration": 0.45099773242630387
+    },
+    {
+      "id": "book-open",
+      "label": "図鑑を開く",
+      "group": "図鑑",
+      "file": "mukuro-book-open.wav",
+      "design": "designs/book-open.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-book-open",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-book-open.wav",
+        "format": "wav",
+        "masterSha256": "3546a3419531d0d8d28b2511148f161b3e5a5ca0acce39c762e94c685e36d2c2",
+        "sha256": "3546a3419531d0d8d28b2511148f161b3e5a5ca0acce39c762e94c685e36d2c2",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "buchklapp",
+            "author": "opriema",
+            "url": "https://freesound.org/people/opriema/sounds/749741/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          {
+            "title": "Page Flip",
+            "author": "qubodup",
+            "url": "https://freesound.org/people/qubodup/sounds/442858/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "ledger-opened-across-a-desk",
+          "name": "Ledger opened across a desk",
+          "category": "Props & Interactions",
+          "collection": "Foley · Hands and equipment",
+          "tags": [
+            "paper",
+            "ledger",
+            "book",
+            "inventory"
+          ],
+          "loopable": false,
+          "durationSec": 0.78,
+          "params": {
+            "pressure": {
+              "label": "Pressure",
+              "min": 0,
+              "max": 1,
+              "default": 0.52
+            }
+          },
+          "targetRmsDbfs": -27,
+          "mixRole": "detail",
+          "recording": {
+            "title": "buchklapp",
+            "author": "opriema",
+            "url": "https://freesound.org/people/opriema/sounds/749741/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "additionalRecordings": [
+            {
+              "title": "Page Flip",
+              "author": "qubodup",
+              "url": "https://freesound.org/people/qubodup/sounds/442858/",
+              "license": "CC0-1.0",
+              "verifiedOn": "2026-11-21"
+            }
+          ],
+          "channels": 1,
+          "file": "recipes/ledger-opened-across-a-desk.ts"
+        }
+      ],
+      "duration": 0.78
+    },
+    {
+      "id": "book-page",
+      "label": "図鑑のページをめくる",
+      "group": "図鑑",
+      "file": "mukuro-book-page.wav",
+      "design": "designs/book-page.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-book-page",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-book-page.wav",
+        "format": "wav",
+        "masterSha256": "c4d5d34841cfa2149f54c3ba84cda9147170462d83c9f92534778908ce7b68ac",
+        "sha256": "c4d5d34841cfa2149f54c3ba84cda9147170462d83c9f92534778908ce7b68ac",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Page Flip",
+            "author": "qubodup",
+            "url": "https://freesound.org/people/qubodup/sounds/442858/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "book-page-turn",
+          "name": "Book Page Turn",
+          "category": "Props & Interactions",
+          "collection": "Props · Handheld",
+          "tags": [
+            "paper",
+            "book",
+            "journal",
+            "map",
+            "page",
+            "turn",
+            "flip",
+            "foley",
+            "cc0"
+          ],
+          "loopable": false,
+          "durationSec": 0.451,
+          "params": {
+            "pace": {
+              "label": "Pace",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -29,
+          "recording": {
+            "title": "Page Flip",
+            "author": "qubodup",
+            "url": "https://freesound.org/people/qubodup/sounds/442858/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/book-page-turn.ts"
+        }
+      ],
+      "duration": 0.45099773242630387
+    },
+    {
+      "id": "book-close",
+      "label": "図鑑を閉じる",
+      "group": "図鑑",
+      "file": "mukuro-book-close.wav",
+      "design": "designs/book-close.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-book-close",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-book-close.wav",
+        "format": "wav",
+        "masterSha256": "66ef523f80f853be2252e0d21e4f40722dadf7dee8dd7594aed4d62f3dffdb86",
+        "sha256": "66ef523f80f853be2252e0d21e4f40722dadf7dee8dd7594aed4d62f3dffdb86",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "buchklapp",
+            "author": "opriema",
+            "url": "https://freesound.org/people/opriema/sounds/749741/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "book-cover-shut",
+          "name": "Book Cover Shut",
+          "category": "Props & Interactions",
+          "collection": "Props · Handheld",
+          "tags": [
+            "paper",
+            "book",
+            "cover",
+            "journal",
+            "close",
+            "reading",
+            "foley",
+            "cc0"
+          ],
+          "loopable": false,
+          "durationSec": 0.348,
+          "params": {
+            "pace": {
+              "label": "Pace",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -27,
+          "recording": {
+            "title": "buchklapp",
+            "author": "opriema",
+            "url": "https://freesound.org/people/opriema/sounds/749741/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/book-cover-shut.ts"
+        }
+      ],
+      "duration": 0.34800453514739227
+    },
+    {
+      "id": "letter",
+      "label": "古びた遺書を広げる",
+      "group": "図鑑",
+      "file": "mukuro-letter.wav",
+      "design": "designs/letter.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-letter",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-letter.wav",
+        "format": "wav",
+        "masterSha256": "30d7bebb753349ce9552e546c608df00e5eff341fd00a013e36c9d2f8c8a0bc4",
+        "sha256": "30d7bebb753349ce9552e546c608df00e5eff341fd00a013e36c9d2f8c8a0bc4",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Page Flip",
+            "author": "qubodup",
+            "url": "https://freesound.org/people/qubodup/sounds/442858/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "book-page-turn",
+          "name": "Book Page Turn",
+          "category": "Props & Interactions",
+          "collection": "Props · Handheld",
+          "tags": [
+            "paper",
+            "book",
+            "journal",
+            "map",
+            "page",
+            "turn",
+            "flip",
+            "foley",
+            "cc0"
+          ],
+          "loopable": false,
+          "durationSec": 0.451,
+          "params": {
+            "pace": {
+              "label": "Pace",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -29,
+          "recording": {
+            "title": "Page Flip",
+            "author": "qubodup",
+            "url": "https://freesound.org/people/qubodup/sounds/442858/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/book-page-turn.ts"
+        }
+      ],
+      "duration": 0.45099773242630387
+    },
+    {
+      "id": "sword",
+      "label": "通常攻撃",
+      "group": "戦闘",
+      "file": "mukuro-sword.wav",
+      "design": "designs/sword.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-sword",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-sword.wav",
+        "format": "wav",
+        "masterSha256": "be7c805812336ca222672592c9cd02f709bc8af391b44b50b6d51f795004d69e",
+        "sha256": "be7c805812336ca222672592c9cd02f709bc8af391b44b50b6d51f795004d69e",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Knife Swing 1_3",
+            "author": "Joao_Janz",
+            "url": "https://freesound.org/people/Joao_Janz/sounds/485267/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "light-blade-swish",
+          "name": "Light Blade Swish",
+          "category": "Impacts",
+          "markers": {
+            "pass": 0.01
+          },
+          "contains": [
+            "short recorded blade air movement"
+          ],
+          "perspective": "close pass",
+          "collection": "World Foley · Motion & Actions",
+          "tags": [
+            "blade",
+            "swish",
+            "whoosh",
+            "melee",
+            "motion"
+          ],
+          "loopable": false,
+          "durationSec": 0.34,
+          "params": {
+            "pace": {
+              "label": "Pace",
+              "min": 0,
+              "max": 1,
+              "default": 0.54
+            }
+          },
+          "targetRmsDbfs": -23,
+          "recording": {
+            "title": "Knife Swing 1_3",
+            "author": "Joao_Janz",
+            "url": "https://freesound.org/people/Joao_Janz/sounds/485267/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/light-blade-swish.ts"
+        }
+      ],
+      "duration": 0.34
+    },
+    {
+      "id": "critical",
+      "label": "会心・連撃",
+      "group": "戦闘",
+      "file": "mukuro-critical.wav",
+      "design": "designs/critical.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-critical",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-critical.wav",
+        "format": "wav",
+        "masterSha256": "75089ea8181494fd3c4e3b51efa327403727d45e0ec94d22d2b8ce088dee50b5",
+        "sha256": "75089ea8181494fd3c4e3b51efa327403727d45e0ec94d22d2b8ce088dee50b5",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Knife Swing 1_3",
+            "author": "Joao_Janz",
+            "url": "https://freesound.org/people/Joao_Janz/sounds/485267/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "light-blade-swish",
+          "name": "Light Blade Swish",
+          "category": "Impacts",
+          "markers": {
+            "pass": 0.01
+          },
+          "contains": [
+            "short recorded blade air movement"
+          ],
+          "perspective": "close pass",
+          "collection": "World Foley · Motion & Actions",
+          "tags": [
+            "blade",
+            "swish",
+            "whoosh",
+            "melee",
+            "motion"
+          ],
+          "loopable": false,
+          "durationSec": 0.34,
+          "params": {
+            "pace": {
+              "label": "Pace",
+              "min": 0,
+              "max": 1,
+              "default": 0.54
+            }
+          },
+          "targetRmsDbfs": -23,
+          "recording": {
+            "title": "Knife Swing 1_3",
+            "author": "Joao_Janz",
+            "url": "https://freesound.org/people/Joao_Janz/sounds/485267/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/light-blade-swish.ts"
+        },
+        {
+          "id": "light-blade-swish",
+          "name": "Light Blade Swish",
+          "category": "Impacts",
+          "markers": {
+            "pass": 0.01
+          },
+          "contains": [
+            "short recorded blade air movement"
+          ],
+          "perspective": "close pass",
+          "collection": "World Foley · Motion & Actions",
+          "tags": [
+            "blade",
+            "swish",
+            "whoosh",
+            "melee",
+            "motion"
+          ],
+          "loopable": false,
+          "durationSec": 0.34,
+          "params": {
+            "pace": {
+              "label": "Pace",
+              "min": 0,
+              "max": 1,
+              "default": 0.54
+            }
+          },
+          "targetRmsDbfs": -23,
+          "recording": {
+            "title": "Knife Swing 1_3",
+            "author": "Joao_Janz",
+            "url": "https://freesound.org/people/Joao_Janz/sounds/485267/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/light-blade-swish.ts"
+        }
+      ],
+      "duration": 0.46
+    },
+    {
+      "id": "skill",
+      "label": "汎用スキル発動",
+      "group": "戦闘",
+      "file": "mukuro-skill.wav",
+      "design": "designs/skill.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-skill",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-skill.wav",
+        "format": "wav",
+        "masterSha256": "9561c971ebe20ebeb1d20b81feff89ab45182ebdb6eaf7756d0265384355fe16",
+        "sha256": "9561c971ebe20ebeb1d20b81feff89ab45182ebdb6eaf7756d0265384355fe16",
+        "variants": 12,
+        "credits": []
+      },
+      "sources": [
+        {
+          "id": "shadow-spell-cast",
+          "name": "Shadow Spell Cast",
+          "category": "Sci-Fi & UI",
+          "collection": "Fantasy · Spells & Pickups",
+          "tags": [
+            "shadow",
+            "dark",
+            "cast",
+            "magic",
+            "spell"
+          ],
+          "loopable": false,
+          "durationSec": 0.69,
+          "params": {
+            "shimmer": {
+              "label": "Shimmer",
+              "min": 0,
+              "max": 1,
+              "default": 0.55
+            }
+          },
+          "targetRmsDbfs": -22,
+          "channels": 1,
+          "file": "recipes/shadow-spell-cast.ts"
+        }
+      ],
+      "duration": 0.69
+    },
+    {
+      "id": "hurt",
+      "label": "骸の被弾",
+      "group": "戦闘",
+      "file": "mukuro-hurt.wav",
+      "design": "designs/hurt.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-hurt",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-hurt.wav",
+        "format": "wav",
+        "masterSha256": "c1b8ee25809ab9fd794faf5b25ff7ab95dcdfcb1393943fed21459ea9f796879",
+        "sha256": "c1b8ee25809ab9fd794faf5b25ff7ab95dcdfcb1393943fed21459ea9f796879",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Cabbage being chopped 2.wav",
+            "author": "MessyAcousticApocalypse666",
+            "url": "https://freesound.org/people/MessyAcousticApocalypse666/sounds/594781/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          {
+            "title": "egg - crack 02.wav",
+            "author": "Anthousai",
+            "url": "https://freesound.org/people/Anthousai/sounds/336612/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "bone-crunch",
+          "name": "Bone Crunch",
+          "category": "Impacts",
+          "collection": "Studio originals · Impacts",
+          "tags": [
+            "bone",
+            "crunch",
+            "break",
+            "impact"
+          ],
+          "loopable": false,
+          "durationSec": 0.58,
+          "params": {
+            "splinter": {
+              "label": "Splinter",
+              "min": 0,
+              "max": 1,
+              "default": 0.72
+            }
+          },
+          "mixRole": "foley",
+          "recording": {
+            "title": "Cabbage being chopped 2.wav",
+            "author": "MessyAcousticApocalypse666",
+            "url": "https://freesound.org/people/MessyAcousticApocalypse666/sounds/594781/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "additionalRecordings": [
+            {
+              "title": "egg - crack 02.wav",
+              "author": "Anthousai",
+              "url": "https://freesound.org/people/Anthousai/sounds/336612/",
+              "license": "CC0-1.0",
+              "verifiedOn": "2026-11-21"
+            }
+          ],
+          "channels": 1,
+          "file": "recipes/bone-crunch.ts"
+        }
+      ],
+      "duration": 0.58
+    },
+    {
+      "id": "guard",
+      "label": "防御・盾の技",
+      "group": "戦闘",
+      "file": "mukuro-guard.wav",
+      "design": "designs/guard.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-guard",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-guard.wav",
+        "format": "wav",
+        "masterSha256": "41f966c94998532ce0220e96f507a344c49d6d871d16f8081aea211a3309590c",
+        "sha256": "41f966c94998532ce0220e96f507a344c49d6d871d16f8081aea211a3309590c",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Metal Hit Clang",
+            "author": "dslrguide",
+            "url": "https://freesound.org/people/dslrguide/sounds/321481/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          {
+            "title": "Leather",
+            "author": "Vendarro",
+            "url": "https://freesound.org/people/Vendarro/sounds/399540/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "steel-parry-and-release",
+          "name": "Steel parry with a brief ringing release",
+          "category": "Impacts",
+          "sourceReview": "retained",
+          "markers": {
+            "contact": 0,
+            "release": 0.24
+          },
+          "contains": [
+            "metal contact",
+            "steel rings briefly",
+            "grip catches"
+          ],
+          "perspective": "within reach",
+          "collection": "Scene performances",
+          "tags": [
+            "steel",
+            "parry",
+            "and",
+            "release"
+          ],
+          "loopable": false,
+          "durationSec": 0.62,
+          "params": {
+            "force": {
+              "label": "Gesture force",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -21,
+          "mixRole": "impact",
+          "recording": {
+            "title": "Metal Hit Clang",
+            "author": "dslrguide",
+            "url": "https://freesound.org/people/dslrguide/sounds/321481/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "additionalRecordings": [
+            {
+              "title": "Leather",
+              "author": "Vendarro",
+              "url": "https://freesound.org/people/Vendarro/sounds/399540/",
+              "license": "CC0-1.0",
+              "verifiedOn": "2026-11-21"
+            }
+          ],
+          "channels": 1,
+          "file": "recipes/steel-parry-and-release.ts"
+        }
+      ],
+      "duration": 0.62
+    },
+    {
+      "id": "heal",
+      "label": "回復スキル",
+      "group": "戦闘",
+      "file": "mukuro-heal.wav",
+      "design": "designs/heal.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-heal",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-heal.wav",
+        "format": "wav",
+        "masterSha256": "fe5d0a13a9fe8e2c947e223d650a318bb962724f43b62b2954543288c0b7746d",
+        "sha256": "fe5d0a13a9fe8e2c947e223d650a318bb962724f43b62b2954543288c0b7746d",
+        "variants": 12,
+        "credits": []
+      },
+      "sources": [
+        {
+          "id": "healing-spell-bloom",
+          "name": "Healing Spell Bloom",
+          "category": "Sci-Fi & UI",
+          "collection": "Fantasy · Spells & Pickups",
+          "tags": [
+            "heal",
+            "healing",
+            "health",
+            "spell",
+            "magic"
+          ],
+          "loopable": false,
+          "durationSec": 0.83,
+          "params": {
+            "bloom": {
+              "label": "Bloom",
+              "min": 0,
+              "max": 1,
+              "default": 0.58
+            }
+          },
+          "targetRmsDbfs": -23,
+          "channels": 1,
+          "file": "recipes/healing-spell-bloom.ts"
+        }
+      ],
+      "duration": 0.83
+    },
+    {
+      "id": "warp",
+      "label": "転移",
+      "group": "戦闘",
+      "file": "mukuro-warp.wav",
+      "design": "designs/warp.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-warp",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-warp.wav",
+        "format": "wav",
+        "masterSha256": "5714a5937d0bef8bd8d078dfbf191004d4da54a0dfa89b80509e05024f62d244",
+        "sha256": "5714a5937d0bef8bd8d078dfbf191004d4da54a0dfa89b80509e05024f62d244",
+        "variants": 12,
+        "credits": []
+      },
+      "sources": [
+        {
+          "id": "blink-teleport",
+          "name": "Blink Teleport",
+          "category": "Sci-Fi & UI",
+          "revision": 2,
+          "collection": "Fantasy · Spells & Pickups",
+          "tags": [
+            "blink",
+            "teleport",
+            "magic",
+            "warp"
+          ],
+          "loopable": false,
+          "durationSec": 0.34,
+          "params": {
+            "shimmer": {
+              "label": "Shimmer",
+              "min": 0,
+              "max": 1,
+              "default": 0.55
+            }
+          },
+          "targetRmsDbfs": -23,
+          "channels": 1,
+          "file": "recipes/blink-teleport.ts"
+        }
+      ],
+      "duration": 0.34
+    },
+    {
+      "id": "trap",
+      "label": "罠の発動",
+      "group": "探索",
+      "file": "mukuro-trap.wav",
+      "design": "designs/trap.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-trap",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-trap.wav",
+        "format": "wav",
+        "masterSha256": "6b175ec282f850298326ff697a2be1b990a40e014c3a97305e1b1c9e75d66851",
+        "sha256": "6b175ec282f850298326ff697a2be1b990a40e014c3a97305e1b1c9e75d66851",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "mechanism.mp3",
+            "author": "Rhulk",
+            "url": "https://freesound.org/people/Rhulk/sounds/245462/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          {
+            "title": "Light Switch ON / OFF",
+            "author": "FillSoko",
+            "url": "https://freesound.org/people/FillSoko/sounds/257958/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "mechanical-warning-bell-sharp-trip",
+          "name": "Mechanical warning bell sharp trip",
+          "category": "Sci-Fi & UI",
+          "collection": "Alerts · Warnings from hardware",
+          "tags": [
+            "mechanical",
+            "warning",
+            "bell",
+            "sharp",
+            "trip",
+            "alert",
+            "alarm"
+          ],
+          "loopable": false,
+          "durationSec": 1.17,
+          "params": {
+            "intensity": {
+              "label": "Intensity",
+              "min": 0,
+              "max": 1,
+              "default": 0.55
+            }
+          },
+          "targetRmsDbfs": -26.5,
+          "mixRole": "interface",
+          "recording": {
+            "title": "mechanism.mp3",
+            "author": "Rhulk",
+            "url": "https://freesound.org/people/Rhulk/sounds/245462/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "additionalRecordings": [
+            {
+              "title": "Light Switch ON / OFF",
+              "author": "FillSoko",
+              "url": "https://freesound.org/people/FillSoko/sounds/257958/",
+              "license": "CC0-1.0",
+              "verifiedOn": "2026-11-21"
+            }
+          ],
+          "channels": 1,
+          "file": "recipes/mechanical-warning-bell-sharp-trip.ts"
+        }
+      ],
+      "duration": 1.17
+    },
+    {
+      "id": "debuff",
+      "label": "弱体化・状態異常",
+      "group": "探索",
+      "file": "mukuro-debuff.wav",
+      "design": "designs/debuff.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-debuff",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-debuff.wav",
+        "format": "wav",
+        "masterSha256": "bab6bd8e75400c0b026f73f440d460706262e44bfd33a5c316c3d8e46348a153",
+        "sha256": "bab6bd8e75400c0b026f73f440d460706262e44bfd33a5c316c3d8e46348a153",
+        "variants": 12,
+        "credits": []
+      },
+      "sources": [
+        {
+          "id": "mana-depleted-note",
+          "name": "Mana Depleted Note",
+          "category": "Sci-Fi & UI",
+          "collection": "Fantasy · Spells & Pickups",
+          "tags": [
+            "mana",
+            "depleted",
+            "spell",
+            "fail",
+            "warning"
+          ],
+          "loopable": false,
+          "durationSec": 0.51,
+          "params": {
+            "bloom": {
+              "label": "Bloom",
+              "min": 0,
+              "max": 1,
+              "default": 0.58
+            }
+          },
+          "targetRmsDbfs": -23,
+          "channels": 1,
+          "file": "recipes/mana-depleted-note.ts"
+        }
+      ],
+      "duration": 0.51
+    },
+    {
+      "id": "pickup",
+      "label": "記憶の欠片の取得",
+      "group": "探索",
+      "file": "mukuro-pickup.wav",
+      "design": "designs/pickup.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-pickup",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-pickup.wav",
+        "format": "wav",
+        "masterSha256": "48cb8249519d32552de0c66ca3aa11397d058591a6a166698e674723c1a2bc20",
+        "sha256": "48cb8249519d32552de0c66ca3aa11397d058591a6a166698e674723c1a2bc20",
+        "variants": 12,
+        "credits": []
+      },
+      "sources": [
+        {
+          "id": "crystal-pickup-tick",
+          "name": "Crystal Pickup Tick",
+          "category": "Sci-Fi & UI",
+          "collection": "Fantasy · Spells & Pickups",
+          "tags": [
+            "gem",
+            "crystal",
+            "pickup",
+            "rewards"
+          ],
+          "loopable": false,
+          "durationSec": 0.34,
+          "params": {
+            "bloom": {
+              "label": "Bloom",
+              "min": 0,
+              "max": 1,
+              "default": 0.58
+            }
+          },
+          "targetRmsDbfs": -23,
+          "channels": 1,
+          "file": "recipes/crystal-pickup-tick.ts"
+        }
+      ],
+      "duration": 0.34
+    },
+    {
+      "id": "chest",
+      "label": "宝箱を開ける",
+      "group": "探索",
+      "file": "mukuro-chest.wav",
+      "design": "designs/chest.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-chest",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-chest.wav",
+        "format": "wav",
+        "masterSha256": "4f3bc13d8f539385a7737a3cdbb7f754855680f424c87d34c6d95834956dd312",
+        "sha256": "4f3bc13d8f539385a7737a3cdbb7f754855680f424c87d34c6d95834956dd312",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Wooden Chest Open.wav",
+            "author": "The_Frisbee_of_Peace",
+            "url": "https://freesound.org/people/The_Frisbee_of_Peace/sounds/573654/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "wooden-chest-open",
+          "name": "Wooden Chest Open",
+          "category": "Props & Interactions",
+          "collection": "Props · Doors & Storage",
+          "tags": [
+            "chest",
+            "treasure",
+            "loot",
+            "lid",
+            "wood",
+            "open",
+            "foley",
+            "cc0"
+          ],
+          "loopable": false,
+          "durationSec": 0.916,
+          "params": {
+            "pace": {
+              "label": "Pace",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -26,
+          "recording": {
+            "title": "Wooden Chest Open.wav",
+            "author": "The_Frisbee_of_Peace",
+            "url": "https://freesound.org/people/The_Frisbee_of_Peace/sounds/573654/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/wooden-chest-open.ts"
+        }
+      ],
+      "duration": 0.9160090702947846
+    },
+    {
+      "id": "floor-clear",
+      "label": "階の踏破",
+      "group": "探索",
+      "file": "mukuro-floor-clear.wav",
+      "design": "designs/floor-clear.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-floor-clear",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-floor-clear.wav",
+        "format": "wav",
+        "masterSha256": "8be9f187d2e9711bd38d6d0091c95f6876b2a25a82bd37207aaf1192176ad411",
+        "sha256": "8be9f187d2e9711bd38d6d0091c95f6876b2a25a82bd37207aaf1192176ad411",
+        "variants": 12,
+        "credits": []
+      },
+      "sources": [
+        {
+          "id": "rune-puzzle-solved",
+          "name": "Rune Puzzle Solved",
+          "category": "Sci-Fi & UI",
+          "collection": "Fantasy · Spells & Pickups",
+          "tags": [
+            "rune",
+            "puzzle",
+            "solve",
+            "altar",
+            "magic",
+            "chime"
+          ],
+          "loopable": false,
+          "durationSec": 0.83,
+          "params": {
+            "bloom": {
+              "label": "Bloom",
+              "min": 0,
+              "max": 1,
+              "default": 0.58
+            }
+          },
+          "targetRmsDbfs": -23,
+          "channels": 1,
+          "file": "recipes/rune-puzzle-solved.ts"
+        }
+      ],
+      "duration": 0.83
+    },
+    {
+      "id": "boss-charge",
+      "label": "ボスが構える",
+      "group": "ボス",
+      "file": "mukuro-boss-charge.wav",
+      "design": "designs/boss-charge.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-boss-charge",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-boss-charge.wav",
+        "format": "wav",
+        "masterSha256": "e31f3e3b45ebdd9fec99c17bd986191354f07995f2330fcdd830cb7683c5afb6",
+        "sha256": "e31f3e3b45ebdd9fec99c17bd986191354f07995f2330fcdd830cb7683c5afb6",
+        "variants": 12,
+        "credits": []
+      },
+      "sources": [
+        {
+          "id": "mana-depleted-note",
+          "name": "Mana Depleted Note",
+          "category": "Sci-Fi & UI",
+          "collection": "Fantasy · Spells & Pickups",
+          "tags": [
+            "mana",
+            "depleted",
+            "spell",
+            "fail",
+            "warning"
+          ],
+          "loopable": false,
+          "durationSec": 0.51,
+          "params": {
+            "bloom": {
+              "label": "Bloom",
+              "min": 0,
+              "max": 1,
+              "default": 0.58
+            }
+          },
+          "targetRmsDbfs": -23,
+          "channels": 1,
+          "file": "recipes/mana-depleted-note.ts"
+        },
+        {
+          "id": "mana-depleted-note",
+          "name": "Mana Depleted Note",
+          "category": "Sci-Fi & UI",
+          "collection": "Fantasy · Spells & Pickups",
+          "tags": [
+            "mana",
+            "depleted",
+            "spell",
+            "fail",
+            "warning"
+          ],
+          "loopable": false,
+          "durationSec": 0.51,
+          "params": {
+            "bloom": {
+              "label": "Bloom",
+              "min": 0,
+              "max": 1,
+              "default": 0.58
+            }
+          },
+          "targetRmsDbfs": -23,
+          "channels": 1,
+          "file": "recipes/mana-depleted-note.ts"
+        }
+      ],
+      "duration": 0.83
+    },
+    {
+      "id": "boss-b20",
+      "label": "封門斬",
+      "group": "ボス",
+      "file": "mukuro-boss-b20.wav",
+      "design": "designs/boss-b20.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-boss-b20",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-boss-b20.wav",
+        "format": "wav",
+        "masterSha256": "b7f01b1eafe31a8fba737c34fa59b3408664f3ba0118c84d3f5b9d3541b25128",
+        "sha256": "b7f01b1eafe31a8fba737c34fa59b3408664f3ba0118c84d3f5b9d3541b25128",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Knife Swing 1_3",
+            "author": "Joao_Janz",
+            "url": "https://freesound.org/people/Joao_Janz/sounds/485267/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          {
+            "title": "Metal Hit Clang",
+            "author": "dslrguide",
+            "url": "https://freesound.org/people/dslrguide/sounds/321481/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          {
+            "title": "Leather",
+            "author": "Vendarro",
+            "url": "https://freesound.org/people/Vendarro/sounds/399540/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "light-blade-swish",
+          "name": "Light Blade Swish",
+          "category": "Impacts",
+          "markers": {
+            "pass": 0.01
+          },
+          "contains": [
+            "short recorded blade air movement"
+          ],
+          "perspective": "close pass",
+          "collection": "World Foley · Motion & Actions",
+          "tags": [
+            "blade",
+            "swish",
+            "whoosh",
+            "melee",
+            "motion"
+          ],
+          "loopable": false,
+          "durationSec": 0.34,
+          "params": {
+            "pace": {
+              "label": "Pace",
+              "min": 0,
+              "max": 1,
+              "default": 0.54
+            }
+          },
+          "targetRmsDbfs": -23,
+          "recording": {
+            "title": "Knife Swing 1_3",
+            "author": "Joao_Janz",
+            "url": "https://freesound.org/people/Joao_Janz/sounds/485267/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/light-blade-swish.ts"
+        },
+        {
+          "id": "steel-parry-and-release",
+          "name": "Steel parry with a brief ringing release",
+          "category": "Impacts",
+          "sourceReview": "retained",
+          "markers": {
+            "contact": 0,
+            "release": 0.24
+          },
+          "contains": [
+            "metal contact",
+            "steel rings briefly",
+            "grip catches"
+          ],
+          "perspective": "within reach",
+          "collection": "Scene performances",
+          "tags": [
+            "steel",
+            "parry",
+            "and",
+            "release"
+          ],
+          "loopable": false,
+          "durationSec": 0.62,
+          "params": {
+            "force": {
+              "label": "Gesture force",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -21,
+          "mixRole": "impact",
+          "recording": {
+            "title": "Metal Hit Clang",
+            "author": "dslrguide",
+            "url": "https://freesound.org/people/dslrguide/sounds/321481/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "additionalRecordings": [
+            {
+              "title": "Leather",
+              "author": "Vendarro",
+              "url": "https://freesound.org/people/Vendarro/sounds/399540/",
+              "license": "CC0-1.0",
+              "verifiedOn": "2026-11-21"
+            }
+          ],
+          "channels": 1,
+          "file": "recipes/steel-parry-and-release.ts"
+        }
+      ],
+      "duration": 0.77
+    },
+    {
+      "id": "boss-b10",
+      "label": "霧冠の波動",
+      "group": "ボス",
+      "file": "mukuro-boss-b10.wav",
+      "design": "designs/boss-b10.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-boss-b10",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-boss-b10.wav",
+        "format": "wav",
+        "masterSha256": "bfdae9981a9e4e69213c3050dd94cf7833aaac38eb1a56fc880f95efa5444b9c",
+        "sha256": "bfdae9981a9e4e69213c3050dd94cf7833aaac38eb1a56fc880f95efa5444b9c",
+        "variants": 12,
+        "credits": []
+      },
+      "sources": [
+        {
+          "id": "frost-spell-cast",
+          "name": "Frost Spell Cast",
+          "category": "Sci-Fi & UI",
+          "revision": 2,
+          "collection": "Fantasy · Spells & Pickups",
+          "tags": [
+            "frost",
+            "ice",
+            "cast",
+            "magic",
+            "spell"
+          ],
+          "loopable": false,
+          "durationSec": 1.1,
+          "params": {
+            "shimmer": {
+              "label": "Shimmer",
+              "min": 0,
+              "max": 1,
+              "default": 0.55
+            }
+          },
+          "targetRmsDbfs": -22,
+          "channels": 1,
+          "file": "recipes/frost-spell-cast.ts"
+        }
+      ],
+      "duration": 1.1
+    },
+    {
+      "id": "boss-b1",
+      "label": "暁門の一撃",
+      "group": "ボス",
+      "file": "mukuro-boss-b1.wav",
+      "design": "designs/boss-b1.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-boss-b1",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-boss-b1.wav",
+        "format": "wav",
+        "masterSha256": "34e677ed5ffe339ab1f8f6dda062d6bf539ef3598a1b1efb23067883013ed931",
+        "sha256": "34e677ed5ffe339ab1f8f6dda062d6bf539ef3598a1b1efb23067883013ed931",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "Tent Fabric Blow in Light Wind.wav",
+            "author": "bmacphail",
+            "url": "https://freesound.org/people/bmacphail/sounds/569538/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          {
+            "title": "Wooden Chest Lid Latches Open.wav",
+            "author": "The_Frisbee_of_Peace",
+            "url": "https://freesound.org/people/The_Frisbee_of_Peace/sounds/573653/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "portal-snap-closed",
+          "name": "Portal Snap Closed",
+          "category": "Sci-Fi & UI",
+          "revision": 2,
+          "isolation": "isolated",
+          "collection": "Fantasy · Spells & Pickups",
+          "tags": [
+            "portal",
+            "close",
+            "warp",
+            "spell",
+            "energy",
+            "fantasy"
+          ],
+          "loopable": false,
+          "durationSec": 0.76,
+          "params": {
+            "shimmer": {
+              "label": "Shimmer",
+              "min": 0,
+              "max": 1,
+              "default": 0.55
+            }
+          },
+          "targetRmsDbfs": -22,
+          "recording": {
+            "title": "Tent Fabric Blow in Light Wind.wav",
+            "author": "bmacphail",
+            "url": "https://freesound.org/people/bmacphail/sounds/569538/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "additionalRecordings": [
+            {
+              "title": "Wooden Chest Lid Latches Open.wav",
+              "author": "The_Frisbee_of_Peace",
+              "url": "https://freesound.org/people/The_Frisbee_of_Peace/sounds/573653/",
+              "license": "CC0-1.0",
+              "verifiedOn": "2026-11-21"
+            }
+          ],
+          "channels": 1,
+          "file": "recipes/portal-snap-closed.ts"
+        },
+        {
+          "id": "rune-puzzle-solved",
+          "name": "Rune Puzzle Solved",
+          "category": "Sci-Fi & UI",
+          "collection": "Fantasy · Spells & Pickups",
+          "tags": [
+            "rune",
+            "puzzle",
+            "solve",
+            "altar",
+            "magic",
+            "chime"
+          ],
+          "loopable": false,
+          "durationSec": 0.83,
+          "params": {
+            "bloom": {
+              "label": "Bloom",
+              "min": 0,
+              "max": 1,
+              "default": 0.58
+            }
+          },
+          "targetRmsDbfs": -23,
+          "channels": 1,
+          "file": "recipes/rune-puzzle-solved.ts"
+        }
+      ],
+      "duration": 0.93
+    },
+    {
+      "id": "boss-cancel",
+      "label": "回復で大技を中断",
+      "group": "ボス",
+      "file": "mukuro-boss-cancel.wav",
+      "design": "designs/boss-cancel.json",
+      "qa": {
+        "pass": true,
+        "id": "mukuro-boss-cancel",
+        "file": "F:\\ゲーム制作\\オートダンジョンRPG\\.git-alternative-release\\art\\sfx\\lumina-v1\\mukuro-boss-cancel.wav",
+        "format": "wav",
+        "masterSha256": "abc98c6889f594affd308edcc889502cbd1cfe823022cd1b9e542ada718ebe01",
+        "sha256": "abc98c6889f594affd308edcc889502cbd1cfe823022cd1b9e542ada718ebe01",
+        "variants": 12,
+        "credits": [
+          {
+            "title": "SWITCH BUTTON PRESSING.wav",
+            "author": "EricsSoundschmiede",
+            "url": "https://freesound.org/people/EricsSoundschmiede/sounds/457411/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "id": "settings-back-suede-release",
+          "name": "Suede release · back to parent",
+          "category": "Footsteps & UI",
+          "revision": 2,
+          "editorialAction": "back",
+          "isolation": "isolated",
+          "markers": {
+            "release": 0.05
+          },
+          "contains": [
+            "suede brush and low release"
+          ],
+          "perspective": "local interface",
+          "collection": "Tactile menus",
+          "tags": [
+            "menu",
+            "ui",
+            "settings",
+            "back",
+            "return",
+            "cancel",
+            "submenu",
+            "suede",
+            "soft",
+            "release"
+          ],
+          "loopable": false,
+          "durationSec": 0.164,
+          "params": {
+            "pressure": {
+              "label": "Finger pressure",
+              "min": 0,
+              "max": 1,
+              "default": 0.5
+            }
+          },
+          "targetRmsDbfs": -28,
+          "mixRole": "interface",
+          "recording": {
+            "title": "SWITCH BUTTON PRESSING.wav",
+            "author": "EricsSoundschmiede",
+            "url": "https://freesound.org/people/EricsSoundschmiede/sounds/457411/",
+            "license": "CC0-1.0",
+            "verifiedOn": "2026-11-21"
+          },
+          "channels": 1,
+          "file": "recipes/settings-back-suede-release.ts"
+        },
+        {
+          "id": "healing-spell-bloom",
+          "name": "Healing Spell Bloom",
+          "category": "Sci-Fi & UI",
+          "collection": "Fantasy · Spells & Pickups",
+          "tags": [
+            "heal",
+            "healing",
+            "health",
+            "spell",
+            "magic"
+          ],
+          "loopable": false,
+          "durationSec": 0.83,
+          "params": {
+            "bloom": {
+              "label": "Bloom",
+              "min": 0,
+              "max": 1,
+              "default": 0.58
+            }
+          },
+          "targetRmsDbfs": -23,
+          "channels": 1,
+          "file": "recipes/healing-spell-bloom.ts"
+        }
+      ],
+      "duration": 0.87
+    }
+  ]
+}

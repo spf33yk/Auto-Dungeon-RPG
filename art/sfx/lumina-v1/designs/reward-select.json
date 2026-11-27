@@ -1,0 +1,30 @@
+{
+  "id": "mukuro-reward-select",
+  "name": "報酬・オーグメントの決定",
+  "layers": [
+    {
+      "id": "settings-toggle-engage-brass",
+      "gain": 0.6,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -3,
+        "space": "dry",
+        "wetness": 0
+      }
+    },
+    {
+      "id": "crystal-pickup-tick",
+      "gain": 0.65,
+      "offsetSec": 0.035,
+      "macros": {
+        "pitchShift": -4,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

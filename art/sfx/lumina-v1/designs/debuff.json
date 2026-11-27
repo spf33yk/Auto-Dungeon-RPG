@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-debuff",
+  "name": "弱体化・状態異常",
+  "layers": [
+    {
+      "id": "mana-depleted-note",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -6,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

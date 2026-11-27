@@ -1,3 +1,4 @@
+import{GameSfx,skillSound}from'./game-sfx.js';
 import{drawBossWarnings}from'./boss-techniques-view.js';
 import {installCodexBook} from './codex-book.js';
 import {CODEX_ART} from './codex-art.js';
@@ -118,9 +119,13 @@ $('bgm-volume').oninput=()=>{uiSettings=saveUiSettings(uiStorage,{...uiSettings,
 // Delegation also covers choices rendered after startup and keyboard activation.
 document.addEventListener('click',e=>{
  const button=e.target.closest?.('button,[role="button"],summary');
- if(!e.isTrusted||!button||button.matches(':disabled,[aria-disabled="true"],#sound,#rest-potion'))return;
- tone(440);
+ if(!e.isTrusted||!button||button.matches(':disabled,[aria-disabled="true"],#sound,#codex-open,#rest-potion,#confirm-augment,#augment-reroll,#chest-reroll,[data-card-choice],[data-drag-source]')||button.closest('#codex-dialog'))return;
+ const tab=button.closest('.tabs,nav,[role="tablist"]');
+ playFieldSound(tab?'ui-tab':button.matches('.dialog-close,.preset-close,[data-close]')||/戻る|キャンセル|閉じる/.test(button.textContent)?'ui-back':'ui-confirm');
 },{capture:true});
+document.addEventListener('focusin',e=>{if(e.target.matches('button,select,input')&&e.target.matches(':focus-visible'))playFieldSound('ui-focus');});
+document.addEventListener('change',e=>{if(e.target.matches('input[type="checkbox"]'))playFieldSound(e.target.checked?'ui-toggle-on':'ui-toggle-off');else if(e.target.matches('select'))playFieldSound('ui-tab');});
+document.addEventListener('input',e=>{if(e.target.matches('input[type="range"]'))playFieldSound('ui-slider');});
 const preparationBaseline=createPreparationBaseline();let forecastBefore=null,forecastBeforeSamples=null,forecastBeforeError=false;
 let forecastTicket=0,forecastKey='',forecastCache=null,forecastSamples=10,forecastPage=0,forecastContext='';
 function forecastDelta(result,index){const comparison=compareForecast(forecastBefore,result);return comparison?'<small class="forecast-delta '+(comparison[index].direction>0?'better':comparison[index].direction<0?'worse':'same')+'">準備開始時比 '+esc(comparison[index].text)+'</small>':'';}
@@ -171,20 +176,11 @@ try{const data=JSON.parse(localStorage.getItem(key));state=normalizeSave(data);i
 const newGame=(seed,profile)=>createJourney(seed,profile);
 state ||= newGame();
 function save(){try{localStorage.setItem(key,JSON.stringify(state,(name,value)=>['damageEvents','actorSkillEvent'].includes(name)?undefined:value));hasSave=true;$('save-status').textContent='端末に保存済み';return true;}catch{$('save-status').textContent='保存できません（空き容量・設定）';return false;}}
-const fieldSounds=Object.fromEntries(Object.entries({
- swing:'01-sword-swing',critical:'02-critical-double-swing',skill:'03-skill-cast',
- hurt:'04-hero-hurt',trap:'05-trap-step',pickup:'06-pickup',heal:'07-heal'
-}).map(([cue,name])=>[cue,new Audio('./art/sfx/'+name+'.wav')]));
-// Match the TRUE END fire cue’s 5% playback level at the 30% setting.
-const FIELD_SOUND_GAIN=1/6;
-function playFieldSound(cue){
- if(verificationMode||!sound||volume===0||document.hidden||$('debug-dialog').open)return;
- const clip=fieldSounds[cue];
- clip.volume=volume/100*FIELD_SOUND_GAIN;
- clip.currentTime=0;
- clip.play().catch(()=>{});
-}
-function tone(freq=330){if(verificationMode||!sound||volume===0)return;try{audio ||= new AudioContext();audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=freq;g.gain.setValueAtTime(volume/100*.1,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.15);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.15);}catch{}}
+const sfx=new GameSfx({muted:()=>verificationMode||document.hidden||$('debug-dialog').open});
+function playFieldSound(cue){sfx.configure({enabled:sound,volume});return sfx.play(cue==='swing'?'sword':cue);}
+function tone(){playFieldSound('ui-confirm');}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sfx.stop();});
+$('debug-dialog').addEventListener('toggle',()=>{if($('debug-dialog').open)sfx.stop();});
 // Every sprite is an original pixel matrix. No external game assets are used.
 const sprites={
  skeleton:['....hhhhh...','...hbbbbb h..'.replace(' ',''),'...hbdbdbh..','...hbbbbbh..','....hdddh...','.....bb.....','...aabbaa...','..a.abb.a.s.','..a.abb.a.s.','....aaa...s.','....b.b.....','...bb.bb....'],
@@ -344,7 +340,7 @@ function renderExpansionShop(){
 
 function renderOrderEditor(host){if(state.phase==='prepare')orderHistory.observe(state);renderCardEditor(host,state,orderCapacity(state));for(const b of host.querySelectorAll('[data-order-history]'))b.disabled=!orderHistory[b.dataset.orderHistory];}
 
-function handleOrderClick(e,host){const result=handleCardClick(e,state);if(result!==null){if(result!=='selected'){delete host.dataset.orderSignature;render();}return true;}const b=e.target.closest('button');if(!b||b.disabled)return false;if(b.hasAttribute('data-rule-add')){const choice=host.querySelector('[data-order-choice]');if(choice&&addOrder(state,choice.value)){delete host.dataset.orderSignature;render();}return true;}if(b.dataset.ruleOp){editOrder(state,Number(b.dataset.index),b.dataset.ruleOp);delete host.dataset.orderSignature;render();return true;}return false;}
+function handleOrderClick(e,host){const result=handleCardClick(e,state);if(result!==null){if(result===true)playFieldSound('card-seat');else if(result===false)playFieldSound('card-reject');else if(result==='selected')playFieldSound('card-lift');if(result!=='selected'){delete host.dataset.orderSignature;render();}return true;}const b=e.target.closest('button');if(!b||b.disabled)return false;if(b.hasAttribute('data-rule-add')){const choice=host.querySelector('[data-order-choice]');if(choice&&addOrder(state,choice.value)){delete host.dataset.orderSignature;render();}return true;}if(b.dataset.ruleOp){editOrder(state,Number(b.dataset.index),b.dataset.ruleOp);delete host.dataset.orderSignature;render();return true;}return false;}
 function handleOrderChange(e){const result=handleCardChange(e,state);if(result!==null){if(result==='selected')return;delete $('live-orders').dataset.orderSignature;delete $('tab-content').dataset.orderSignature;render();return;}if(e.target.dataset.ruleValue!==undefined){editOrder(state,Number(e.target.dataset.ruleValue),e.target.value);delete $('live-orders').dataset.orderSignature;delete $('tab-content').dataset.orderSignature;render();}}
 const displayAttack=()=>state.gear.weapon.identified?stats(state).attack:'？';
 const displayDefense=()=>state.gear.armor.identified?stats(state).defense:'？';
@@ -374,12 +370,12 @@ $('second-journey-notice').addEventListener('cancel',e=>e.preventDefault());
   render();
  };
  $('augment-dialog').addEventListener('cancel',e=>e.preventDefault());
-$('augment-reroll').onclick=()=>{if(rerollAugment(state)){$('augment-dialog').close();pendingAugment=null;render();}};
+$('augment-reroll').onclick=()=>{if(rerollAugment(state)){playFieldSound('reroll');$('augment-dialog').close();pendingAugment=null;render();}};
 let pendingAugment=null;
 $('augment-choices').onclick=e=>{const b=e.target.closest('[data-augment]');if(!b||!state.augmentOffer?.choices.includes(b.dataset.augment))return;pendingAugment=b.dataset.augment;$('augment-confirm-name').textContent=augmentById[pendingAugment].name;$('augment-confirm-dialog').showModal();};
-$('confirm-augment').onclick=()=>{if(!pendingAugment||!chooseAugment(state,pendingAugment))return;pendingAugment=null;$('augment-owned-skills').open=false;$('augment-confirm-dialog').close();uiSettings=saveUiSettings(uiStorage,{...uiSettings,tutorials:{...uiSettings.tutorials,explore:true}});$('tutorial-explore').textContent='オーグメントの案内を再表示';$('augment-dialog').close();if(state.phase==='awakening'){beginExploration(state);paused=false;last=performance.now();}render();};
+$('confirm-augment').onclick=()=>{if(!pendingAugment||!chooseAugment(state,pendingAugment))return;playFieldSound('reward-select');pendingAugment=null;$('augment-owned-skills').open=false;$('augment-confirm-dialog').close();uiSettings=saveUiSettings(uiStorage,{...uiSettings,tutorials:{...uiSettings.tutorials,explore:true}});$('tutorial-explore').textContent='オーグメントの案内を再表示';$('augment-dialog').close();if(state.phase==='awakening'){beginExploration(state);paused=false;last=performance.now();}render();};
 installHoverHelp();
-const renderTactics=installTacticsUi({getState:()=>state,onChange:()=>{delete $('tab-content').dataset.orderSignature;render();},storage:uiStorage,onResume:()=>{paused=false;dialogWasPaused=false;last=performance.now();}});
+const renderTactics=installTacticsUi({getState:()=>state,onChange:()=>{delete $('tab-content').dataset.orderSignature;render();},storage:uiStorage,onSound:playFieldSound,onResume:()=>{paused=false;dialogWasPaused=false;last=performance.now();}});
 const fieldMessages=installFieldMessages({dialog:$('field-event-dialog'),button:$('field-event-advance'),text:$('field-event-text'),skillBox:$('field-skill-message'),skillText:$('field-skill-text'),host:$('map-wrap'),hud:$('hud-bottom'),onIdle:()=>{last=performance.now();render();}});
 $('rest-potion').onclick=()=>{if(usePotion(state,stats(state).maxHp,paused&&!fieldMessages.active&&!document.querySelector('dialog[open]'))){playFieldSound('heal');render();}};
 let hudAugmentSignature='';
@@ -557,7 +553,7 @@ document.addEventListener('pointerup',tutorialOperation,true);
 document.addEventListener('change',tutorialOperation,true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tutorialKind&&tutorialActing){e.preventDefault();finishTutorial();}});
 function finishDialog(){if(tutorialKind)return;if(!document.querySelector('dialog[open]')){paused=dialogWasPaused;last=performance.now();render();}}
-const codexBook=installCodexBook($('codex-dialog'),{getState:()=>state,art:$('map').dataset});
+const codexBook=installCodexBook($('codex-dialog'),{getState:()=>state,art:$('map').dataset,onSound:playFieldSound});
 function showCodex(){openDialog('codex-dialog');codexBook.open();}
 const getRef=r=>r.startsWith('i')?Number(r.slice(1)):r;
 document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -646,7 +642,7 @@ $('minimap-size').onchange=()=>{uiSettings=saveUiSettings(uiStorage,{...uiSettin
  }
  const history=e.target.closest('[data-order-history]');if(history&&!history.disabled&&orderHistory.move(state,history.dataset.orderHistory)){render();return;}if(e.target.closest('[data-forecast-run]'))refreshForecast(true);});
  document.addEventListener('change',e=>{if(e.target.id==='forecast-samples'){forecastSamples=Number(e.target.value);refreshForecast(true);}});
- $('sound').onclick=()=>{sound=!sound;uiSettings=saveUiSettings(uiStorage,{...uiSettings,soundEnabled:sound});paintSoundOptions();tone(440);};
+ $('sound').onclick=()=>{sound=!sound;uiSettings=saveUiSettings(uiStorage,{...uiSettings,soundEnabled:sound});paintSoundOptions();sfx.configure({enabled:sound,volume});if(sound)playFieldSound('ui-toggle-on');};
 $('codex-open').onclick=()=>showCodex(codexKind);
 $('help').onclick=()=>openDialog('dialog');$('close-dialog').onclick=()=>$('dialog').close();$('guide-start').onclick=()=>$('dialog').close();
 $('tab-content').addEventListener('change',e=>{if(e.target.id!=='exchange-source-a')return;const first=e.target.value,second=$('exchange-source-b');for(const o of second.options)o.hidden=o.disabled=o.value===first||o.value.split(':')[0]!==first.split(':')[0];second.value=[...second.options].find(o=>!o.disabled)?.value||'';});
@@ -767,9 +763,9 @@ $('options-reset').onclick=()=>{
 $('status-open').onclick=()=>openDialog('status-dialog');
 $('live-orders-open').onclick=()=>openDialog('live-orders-dialog');
 $('prepare-forecast').onclick=()=>{if(state.phase==='prepare'){openDialog('forecast-dialog');refreshForecast();}};
-$('sound-volume').oninput=e=>{volume=Number(e.target.value);uiSettings=saveUiSettings(uiStorage,{...uiSettings,soundVolume:volume});$('volume-value').textContent=volume+'%';};
+$('sound-volume').oninput=e=>{volume=Number(e.target.value);uiSettings=saveUiSettings(uiStorage,{...uiSettings,soundVolume:volume});$('volume-value').textContent=volume+'%';sfx.configure({enabled:sound,volume});};
 $('sound-volume').onchange=()=>tone(440);
-function paintSoundOptions(){$('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',sound?'効果音を無効にする':'効果音を有効にする');$('sound').textContent='効果音：'+(sound?'ON':'OFF');$('sound-volume').value=volume;$('volume-value').textContent=volume+'%';}
+function paintSoundOptions(){sfx.configure({enabled:sound,volume});$('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',sound?'効果音を無効にする':'効果音を有効にする');$('sound').textContent='効果音：'+(sound?'ON':'OFF');$('sound-volume').value=volume;$('volume-value').textContent=volume+'%';}
 paintSoundOptions();
 $('options-open').onclick=()=>openOptions();
 $('debug-open').onclick=()=>{$('debug-floor').innerHTML=Array.from({length:LAST_FLOOR-startFloorFor(state)+1},(_,i)=>{const floor=i+startFloorFor(state);return `<option value="${floor}" ${state.floor===floor?'selected':''}>B${LAST_FLOOR+1-floor}</option>`; }).join('');$('debug-gear').innerHTML=equipment.map(g=>`<option value="${g.id}">${g.name}</option>`).join('');$('debug-reward').innerHTML=rewardDefinitions.filter(r=>!r.legacy).map(r=>`<option value="${r.id}">${r.name}</option>`).join('');debugStatus();openDialog('debug-dialog');};
@@ -812,22 +808,25 @@ $('debug-import').onchange=async e=>{const file=e.target.files[0];if(!file)retur
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function flushCombatFeedback(){const hits=advanceCombatFeedback(combat,heroClock,{reducedMotion:reducedMotion.matches});for(const hit of hits)damagePopups=queueDamage(damagePopups,[hit],hit.time);if(hits.some(hit=>hit.hero&&!hit.trap))playFieldSound('hurt');}
 function loop(t){fieldMessages.animate(t,showingTitle||endingPreview||document.hidden||Boolean(document.querySelector('dialog[open]')),paused);if(endingPlayback){if(!document.hidden&&!document.querySelector('dialog[open]'))endingPlayback.player.update(Math.max(0,Math.min(100,t-endingPlayback.last)));endingPlayback.last=t;renderNormalEnding();}if(memoryReveal){if(state.phase!=='awakening'||showingTitle)memoryReveal=null;else{if(!document.hidden&&!document.querySelector('dialog[open]'))memoryReveal.player.update(Math.max(0,Math.min(100,t-memoryReveal.last)));memoryReveal.last=t;$('awakening-text').textContent=memoryReveal.player.text;$('awakening-hint').textContent='';$('awakening-caret').hidden=!memoryReveal.player.full;}} const visualActive=!showingTitle&&!endingPreview&&!document.hidden&&!document.querySelector('dialog[open]')&&(state.phase==='dead'||state.phase==='cleared'&&(skillEffects.length||trapEffects.length||combat.events.length)&&!paused&&!document.querySelector('dialog[open]')||state.phase==='explore'&&!tutorialKind&&!paused&&!document.querySelector('dialog[open]'));const visualDelta=lastVisualTime===null?0:Math.max(0,Math.min(100,t-lastVisualTime)),idleActive=!showingTitle&&!endingPreview&&!pendingJourney&&!document.hidden&&state.phase==='explore';if(visualActive)heroClock+=visualDelta;lastVisualTime=t;const beforeActorTime=combat.actorTime;flushCombatFeedback();if(idleActive)idleClock+=visualActive?Math.max(0,combat.actorTime-beforeActorTime):visualDelta;if(fieldMessages.waiting&&houseEntryReady(motion,combat.actorTime)){fieldMessages.render();syncSceneMusic();}if(!showingTitle&&!endingPreview&&state.phase==='explore'&&!tutorialKind&&!paused&&!fieldMessages.active&&!document.querySelector('dialog[open]')&&t-last>420/speed){last=t;const old=state.phase;motion={from:{...state.player},time:combat.actorTime,duration:reducedMotion.matches?1:Math.min(190,340/speed)/Math.min(1,speed)};const eventBefore=captureFieldMessages(state),usedBefore=new Set(state.themeState?.used||[]),effectActors=captureEffectActors(state),castEffects=[],hpBeforeTick=state.hp;let pickupHealed=false;tick(state,{
- onPickup:(_item,healed)=>{pickupHealed=healed;playFieldSound(healed?'heal':'pickup');},
+ onChestPickup:()=>playFieldSound('chest'),
+ onPickup:(item,healed)=>{pickupHealed=healed;playFieldSound(item.type==='reward'?'reward-select':healed?'heal':'pickup');},
  onSkillEffect:event=>castEffects.push(event),
  onTrapEffect:event=>{
   trapEffects.push({...event,start:heroClock+(event.hero&&!event.destination?motion.duration:0)});
-  if(event.hero)playFieldSound('trap');
+  if(event.hero)playFieldSound(['weaken','snare','mist'].includes(event.type)?'debuff':event.destination?'warp':'trap');
  }
  });
- if(!pickupHealed&&state.hp>hpBeforeTick)playFieldSound('heal');
+ if(!pickupHealed&&state.hp>hpBeforeTick&&!castEffects.some(e=>skillSound(e.id)==='heal'))playFieldSound('heal');
+ if(!eventBefore.letter&&state.letter)playFieldSound('letter');
+ for(const l of state.logs.filter(l=>l.turn===state.turn)){if(l.type?.includes('boss-warning'))playFieldSound('boss-charge');if(l.type?.includes('boss-cancel'))playFieldSound('boss-cancel');}
  const meleeHits=(state.damageEvents||[]).filter(event=>!event.hero&&event.impact==='melee');
  if(meleeHits.length)playFieldSound(meleeHits.some(event=>event.critical)?'critical':'swing');
- if(castEffects.length)playFieldSound('skill');
- skillEffects=enqueueSkillEffects(skillEffects,castEffects,effectActors,state,heroClock,SKILL_EFFECT_FORMAT);fieldMessages.push(collectFieldMessages(eventBefore,state));const usedSkill=state.themeState?.used?.find(id=>!usedBefore.has(id));if(usedSkill){skillPopup={name:themedSkillById[usedSkill]?.name||usedSkill,time:heroClock,position:state.actorSkillEvent?{x:state.actorSkillEvent.x,y:state.actorSkillEvent.y}:null};$('skill-announcement').textContent=skillPopup.name;}if(Math.abs(state.player.x-heroVisual.x)+Math.abs(state.player.y-heroVisual.y)>1)heroVisual.teleport(state.player.x,state.player.y,combat.actorTime);else heroVisual.moveTo(state.player.x,state.player.y,combat.actorTime,motion.duration);const heroHit=heroAttackAim(state.damageEvents,castEffects,state.player,SKILL_EFFECT_FORMAT,heroVisual.direction);if(heroHit)heroVisual.attackTo(heroHit.x,heroHit.y,combat.actorTime,characterAttackDuration(heroSheet?.definition,speed));enemyAttacks=queueEnemyAttacks(enemyAttacks,state.damageEvents,state.enemies,combat.actorTime,enemyAttackDuration(speed));queueCombatFeedback(combat,(state.damageEvents||[]).filter(e=>e.hero||canSee(state,e.x,e.y)),effectActors,state,{speed,heroDuration:characterAttackDuration(heroSheet?.definition,speed),enemyDuration:enemyAttackDuration(speed)});flushCombatFeedback();if(Math.abs(state.player.x-motion.from.x)+Math.abs(state.player.y-motion.from.y)>1)motion=null;if(state.phase!==old){motion=null;if(state.phase==='dead')heroVisual.die(combat.actorTime+Math.max(0,...combat.events.filter(e=>e.hero&&e.time===null).map(e=>e.contact-combat.actorTime)));else heroVisual.teleport(state.player.x,state.player.y,combat.actorTime);tone(state.phase==='dead'?110:660);}render();}if(idleActive||state.phase==='explore'&&(!paused||motion&&combat.actorTime-motion.time<motion.duration+50)||combat.events.length||skillEffects.length||trapEffects.length||enemyAttacks.length||damagePopups.length||skillPopup||state.phase==='dead'&&combat.actorTime-heroVisual.since<800)draw();requestAnimationFrame(loop);}
+ for(const cue of new Set(castEffects.map(e=>skillSound(e.id))))playFieldSound(cue);
+ skillEffects=enqueueSkillEffects(skillEffects,castEffects,effectActors,state,heroClock,SKILL_EFFECT_FORMAT);fieldMessages.push(collectFieldMessages(eventBefore,state));const usedSkill=state.themeState?.used?.find(id=>!usedBefore.has(id));if(usedSkill){skillPopup={name:themedSkillById[usedSkill]?.name||usedSkill,time:heroClock,position:state.actorSkillEvent?{x:state.actorSkillEvent.x,y:state.actorSkillEvent.y}:null};$('skill-announcement').textContent=skillPopup.name;}if(Math.abs(state.player.x-heroVisual.x)+Math.abs(state.player.y-heroVisual.y)>1)heroVisual.teleport(state.player.x,state.player.y,combat.actorTime);else heroVisual.moveTo(state.player.x,state.player.y,combat.actorTime,motion.duration);const heroHit=heroAttackAim(state.damageEvents,castEffects,state.player,SKILL_EFFECT_FORMAT,heroVisual.direction);if(heroHit)heroVisual.attackTo(heroHit.x,heroHit.y,combat.actorTime,characterAttackDuration(heroSheet?.definition,speed));enemyAttacks=queueEnemyAttacks(enemyAttacks,state.damageEvents,state.enemies,combat.actorTime,enemyAttackDuration(speed));queueCombatFeedback(combat,(state.damageEvents||[]).filter(e=>e.hero||canSee(state,e.x,e.y)),effectActors,state,{speed,heroDuration:characterAttackDuration(heroSheet?.definition,speed),enemyDuration:enemyAttackDuration(speed)});flushCombatFeedback();if(Math.abs(state.player.x-motion.from.x)+Math.abs(state.player.y-motion.from.y)>1)motion=null;if(state.phase!==old){motion=null;if(state.phase==='dead')heroVisual.die(combat.actorTime+Math.max(0,...combat.events.filter(e=>e.hero&&e.time===null).map(e=>e.contact-combat.actorTime)));else heroVisual.teleport(state.player.x,state.player.y,combat.actorTime);playFieldSound(state.phase==='dead'?'debuff':'floor-clear');}render();}if(idleActive||state.phase==='explore'&&(!paused||motion&&combat.actorTime-motion.time<motion.duration+50)||combat.events.length||skillEffects.length||trapEffects.length||enemyAttacks.length||damagePopups.length||skillPopup||state.phase==='dead'&&combat.actorTime-heroVisual.since<800)draw();requestAnimationFrame(loop);}
 new ResizeObserver(()=>draw()).observe($('map'));
 const hudObserver=new ResizeObserver(()=>{const wrap=$('map-wrap'),gap=wrap.clientWidth<=480?8:20;$('workspace').style.setProperty('--shared-hud-space',($('hud-top').offsetTop+$('hud-top').offsetHeight+gap)+'px');wrap.style.setProperty('--hud-top-space',($('hud-top').offsetHeight+gap)+'px');wrap.style.setProperty('--hud-bottom-space',($('hud-bottom').offsetHeight+gap)+'px');const available=wrap.clientHeight-$('hud-top').offsetHeight-$('hud-bottom').offsetHeight-$('field-log-host').offsetHeight-52;wrap.style.setProperty('--minimap-limit',Math.max(64,(available-22)*31/23)+'px');});hudObserver.observe($('hud-top'));hudObserver.observe($('hud-bottom'));hudObserver.observe($('field-log-host'));
 for(const host of [$('tab-content'),$('live-orders')]){
- installCardDragging(host,()=>state,()=>{delete host.dataset.orderSignature;render();});
+ installCardDragging(host,()=>state,()=>{delete host.dataset.orderSignature;render();},playFieldSound);
 }
 drawHeroPortraits();render();requestAnimationFrame(loop);
 
@@ -838,7 +837,7 @@ const gameAssetsReady=Promise.all([cryptAtlas,readableAtlas,trapAtlas,trapEffect
 const assetCache=createAssetCache(async url=>{const image=new Image();image.src=url;await imageReady(image);return image;});
 const commonImages=[...Object.values(GOLD_ART),...Object.values(CODEX_ART),...Object.values(THEME_IMAGES),...Object.values(AUGMENT_IMAGES),...collectScreenImages(document)];
 $('startup-message').textContent='画面の素材を読み込み中…';
-await Promise.all([titleAssetsReady,gameAssetsReady,codexBook.ready,preloadAssets(commonImages,{load:url=>assetCache.load(url),onProgress:(done,total)=>{if($('startup-retry').hidden)$('startup-message').textContent='画面の素材を読み込み中… '+done+' / '+total;}}),screenFontsReady(document.fonts).then(()=>{document.documentElement.dataset.fontReady='true';})]);
+await Promise.all([sfx.ready(),titleAssetsReady,gameAssetsReady,codexBook.ready,preloadAssets(commonImages,{load:url=>assetCache.load(url),onProgress:(done,total)=>{if($('startup-retry').hidden)$('startup-message').textContent='画面の素材を読み込み中… '+done+' / '+total;}}),screenFontsReady(document.fonts).then(()=>{document.documentElement.dataset.fontReady='true';})]);
 await videoReady($('title-fx'),{enough:true});
 installScreenAssetGuard();
 drawHeroPortraits();draw();

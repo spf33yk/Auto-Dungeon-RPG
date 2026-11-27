@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-trap",
+  "name": "罠の発動",
+  "layers": [
+    {
+      "id": "mechanical-warning-bell-sharp-trip",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -7,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

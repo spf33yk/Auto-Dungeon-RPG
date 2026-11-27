@@ -1,0 +1,30 @@
+{
+  "id": "mukuro-boss-b1",
+  "name": "暁門の一撃",
+  "layers": [
+    {
+      "id": "portal-snap-closed",
+      "gain": 0.7,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -8,
+        "space": "dry",
+        "wetness": 0
+      }
+    },
+    {
+      "id": "rune-puzzle-solved",
+      "gain": 0.8,
+      "offsetSec": 0.1,
+      "macros": {
+        "pitchShift": -5,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

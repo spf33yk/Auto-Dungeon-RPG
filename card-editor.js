@@ -122,7 +122,7 @@ export function handleCardClick(e,s){
 }
 
 // Pointer Events support mouse, pen and touch. The same buttons remain clickable for keyboard/tap.
-export function installCardDragging(host,getState,onCommit){
+export function installCardDragging(host,getState,onCommit,onSound=()=>{}){
  let pending=null,ghost=null;
  const toggleAlternative=e=>{
   const slot=e.target.closest('[data-drag-source^="slot|"][data-card-kind="condition"]');
@@ -144,7 +144,7 @@ export function installCardDragging(host,getState,onCommit){
   if(help){help.textContent='';help.classList.remove('condition-toggle-help');}
   const rule=legacyToCards(s.orders[row]);
   rule.conditions[index]={...rule.conditions[index],or:!rule.conditions[index].or};
-  if(replaceCardRule(s,Number(row),rule))onCommit();
+  if(replaceCardRule(s,Number(row),rule)){onSound('ui-toggle-on');onCommit();}
  };
  // Native inputs/selects may consume contextmenu; handle the physical click first.
  let rightClickHandledAt=0;
@@ -168,7 +168,7 @@ export function installCardDragging(host,getState,onCommit){
  document.addEventListener('pointermove',e=>{
   if(!pending||pending.id!==e.pointerId)return;
   if(!pending.dragging&&Math.hypot(e.clientX-pending.x,e.clientY-pending.y)>7){
-   pending.dragging=true;selectSource(host,pending.source,getState(),false);holdInstructionScroll();
+   pending.dragging=true;onSound('card-lift');selectSource(host,pending.source,getState(),false);holdInstructionScroll();
    ghost=document.createElement('div');ghost.className='card-drag-ghost fitted-card-editor'+(pending.rowDrag?' dragging-row':'');ghost.setAttribute('aria-hidden','true');
    const clone=pending.element.cloneNode(true),cs=pending.style;clone.classList.remove('selected-card','valid-drop','invalid-drop','drop-hover');clone.classList.remove('row-drop-ready','is-drag-source');clone.querySelectorAll('.selected-card,.valid-drop,.invalid-drop,.drop-hover').forEach(el=>el.classList.remove('selected-card','valid-drop','invalid-drop','drop-hover'));clone.removeAttribute('id');clone.tabIndex=-1;
    Object.assign(clone.style,{width:pending.width+'px',height:pending.height+'px',minWidth:'0',minHeight:'0',margin:'0',flex:'none',opacity:'1',position:'relative',font:cs.font,color:cs.color,padding:cs.padding,border:cs.border,backgroundImage:cs.backgroundImage,backgroundSize:cs.backgroundSize,backgroundPosition:cs.backgroundPosition,pointerEvents:'none'});
@@ -183,7 +183,7 @@ export function installCardDragging(host,getState,onCommit){
   if(!pending||pending.id!==e.pointerId)return;const drag=pending;pending=null;if(!drag.dragging)return;
   e.preventDefault();const target=document.elementFromPoint(e.clientX,e.clientY);restorePaletteScroll(drag);clearDrag(drag);
   host.dataset.ignoreCardClick='1';setTimeout(()=>{delete host.dataset.ignoreCardClick;},0);
-  if(target&&host.contains(target)){applySource(host,getState(),drag.source,target);onCommit();}restorePaletteScroll(drag);requestAnimationFrame(()=>restorePaletteScroll(drag));
+  if(target&&host.contains(target)){const accepted=applySource(host,getState(),drag.source,target);onSound(accepted?'card-seat':'card-reject');onCommit();}restorePaletteScroll(drag);requestAnimationFrame(()=>restorePaletteScroll(drag));
  });
  const cancel=()=>{clearDrag(pending);pending=null;selectSource(host,'',getState());};
  document.addEventListener('pointercancel',cancel);window.addEventListener('blur',cancel);

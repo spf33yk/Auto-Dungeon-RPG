@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-ui-toggle-off",
+  "name": "設定オフ",
+  "layers": [
+    {
+      "id": "settings-toggle-off-cork",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -4,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-heal",
+  "name": "回復スキル",
+  "layers": [
+    {
+      "id": "healing-spell-bloom",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -2,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

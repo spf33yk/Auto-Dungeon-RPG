@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-ui-confirm",
+  "name": "決定・適用",
+  "layers": [
+    {
+      "id": "settings-apply-overcentre-latch",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -3,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

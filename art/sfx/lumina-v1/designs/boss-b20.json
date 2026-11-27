@@ -1,0 +1,30 @@
+{
+  "id": "mukuro-boss-b20",
+  "name": "封門斬",
+  "layers": [
+    {
+      "id": "light-blade-swish",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -8,
+        "space": "dry",
+        "wetness": 0
+      }
+    },
+    {
+      "id": "steel-parry-and-release",
+      "gain": 0.7,
+      "offsetSec": 0.15,
+      "macros": {
+        "pitchShift": -7,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

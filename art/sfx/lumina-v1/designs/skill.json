@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-skill",
+  "name": "汎用スキル発動",
+  "layers": [
+    {
+      "id": "shadow-spell-cast",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -3,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

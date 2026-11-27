@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-book-open",
+  "name": "図鑑を開く",
+  "layers": [
+    {
+      "id": "ledger-opened-across-a-desk",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -2,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

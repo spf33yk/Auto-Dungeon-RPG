@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-book-page",
+  "name": "図鑑のページをめくる",
+  "layers": [
+    {
+      "id": "book-page-turn",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -2,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

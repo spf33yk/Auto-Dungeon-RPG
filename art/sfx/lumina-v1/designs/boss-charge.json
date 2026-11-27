@@ -1,0 +1,30 @@
+{
+  "id": "mukuro-boss-charge",
+  "name": "ボスが構える",
+  "layers": [
+    {
+      "id": "mana-depleted-note",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -9,
+        "space": "dry",
+        "wetness": 0
+      }
+    },
+    {
+      "id": "mana-depleted-note",
+      "gain": 0.75,
+      "offsetSec": 0.32,
+      "macros": {
+        "pitchShift": -6,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

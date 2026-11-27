@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-ui-toggle-on",
+  "name": "設定オン",
+  "layers": [
+    {
+      "id": "settings-toggle-engage-brass",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -4,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

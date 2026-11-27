@@ -1,0 +1,30 @@
+{
+  "id": "mukuro-card-reject",
+  "name": "配置できない・警告",
+  "layers": [
+    {
+      "id": "settings-list-edge-felt-bumper",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -5,
+        "space": "dry",
+        "wetness": 0
+      }
+    },
+    {
+      "id": "settings-list-edge-felt-bumper",
+      "gain": 0.8,
+      "offsetSec": 0.11,
+      "macros": {
+        "pitchShift": -8,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

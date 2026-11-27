@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-hurt",
+  "name": "骸の被弾",
+  "layers": [
+    {
+      "id": "bone-crunch",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -3,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

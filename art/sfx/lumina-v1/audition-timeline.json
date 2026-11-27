@@ -1,0 +1,191 @@
+[
+  {
+    "id": "01-ui-cards",
+    "label": "UI・カード",
+    "cues": [
+      {
+        "start": 0,
+        "id": "ui-focus",
+        "label": "選択位置の移動"
+      },
+      {
+        "start": 0.7590022675736962,
+        "id": "ui-tab",
+        "label": "タブの切り替え"
+      },
+      {
+        "start": 1.5960090702947847,
+        "id": "ui-confirm",
+        "label": "決定・適用"
+      },
+      {
+        "start": 2.5010204081632654,
+        "id": "ui-back",
+        "label": "戻る・閉じる"
+      },
+      {
+        "start": 3.3650113378684807,
+        "id": "ui-toggle-on",
+        "label": "設定オン"
+      },
+      {
+        "start": 4.1880045351473925,
+        "id": "ui-toggle-off",
+        "label": "設定オフ"
+      },
+      {
+        "start": 5.008004535147392,
+        "id": "ui-slider",
+        "label": "音量等の目盛り"
+      },
+      {
+        "start": 5.757006802721088,
+        "id": "card-lift",
+        "label": "カードを持ち上げる"
+      },
+      {
+        "start": 6.662018140589569,
+        "id": "card-seat",
+        "label": "カードが土台にはまる"
+      },
+      {
+        "start": 7.551020408163265,
+        "id": "card-reject",
+        "label": "配置できない・警告"
+      },
+      {
+        "start": 8.504013605442177,
+        "id": "reward-select",
+        "label": "報酬・オーグメントの決定"
+      },
+      {
+        "start": 9.579024943310658,
+        "id": "reroll",
+        "label": "候補のリロール"
+      }
+    ]
+  },
+  {
+    "id": "02-book",
+    "label": "図鑑・遺書",
+    "cues": [
+      {
+        "start": 0,
+        "id": "book-open",
+        "label": "図鑑を開く"
+      },
+      {
+        "start": 1.48,
+        "id": "book-page",
+        "label": "図鑑のページをめくる"
+      },
+      {
+        "start": 2.630997732426304,
+        "id": "book-close",
+        "label": "図鑑を閉じる"
+      },
+      {
+        "start": 3.679002267573696,
+        "id": "letter",
+        "label": "古びた遺書を広げる"
+      }
+    ]
+  },
+  {
+    "id": "03-combat-explore",
+    "label": "戦闘・探索",
+    "cues": [
+      {
+        "start": 0,
+        "id": "sword",
+        "label": "通常攻撃"
+      },
+      {
+        "start": 1.04,
+        "id": "critical",
+        "label": "会心・連撃"
+      },
+      {
+        "start": 2.2,
+        "id": "skill",
+        "label": "汎用スキル発動"
+      },
+      {
+        "start": 3.59,
+        "id": "hurt",
+        "label": "骸の被弾"
+      },
+      {
+        "start": 4.87,
+        "id": "guard",
+        "label": "防御・盾の技"
+      },
+      {
+        "start": 6.19,
+        "id": "heal",
+        "label": "回復スキル"
+      },
+      {
+        "start": 7.72,
+        "id": "warp",
+        "label": "転移"
+      },
+      {
+        "start": 8.76,
+        "id": "trap",
+        "label": "罠の発動"
+      },
+      {
+        "start": 10.63,
+        "id": "debuff",
+        "label": "弱体化・状態異常"
+      },
+      {
+        "start": 11.84,
+        "id": "pickup",
+        "label": "記憶の欠片の取得"
+      },
+      {
+        "start": 12.88,
+        "id": "chest",
+        "label": "宝箱を開ける"
+      },
+      {
+        "start": 14.496009070294784,
+        "id": "floor-clear",
+        "label": "階の踏破"
+      }
+    ]
+  },
+  {
+    "id": "04-boss",
+    "label": "ボス固有技",
+    "cues": [
+      {
+        "start": 0,
+        "id": "boss-charge",
+        "label": "ボスが構える"
+      },
+      {
+        "start": 1.53,
+        "id": "boss-b20",
+        "label": "封門斬"
+      },
+      {
+        "start": 3,
+        "id": "boss-b10",
+        "label": "霧冠の波動"
+      },
+      {
+        "start": 4.8,
+        "id": "boss-b1",
+        "label": "暁門の一撃"
+      },
+      {
+        "start": 6.43,
+        "id": "boss-cancel",
+        "label": "回復で大技を中断"
+      }
+    ]
+  }
+]

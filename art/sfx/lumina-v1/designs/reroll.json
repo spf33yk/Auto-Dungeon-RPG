@@ -1,0 +1,30 @@
+{
+  "id": "mukuro-reroll",
+  "name": "候補のリロール",
+  "layers": [
+    {
+      "id": "book-page-turn",
+      "gain": 0.75,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -2,
+        "space": "dry",
+        "wetness": 0
+      }
+    },
+    {
+      "id": "settings-tab-walnut-detent",
+      "gain": 0.5,
+      "offsetSec": 0.25,
+      "macros": {
+        "pitchShift": -3,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}

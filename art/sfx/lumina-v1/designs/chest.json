@@ -1,0 +1,20 @@
+{
+  "id": "mukuro-chest",
+  "name": "宝箱を開ける",
+  "layers": [
+    {
+      "id": "wooden-chest-open",
+      "gain": 1,
+      "offsetSec": 0,
+      "macros": {
+        "pitchShift": -2,
+        "space": "dry",
+        "wetness": 0
+      }
+    }
+  ],
+  "macros": {
+    "space": "dry",
+    "wetness": 0
+  }
+}
