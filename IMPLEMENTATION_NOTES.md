@@ -1043,3 +1043,4 @@ TRUE ENDの炎に添付SEを5%で追加し、映像の消え際と同じ1.5秒�
 - 最初のWeb出力はcustom_templateに通常のweb_release.zipを指定したためSharedArrayBufferエラー。Godot公式4.7.2のexport実装とテンプレート内を照合しweb_nothreads_release.zipへ修正。COOP/COEPなしで起動成功。最初のUIは元画像の大きい角をそのまま描いていたため、等比縮小と9スライス端幅を合わせて修正。
 - Godot --import・HP対象/境界/33音のスモークテスト・メインシーン5フレーム無音実行・Web exportが成功。CUAのverify=1で起動、2タブ、対象を自分→敵へ切替（不成立→成立）、画面内の配置と文字の収まりを確認。最終の新規タブではRuntimeエラー0。実機の音の聴感と小画面対応、倅の移植は未確認。骸の原本アニメーションは変更せず既定4方向・800msを参照。
 - 既存Node635件も成功。素材対応・ライセンス・固定ツールチェーン/非スレッド設定の3検査を追加。SOURCEとSPEC・DESIGN・SYSTEM_DESIGN・README・AGENTSを同期し、作業経路と未移植範囲をgodot/README.mdへ記載。親の未コミット本編変更と既存JOURNEY_REVIEWは取り込まない。GitHubでのビルド・配信確認は送信後に実施する。
+- e029998のGitHub Game tests（47011165999）とPublish game（47011166020）が成功。Godot取得・ヘッドレス検査・Web書き出しもクラウドで成功。公開/godot/?verify=1をCUAで無音起動し、描画・Runtimeエラー0、deploy-version.jsonのcommit=e029998・Godot4.7.2・run一致を確認。初回訪問の新規タブで読み込み、旧出力との混在なし。公開での本編通し走行ではなく、連携確認画面の起動検証。インストール済みGodotエディターもCLIから開いた。エディターが既定値を省略して正規化したproject.godotを保持（動作設定の変更なし）。
