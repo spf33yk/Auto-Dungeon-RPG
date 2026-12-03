@@ -6,7 +6,6 @@ test('Web toolchain is pinned and explicitly uses non-threaded official template
 
 test('Native gameplay has no JavaScript bridge or executable JS payload',()=>{for(const name of ['engine','skills','layout','random','storage'])assert.doesNotMatch(read('godot/native/'+name+'.gd'),/JavaScriptBridge|\.js["']/);const data=JSON.parse(read('godot/data/definitions.json'));assert.equal(data.cards.length,52);assert.equal(data.skills.length,30);assert.equal(data.augments.length,30);assert.equal(JSON.parse(read('godot/data/REFERENCE.json')).executableCode,false);});
 
-test('Native gameplay has no JavaScript bridge or executable JS payload',()=>{for(const name of ['engine','skills','layout','random','storage'])assert.doesNotMatch(read('godot/native/'+name+'.gd'),/JavaScriptBridge|\.js["']/);const data=JSON.parse(read('godot/data/definitions.json'));assert.equal(data.cards.length,52);assert.equal(data.skills.length,30);assert.equal(data.augments.length,30);assert.equal(JSON.parse(read('godot/data/REFERENCE.json')).executableCode,false);});
 import crypto from 'node:crypto';
 test('Native reference input hashes are independent of Git CRLF conversion',()=>{
  const reference=JSON.parse(read('godot/data/REFERENCE.json'));
