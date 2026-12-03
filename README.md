@@ -139,3 +139,7 @@ GitHubにはゲーム本体・採用素材と必要な再生成入力・テス�
 - 2周目ボスは構えてから発動します。B20は予告床から退避、B10は隣接して波動を回避、B1は発動までに自分のHPを50%超へ回復すると中断できます。次フロア情報でも確認できます。スキル演出・頭上名は2.8秒、罠・デバフの発動演出は2.4秒で、倍速でも短縮されません。
 
 効果音はLumina SFX製の33種類を使用します。操作・カード・図鑑・戦闘・報酬・ボス技を区別し、効果音設定で音量調整・停止できます。探索の倍速でも音源自体は速くなりません。試聴と制作資料はart/sfx/lumina-v1/。
+
+## Godot制作環境
+
+Godot 4.7.2との連携を用意しました。`npm run godot:edit`でエディターを開き、`npm run godot:test`、`npm run godot:export`で検査・Web書き出しができます。`npm run godot:serve`の http://localhost:4320/godot/ で確認できます。mainへのpush後はGitHub ActionsがGodotソースから自動生成し、既存版を維持したまま/godot/へ配信します。Godot版は現在連携確認画面で、本編の移植はこれからです。詳しい制作・同期・公開手順は[godot/README.md](godot/README.md)。

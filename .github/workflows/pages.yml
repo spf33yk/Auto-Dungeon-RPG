@@ -21,7 +21,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
         with:
@@ -31,6 +31,18 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - uses: actions/cache@v4
+        with:
+          path: |
+            tools/godot/editor
+            tools/godot/templates
+          key: godot-web-4.7.2-nothreads-linux
+      - name: Prepare pinned Godot toolchain
+        run: node scripts/godot.mjs setup
+      - name: Test Godot source
+        run: node scripts/godot.mjs test
+      - name: Export Godot Web
+        run: node scripts/godot.mjs export
       - uses: actions/configure-pages@v6
       - name: Check browser asset versions
         run: node scripts/update-assets.js --check
@@ -41,6 +53,9 @@ jobs:
           mkdir _site
           git archive HEAD -- .nojekyll index.html favicon.svg '*.js' '*.css' art | tar -xf - -C _site --exclude='*.test.js' --exclude='server.js' --exclude='scripts' --exclude='test-support'
           node --input-type=module -e 'import {readFileSync,existsSync} from "node:fs"; const html=readFileSync("_site/index.html","utf8"); const imports=JSON.parse(html.match(/<script type="importmap" id="asset-imports">([\s\S]*?)<\/script>/)[1]).imports; for(const path of Object.values(imports)){if(!existsSync("_site/"+path.split("?")[0])) throw Error("Missing browser module: "+path)}'
+          mkdir -p _site/godot
+          cp -a output/godot-web/. _site/godot/
+          SOURCE_SHA="$(git rev-parse HEAD)" node --input-type=module -e 'import {writeFileSync} from "node:fs"; writeFileSync("_site/godot/deploy-version.json", JSON.stringify({commit:process.env.SOURCE_SHA,godot:"4.7.2",source:"godot/",run:process.env.GITHUB_RUN_ID})+"\n")'
           if [ -z "$CONTENT_REF" ]; then
             node --input-type=module -e 'import {writeFileSync} from "node:fs"; writeFileSync("_site/deploy-version.json", JSON.stringify({commit:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID})+"\n")'
           fi

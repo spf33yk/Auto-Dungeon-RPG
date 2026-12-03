@@ -1035,3 +1035,11 @@ TRUE ENDの炎に添付SEを5%で追加し、映像の消え際と同じ1.5秒�
 
 ### Lumina適用版のGitHub反映（2026-11-28）
 - 6db94b7をmainへ送信。Game tests（46051859005）とPublish game（46051859083）の成功を確認。98d9a7cのHP説明と遺書×修正も含む。公開ゲームの通し走行・BGMと重ねた聴感確認は未実施。
+
+### Godot制作・GitHub・Webの連携（2026-12-03）
+- 基準56eb0db。既存版をルートに維持しGodot版を/godot/へ併設する方針をユーザー確認。公開用ワークツリーにgodot/を新設。本編の全移植は未完了で、今回は素材・アニメーション・条件UIの連携確認。既存JS・v16セーブ・難易度には触れない。
+- デスクトップのGodotフォルダ内console.exeで4.7.2.stable.official.ed1daf0bfを実測。公式export_templates.tpzを取得し公開SHA256を検証、シングルスレッドWebテンプレートをtools/godotへ配置。OSのPATH・既存プロジェクトの設定を変更せず、エディターキャッシュだけ標準のGodot保存先へ作成。CLIがdoctor・同期・エディター・テスト・export・Webサーバーを提供する。
+- 承認済み骸sprites、古金UI、フォント、Lumina33音とライセンス等45ファイルを原本art/から同期。同期先assets/・.godot/・ツール・Web出力は管理外。GDScript・tscn・設定を制作元にする。新規効果音制作は行わず採用WAVを共用。
+- 最初のWeb出力はcustom_templateに通常のweb_release.zipを指定したためSharedArrayBufferエラー。Godot公式4.7.2のexport実装とテンプレート内を照合しweb_nothreads_release.zipへ修正。COOP/COEPなしで起動成功。最初のUIは元画像の大きい角をそのまま描いていたため、等比縮小と9スライス端幅を合わせて修正。
+- Godot --import・HP対象/境界/33音のスモークテスト・メインシーン5フレーム無音実行・Web exportが成功。CUAのverify=1で起動、2タブ、対象を自分→敵へ切替（不成立→成立）、画面内の配置と文字の収まりを確認。最終の新規タブではRuntimeエラー0。実機の音の聴感と小画面対応、倅の移植は未確認。骸の原本アニメーションは変更せず既定4方向・800msを参照。
+- 既存Node635件も成功。素材対応・ライセンス・固定ツールチェーン/非スレッド設定の3検査を追加。SOURCEとSPEC・DESIGN・SYSTEM_DESIGN・README・AGENTSを同期し、作業経路と未移植範囲をgodot/README.mdへ記載。親の未コミット本編変更と既存JOURNEY_REVIEWは取り込まない。GitHubでのビルド・配信確認は送信後に実施する。

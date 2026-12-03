@@ -240,3 +240,7 @@ boss-techniques.jsが2周目以降の構え・遅延発動・空振り・回復�
 
 ## 効果音の接続
 GameSfxがハッシュ付きWAVを起動時にfetch・AudioContext.decodeAudioDataで準備する。playは設定・検証・可視状態を確認し、100msの同音抑制と6ボイスの優先度制御を行う。1音ごとのBufferSource/Gainを使い、endedで切断。停止時はepochを進め、resume待ちの古い再生も無効にする。UIは共通操作音と成功イベントを分け、codex-book・tactics-ui・card-editorは任意onSoundコールバックを受ける。判定・乱数・保存処理には接続しない。詳しい対応とゲインはSPECとart/sfx/lumina-v1/README.md。
+
+## Godot制作経路
+
+Godotソースはgodot/で管理し、scripts/godot.mjsがdoctor・公式ツールチェーン取得・素材同期・エディター起動・ヘッドレステスト・Web出力を提供する。Godot 4.7.2の公式アーカイブはconfig/toolchain.jsonのSHA256で検証し、tools/godotへローカル配置する。素材原本はart/、同期先godot/assets/と.godotキャッシュは管理外。出力はoutput/godot-web/。scripts/godot-server.mjsが既存版と/godot/を同時配信する。mainのPagesワークフローは同じコミットからGodotを検査・書き出し、既存版と一緒に公開する。PRにも同じGodot検査を設ける。単一スレッド用テンプレートを明示指定し、SharedArrayBufferとCOOP/COEPに依存しない。詳しい操作はgodot/README.md。GodotとJSの保存・ゲーム実行系は現段階で分離する。

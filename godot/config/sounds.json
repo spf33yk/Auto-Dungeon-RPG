@@ -1,0 +1,167 @@
+[
+  {
+    "id": "ui-focus",
+    "label": "選択位置の移動",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-ui-focus.wav"
+  },
+  {
+    "id": "ui-tab",
+    "label": "タブの切り替え",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-ui-tab.wav"
+  },
+  {
+    "id": "ui-confirm",
+    "label": "決定・適用",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-ui-confirm.wav"
+  },
+  {
+    "id": "ui-back",
+    "label": "戻る・閉じる",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-ui-back.wav"
+  },
+  {
+    "id": "ui-toggle-on",
+    "label": "設定オン",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-ui-toggle-on.wav"
+  },
+  {
+    "id": "ui-toggle-off",
+    "label": "設定オフ",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-ui-toggle-off.wav"
+  },
+  {
+    "id": "ui-slider",
+    "label": "音量等の目盛り",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-ui-slider.wav"
+  },
+  {
+    "id": "card-lift",
+    "label": "カードを持ち上げる",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-card-lift.wav"
+  },
+  {
+    "id": "card-seat",
+    "label": "カードが土台にはまる",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-card-seat.wav"
+  },
+  {
+    "id": "card-reject",
+    "label": "配置できない・警告",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-card-reject.wav"
+  },
+  {
+    "id": "reward-select",
+    "label": "報酬・オーグメントの決定",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-reward-select.wav"
+  },
+  {
+    "id": "reroll",
+    "label": "候補のリロール",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-reroll.wav"
+  },
+  {
+    "id": "book-open",
+    "label": "図鑑を開く",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-book-open.wav"
+  },
+  {
+    "id": "book-page",
+    "label": "図鑑のページをめくる",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-book-page.wav"
+  },
+  {
+    "id": "book-close",
+    "label": "図鑑を閉じる",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-book-close.wav"
+  },
+  {
+    "id": "letter",
+    "label": "古びた遺書を広げる",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-letter.wav"
+  },
+  {
+    "id": "sword",
+    "label": "通常攻撃",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-sword.wav"
+  },
+  {
+    "id": "critical",
+    "label": "会心・連撃",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-critical.wav"
+  },
+  {
+    "id": "skill",
+    "label": "汎用スキル発動",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-skill.wav"
+  },
+  {
+    "id": "hurt",
+    "label": "骸の被弾",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-hurt.wav"
+  },
+  {
+    "id": "guard",
+    "label": "防御・盾の技",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-guard.wav"
+  },
+  {
+    "id": "heal",
+    "label": "回復スキル",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-heal.wav"
+  },
+  {
+    "id": "warp",
+    "label": "転移",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-warp.wav"
+  },
+  {
+    "id": "trap",
+    "label": "罠の発動",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-trap.wav"
+  },
+  {
+    "id": "debuff",
+    "label": "弱体化・状態異常",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-debuff.wav"
+  },
+  {
+    "id": "pickup",
+    "label": "記憶の欠片の取得",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-pickup.wav"
+  },
+  {
+    "id": "chest",
+    "label": "宝箱を開ける",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-chest.wav"
+  },
+  {
+    "id": "floor-clear",
+    "label": "階の踏破",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-floor-clear.wav"
+  },
+  {
+    "id": "boss-charge",
+    "label": "ボスが構える",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-boss-charge.wav"
+  },
+  {
+    "id": "boss-b20",
+    "label": "封門斬",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-boss-b20.wav"
+  },
+  {
+    "id": "boss-b10",
+    "label": "霧冠の波動",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-boss-b10.wav"
+  },
+  {
+    "id": "boss-b1",
+    "label": "暁門の一撃",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-boss-b1.wav"
+  },
+  {
+    "id": "boss-cancel",
+    "label": "回復で大技を中断",
+    "path": "res://assets/art/sfx/lumina-v1/mukuro-boss-cancel.wav"
+  }
+]

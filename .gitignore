@@ -19,3 +19,10 @@ art/title-video-base/
 art/hero-v1-concept.png
 art/hero-v1-prompt.md
 art/hero-v2-16bit-concept.png
+
+# Godot editor cache, synchronized assets, toolchain and browser builds
+godot/.godot/
+godot/assets/
+tools/godot/
+*.tmp
+

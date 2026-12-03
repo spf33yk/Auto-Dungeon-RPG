@@ -3,5 +3,13 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node server.js", "test": "node --test" }
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "godot:doctor": "node scripts/godot.mjs doctor",
+    "godot:edit": "node scripts/godot.mjs edit",
+    "godot:test": "node scripts/godot.mjs test",
+    "godot:export": "node scripts/godot.mjs export",
+    "godot:serve": "node scripts/godot.mjs serve"
+  }
 }
