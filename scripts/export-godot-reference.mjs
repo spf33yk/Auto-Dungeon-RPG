@@ -18,9 +18,10 @@ import {random,newGame,beginExploration,tick,chooseAugment,chooseChestCard} from
 import {generateDungeonLayout} from '../dungeon-layout.js';
 import {SKILL_EFFECT_FORMAT} from '../skill-effect-art.js';
 const check=process.argv.includes('--check');
+const canonicalText=path=>fs.readFileSync(path,'utf8').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n');
 const write=(path,value,pretty=true)=>{
  const text=JSON.stringify(value,null,pretty?2:undefined)+'\n';
- if(check){if(!fs.existsSync(path)||fs.readFileSync(path,'utf8')!==text)throw Error('Regenerate native reference: '+path);}
+ if(check){if(!fs.existsSync(path)||canonicalText(path)!==text)throw Error('Regenerate native reference: '+path);}
  else fs.writeFileSync(path,text);
 };
 const augmentDescriptions=Object.fromEntries(augments.map(a=>[a.id,[0,1,3,6].map(n=>{
@@ -54,5 +55,5 @@ for(const seed of [1,808,20261203]){
 }
 write('godot/tests/turn-reference.json',turns,false);
 const inputs=['game-engine.js','data.js','card-orders.js','card-catalog.js','card-access.js','build-themes.js','augment-growth.js','augment-strength.js','field-events.js','story-text.js','normal-ending.js','awakening.js','dungeon-layout.js','skill-effect-art.js'];
-write('godot/data/REFERENCE.json',{comparisonBaseline:'ab31cd5',definitionInputs:Object.fromEntries(inputs.map(p=>[p,crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')])),executableCode:false});
+write('godot/data/REFERENCE.json',{comparisonBaseline:'ab31cd5',textNormalization:'UTF-8 without BOM, LF',definitionInputs:Object.fromEntries(inputs.map(p=>[p,crypto.createHash('sha256').update(canonicalText(p)).digest('hex')])),executableCode:false});
 console.log((check?'Checked':'Exported')+' native data: 52 cards, 30 skills, 30 augments, 15 layouts, 3 initial states, '+turns.reduce((n,c)=>n+c.frames.length,0)+' turns');
