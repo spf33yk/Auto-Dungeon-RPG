@@ -2,9 +2,9 @@
 
 ## 制作元
 
-今後のGodot版は `godot/project.godot`、`godot/scenes/`、`godot/scripts/` を制作元とします。AIによる編集もこのソースへ行い、Godotエディターで開いて確認します。Web出力のJS/WASM/PCKは生成物なので直接修正・コミットしません。
+今後のGodot版は `godot/project.godot`、`godot/scenes/`、`godot/native/`、`godot/data/` を制作元とします。AIによる編集もこのソースへ行い、Godotエディターで開いて確認します。Web出力のJS/WASM/PCKは生成物なので直接修正・コミットしません。
 
-既存のJavaScript版は公開URLの入口に保持し、Godot版を `/godot/` に併設します。現在のGodot版は連携確認画面です。本編の探索、戦闘、図鑑、物語、保存データの移植はまだ完了していません。既存版のセーブを読み書きしません。
+既存のJavaScript版は公開URLの入口に保持し、Godot版を `/godot/` に併設します。Godot版はGDScript単独の本編移植プレビューです。制作の入口はscenes/game.tscn。準備・指示・探索・戦闘・初周と2周目TRUE ENDまでの進行を備えます。通常バランスの比較と採用済み演出・一部装飾の移植は未完了です。[対応状況](MIGRATION_STATUS.md)で実装と未確認を区別します。既存版のセーブを読み書きせず、旧素材確認シーンはscenes/main.tscnに保持します。
 
 ## ローカル
 
@@ -12,7 +12,7 @@
 
 1. `npm run godot:doctor` — インストール済みGodotと固定バージョンを確認。
 2. `npm run godot:edit` — 採用済み素材を同期してエディターを開く。F6で現在のシーン、F5でプロジェクトを実行。
-3. `npm run godot:test` — インポート、GDScript検査、HP判定対象のテスト、33音の存在、メインシーンの無音起動。
+3. `npm run godot:test` — 素材インポート、定義の照合、地形・初期配置・188ターンの比較、HP条件・3ボス・57スキル・30オーグメント基本動作、50階の強化能力による進行、保存・画面操作、無音起動。
 4. `npm run godot:export` — ブラウザ版を `output/godot-web/` へ生成。
 5. `npm run godot:serve` — `http://localhost:4320/` が既存版、`http://localhost:4320/godot/` がGodot版。画面確認は `?verify=1` を付けて必ず無音にする。
 
@@ -35,10 +35,14 @@
 
 PRではGodot source checksで同じテスト・書き出しを確認。公開物の `godot/deploy-version.json` にコミットとGodotバージョンを記録します。既存版とGodot版の生成物を混在させず、各コミットから再生成します。
 
-## 次の移植順序
+## ゲーム処理と保存
 
-1. 準備画面・カード編集・図鑑のUI。
-2. シードとターン処理を含む探索・戦闘。既存JSの検証ケースを比較用に使う。
-3. B25〜B1、2周目、TRUE END、旧セーブ移行。
+JavaScript版を呼び出す互換コアは使用しません。native/のGDScriptがゲーム状態・乱数・ターン・技能・UIを実行します。data/は文字・数値・画像登録だけのJSONです。制作時の参照出力はnode scripts/export-godot-reference.mjs、整合確認は同コマンドの--check。
 
-移植完了前にGodot版を本編として扱わず、同一シード・難易度・引き継ぎ・保存の互換を検証してから切り替えます。
+Godot専用のnative-journey-v1.jsonと設定をuser://へ保存します。verify=1／--verifyでは別のverification-journey-v1.jsonを使い、効果音を停止します。既存JS版のlocalStorage・v16は触りません。Godot保存は設定からJSON文字列の出力／読み込みが可能です。JS版保存のインポートは未対応です。
+
+本編の標準ゴシック体にはNoto Sans JP（OFL）を同梱します。既存JS版の書体は変更せず、PixelGameFontJPを本編へ適用しません。ライセンス・取得元・SHA256はart/fonts/noto-sans-jp/に保持します。
+
+## 完成条件
+
+通常の資源で初周からTRUE ENDまで検証し、既存版の難易度を維持できることを確認します。現在の全階検査は強化能力による進行検査であり、バランス保証ではありません。図鑑の立体開閉・ページめくり、映像・BGM、遺書の紙面と一部装飾を含む残作業は[MIGRATION_STATUS.md](MIGRATION_STATUS.md)で管理します。未完了のGodot版で既存版を置き換えません。

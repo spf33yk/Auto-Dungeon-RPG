@@ -243,4 +243,10 @@ GameSfxがハッシュ付きWAVを起動時にfetch・AudioContext.decodeAudioDa
 
 ## Godot制作経路
 
-Godotソースはgodot/で管理し、scripts/godot.mjsがdoctor・公式ツールチェーン取得・素材同期・エディター起動・ヘッドレステスト・Web出力を提供する。Godot 4.7.2の公式アーカイブはconfig/toolchain.jsonのSHA256で検証し、tools/godotへローカル配置する。素材原本はart/、同期先godot/assets/と.godotキャッシュは管理外。出力はoutput/godot-web/。scripts/godot-server.mjsが既存版と/godot/を同時配信する。mainのPagesワークフローは同じコミットからGodotを検査・書き出し、既存版と一緒に公開する。PRにも同じGodot検査を設ける。単一スレッド用テンプレートを明示指定し、SharedArrayBufferとCOOP/COEPに依存しない。詳しい操作はgodot/README.md。GodotとJSの保存・ゲーム実行系は現段階で分離する。
+Godotソースはgodot/で管理し、scripts/godot.mjsがdoctor・公式ツールチェーン取得・素材同期・エディター起動・ヘッドレステスト・Web出力を提供する。Godot 4.7.2の公式アーカイブはconfig/toolchain.jsonのSHA256で検証し、tools/godotへローカル配置する。素材原本はart/、同期先godot/assets/と.godotキャッシュは管理外。出力はoutput/godot-web/。scripts/godot-server.mjsが既存版と/godot/を同時配信する。mainのPagesワークフローは同じコミットからGodotを検査・書き出し、既存版と一緒に公開する。PRにも同じGodot検査を設ける。単一スレッド用テンプレートを明示指定し、SharedArrayBufferとCOOP/COEPに依存しない。詳しい操作はgodot/README.md。GodotとJSの保存・ゲーム実行系は分離する。
+
+native/engine.gdが状態・ターン・戦闘・報酬・周回を、skills.gdが敵味方30スキルを、layout.gd／random.gdが地形と32bit乱数を担当する。native/game.gdがGodot Controlの画面を構成し、map_view.gd・card_view.gd・tray_view.gdが素材を等倍率で描く。予測はengineの状態を複製し、GUIフレーム間で100ターンずつ計算する。UIの演出用時間とゲームstepsを分離する。
+
+scripts/export-godot-reference.mjsは制作時だけ既存JSの定義・承認済み本文・比較fixtureをJSONへ書き出す。Godot実行時にはJSコードを含めず、JavaScriptBridgeはWebのverifyパラメーター取得だけに使用する。--checkで入力ハッシュと定義・比較fixtureの一致を確認する。storage.gdはGodot専用JSONの検査・一時保存・置換・復元を担う。JSセーブを暗黙変換しない。
+
+Godotの検査は旧スモークに加え地形15件・初期3件・188ターンの比較、HP条件・ボス対処、57スキル発動、30オーグメント基本動作、強化能力による50階の進行、保存再開・画面操作を含む。通常難易度の一致保証と演出の移植完了は別の完成条件。詳細はgodot/MIGRATION_STATUS.md。

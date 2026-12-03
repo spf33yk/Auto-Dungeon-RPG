@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="骸の旅路 — Godot連携版"
-run/main_scene="res://scenes/main.tscn"
+config/name="骸の旅路 — Godot本編移植版"
+run/main_scene="res://scenes/game.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]

@@ -1,0 +1,5115 @@
+{
+  "zones": [
+    {
+      "name": "忘れられた地下墓所",
+      "id": "crypt",
+      "floorColor": "#293a32",
+      "wallColor": "#56614b",
+      "layout": "rooms",
+      "index": 0
+    },
+    {
+      "name": "苔むした水路",
+      "id": "water",
+      "floorColor": "#234247",
+      "wallColor": "#3e6661",
+      "layout": "channels",
+      "index": 1
+    },
+    {
+      "name": "崩れた鉱山",
+      "id": "mine",
+      "floorColor": "#40382d",
+      "wallColor": "#776246",
+      "layout": "caves",
+      "index": 2
+    },
+    {
+      "name": "燃え盛る炉跡",
+      "id": "forge",
+      "floorColor": "#482f2b",
+      "wallColor": "#845046",
+      "layout": "hall",
+      "index": 3
+    },
+    {
+      "name": "凍てついた聖堂",
+      "id": "frost",
+      "floorColor": "#304352",
+      "wallColor": "#708597",
+      "layout": "cross",
+      "index": 4
+    },
+    {
+      "name": "封じられた書庫",
+      "id": "library",
+      "floorColor": "#3d3245",
+      "wallColor": "#70617f",
+      "layout": "rooms",
+      "index": 5
+    },
+    {
+      "name": "毒の庭園",
+      "id": "garden",
+      "floorColor": "#34442d",
+      "wallColor": "#69764d",
+      "layout": "caves",
+      "index": 6
+    },
+    {
+      "name": "沈黙の城塞",
+      "id": "fortress",
+      "floorColor": "#364049",
+      "wallColor": "#6a7279",
+      "layout": "hall",
+      "index": 7
+    },
+    {
+      "name": "月影の回廊",
+      "id": "moon",
+      "floorColor": "#34334e",
+      "wallColor": "#77729a",
+      "layout": "channels",
+      "index": 8
+    },
+    {
+      "name": "暁への門",
+      "id": "dawn",
+      "floorColor": "#484638",
+      "wallColor": "#8d8665",
+      "layout": "cross",
+      "index": 9
+    }
+  ],
+  "monsters": [
+    {
+      "id": "enemy-0-0",
+      "name": "墓地スライム",
+      "zone": 0,
+      "type": "slime",
+      "experience": 3,
+      "hp": 11,
+      "attack": 5,
+      "defense": 0,
+      "period": 1,
+      "color": [
+        "#507f69",
+        "#a2c6a5"
+      ]
+    },
+    {
+      "id": "enemy-0-1",
+      "name": "骨の番兵",
+      "zone": 0,
+      "type": "brute",
+      "experience": 5,
+      "hp": 19,
+      "attack": 8,
+      "defense": 1,
+      "period": 2,
+      "color": [
+        "#966e68",
+        "#c7aba0"
+      ]
+    },
+    {
+      "id": "enemy-1-0",
+      "name": "水路ヒル",
+      "zone": 1,
+      "type": "slime",
+      "experience": 5,
+      "hp": 15,
+      "attack": 7,
+      "defense": 0,
+      "period": 1,
+      "color": [
+        "#507f69",
+        "#a2c6a5"
+      ]
+    },
+    {
+      "id": "enemy-1-1",
+      "name": "水門の守り手",
+      "zone": 1,
+      "type": "brute",
+      "experience": 7,
+      "hp": 23,
+      "attack": 10,
+      "defense": 1,
+      "period": 2,
+      "color": [
+        "#966e68",
+        "#c7aba0"
+      ]
+    },
+    {
+      "id": "enemy-2-0",
+      "name": "洞窟コウモリ",
+      "zone": 2,
+      "type": "slime",
+      "experience": 7,
+      "hp": 19,
+      "attack": 10,
+      "defense": 1,
+      "period": 1,
+      "color": [
+        "#507f69",
+        "#a2c6a5"
+      ]
+    },
+    {
+      "id": "enemy-2-1",
+      "name": "岩の巨兵",
+      "zone": 2,
+      "type": "brute",
+      "experience": 9,
+      "hp": 27,
+      "attack": 13,
+      "defense": 2,
+      "period": 2,
+      "color": [
+        "#966e68",
+        "#c7aba0"
+      ]
+    },
+    {
+      "id": "enemy-3-0",
+      "name": "火の精",
+      "zone": 3,
+      "type": "slime",
+      "experience": 9,
+      "hp": 23,
+      "attack": 13,
+      "defense": 2,
+      "period": 1,
+      "color": [
+        "#507f69",
+        "#a2c6a5"
+      ]
+    },
+    {
+      "id": "enemy-3-1",
+      "name": "炉の鎧兵",
+      "zone": 3,
+      "type": "brute",
+      "experience": 11,
+      "hp": 31,
+      "attack": 16,
+      "defense": 3,
+      "period": 2,
+      "color": [
+        "#966e68",
+        "#c7aba0"
+      ]
+    },
+    {
+      "id": "enemy-4-0",
+      "name": "氷の精",
+      "zone": 4,
+      "type": "slime",
+      "experience": 11,
+      "hp": 27,
+      "attack": 16,
+      "defense": 3,
+      "period": 1,
+      "color": [
+        "#507f69",
+        "#a2c6a5"
+      ]
+    },
+    {
+      "id": "enemy-4-1",
+      "name": "凍てつく騎士",
+      "zone": 4,
+      "type": "brute",
+      "experience": 13,
+      "hp": 35,
+      "attack": 19,
+      "defense": 4,
+      "period": 2,
+      "color": [
+        "#966e68",
+        "#c7aba0"
+      ]
+    },
+    {
+      "id": "enemy-5-0",
+      "name": "魔導の影",
+      "zone": 5,
+      "type": "slime",
+      "experience": 13,
+      "hp": 31,
+      "attack": 18,
+      "defense": 4,
+      "period": 1,
+      "color": [
+        "#507f69",
+        "#a2c6a5"
+      ]
+    },
+    {
+      "id": "enemy-5-1",
+      "name": "書庫の番人",
+      "zone": 5,
+      "type": "brute",
+      "experience": 15,
+      "hp": 39,
+      "attack": 21,
+      "defense": 5,
+      "period": 2,
+      "color": [
+        "#966e68",
+        "#c7aba0"
+      ]
+    },
+    {
+      "id": "enemy-6-0",
+      "name": "毒胞子",
+      "zone": 6,
+      "type": "slime",
+      "experience": 15,
+      "hp": 35,
+      "attack": 21,
+      "defense": 4,
+      "period": 1,
+      "color": [
+        "#507f69",
+        "#a2c6a5"
+      ]
+    },
+    {
+      "id": "enemy-6-1",
+      "name": "根の巨人",
+      "zone": 6,
+      "type": "brute",
+      "experience": 17,
+      "hp": 43,
+      "attack": 24,
+      "defense": 5,
+      "period": 2,
+      "color": [
+        "#966e68",
+        "#c7aba0"
+      ]
+    },
+    {
+      "id": "enemy-7-0",
+      "name": "城塞の亡霊",
+      "zone": 7,
+      "type": "slime",
+      "experience": 17,
+      "hp": 39,
+      "attack": 24,
+      "defense": 5,
+      "period": 1,
+      "color": [
+        "#507f69",
+        "#a2c6a5"
+      ]
+    },
+    {
+      "id": "enemy-7-1",
+      "name": "重装の番兵",
+      "zone": 7,
+      "type": "brute",
+      "experience": 19,
+      "hp": 47,
+      "attack": 27,
+      "defense": 6,
+      "period": 2,
+      "color": [
+        "#966e68",
+        "#c7aba0"
+      ]
+    },
+    {
+      "id": "enemy-8-0",
+      "name": "月影の獣",
+      "zone": 8,
+      "type": "slime",
+      "experience": 19,
+      "hp": 43,
+      "attack": 27,
+      "defense": 6,
+      "period": 1,
+      "color": [
+        "#507f69",
+        "#a2c6a5"
+      ]
+    },
+    {
+      "id": "enemy-8-1",
+      "name": "影の騎士",
+      "zone": 8,
+      "type": "brute",
+      "experience": 21,
+      "hp": 51,
+      "attack": 30,
+      "defense": 7,
+      "period": 2,
+      "color": [
+        "#966e68",
+        "#c7aba0"
+      ]
+    },
+    {
+      "id": "enemy-9-0",
+      "name": "門の使い魔",
+      "zone": 9,
+      "type": "slime",
+      "experience": 21,
+      "hp": 47,
+      "attack": 29,
+      "defense": 7,
+      "period": 1,
+      "color": [
+        "#507f69",
+        "#a2c6a5"
+      ]
+    },
+    {
+      "id": "enemy-9-1",
+      "name": "黎明の守護者",
+      "zone": 9,
+      "type": "brute",
+      "experience": 23,
+      "hp": 55,
+      "attack": 32,
+      "defense": 8,
+      "period": 2,
+      "color": [
+        "#966e68",
+        "#c7aba0"
+      ]
+    },
+    {
+      "id": "boss-b20",
+      "name": "封門の骸騎士",
+      "basement": 20,
+      "zone": 3,
+      "type": "brute",
+      "experience": 25,
+      "hp": 88,
+      "attack": 15,
+      "defense": 4,
+      "period": 2,
+      "color": [
+        "#89634b",
+        "#dfbc79"
+      ]
+    },
+    {
+      "id": "boss-b10",
+      "name": "霧冠の番人",
+      "basement": 10,
+      "zone": 6,
+      "type": "brute",
+      "experience": 45,
+      "hp": 136,
+      "attack": 23,
+      "defense": 7,
+      "period": 2,
+      "color": [
+        "#654b7c",
+        "#c9b6e5"
+      ]
+    },
+    {
+      "id": "boss-b1",
+      "name": "暁門の守護者",
+      "basement": 1,
+      "zone": 9,
+      "type": "brute",
+      "spriteId": "enemy-9-1",
+      "experience": 70,
+      "hp": 190,
+      "attack": 29,
+      "defense": 10,
+      "period": 2,
+      "color": [
+        "#8d8665",
+        "#e5d69c"
+      ]
+    }
+  ],
+  "equipment": [
+    {
+      "id": "weapon-0",
+      "name": "錆びた剣",
+      "slot": "weapon",
+      "rank": 0,
+      "attack": 2,
+      "defense": 0
+    },
+    {
+      "id": "weapon-1",
+      "name": "銅の剣",
+      "slot": "weapon",
+      "rank": 1,
+      "attack": 4,
+      "defense": 0
+    },
+    {
+      "id": "weapon-2",
+      "name": "鉄の剣",
+      "slot": "weapon",
+      "rank": 2,
+      "attack": 6,
+      "defense": 0
+    },
+    {
+      "id": "weapon-3",
+      "name": "炉鍛の剣",
+      "slot": "weapon",
+      "rank": 3,
+      "attack": 8,
+      "defense": 0
+    },
+    {
+      "id": "weapon-4",
+      "name": "氷晶の剣",
+      "slot": "weapon",
+      "rank": 4,
+      "attack": 10,
+      "defense": 0
+    },
+    {
+      "id": "weapon-5",
+      "name": "魔導の剣",
+      "slot": "weapon",
+      "rank": 5,
+      "attack": 12,
+      "defense": 0
+    },
+    {
+      "id": "weapon-6",
+      "name": "茨の剣",
+      "slot": "weapon",
+      "rank": 6,
+      "attack": 14,
+      "defense": 0
+    },
+    {
+      "id": "weapon-7",
+      "name": "騎士の剣",
+      "slot": "weapon",
+      "rank": 7,
+      "attack": 16,
+      "defense": 0
+    },
+    {
+      "id": "weapon-8",
+      "name": "月影の剣",
+      "slot": "weapon",
+      "rank": 8,
+      "attack": 18,
+      "defense": 0
+    },
+    {
+      "id": "weapon-9",
+      "name": "黎明の剣",
+      "slot": "weapon",
+      "rank": 9,
+      "attack": 20,
+      "defense": 0
+    },
+    {
+      "id": "armor-0",
+      "name": "ほころびた外套",
+      "slot": "armor",
+      "rank": 0,
+      "attack": 0,
+      "defense": 1
+    },
+    {
+      "id": "armor-1",
+      "name": "旅人の外套",
+      "slot": "armor",
+      "rank": 1,
+      "attack": 0,
+      "defense": 2
+    },
+    {
+      "id": "armor-2",
+      "name": "鉄の胸当て",
+      "slot": "armor",
+      "rank": 2,
+      "attack": 0,
+      "defense": 4
+    },
+    {
+      "id": "armor-3",
+      "name": "炉鍛の鎧",
+      "slot": "armor",
+      "rank": 3,
+      "attack": 0,
+      "defense": 6
+    },
+    {
+      "id": "armor-4",
+      "name": "氷晶の鎧",
+      "slot": "armor",
+      "rank": 4,
+      "attack": 0,
+      "defense": 8
+    },
+    {
+      "id": "armor-5",
+      "name": "魔導の外套",
+      "slot": "armor",
+      "rank": 5,
+      "attack": 0,
+      "defense": 10
+    },
+    {
+      "id": "armor-6",
+      "name": "樹皮の鎧",
+      "slot": "armor",
+      "rank": 6,
+      "attack": 0,
+      "defense": 12
+    },
+    {
+      "id": "armor-7",
+      "name": "騎士の鎧",
+      "slot": "armor",
+      "rank": 7,
+      "attack": 0,
+      "defense": 14
+    },
+    {
+      "id": "armor-8",
+      "name": "月影の鎧",
+      "slot": "armor",
+      "rank": 8,
+      "attack": 0,
+      "defense": 16
+    },
+    {
+      "id": "armor-9",
+      "name": "黎明の鎧",
+      "slot": "armor",
+      "rank": 9,
+      "attack": 0,
+      "defense": 18
+    }
+  ],
+  "upgrades": [
+    {
+      "id": "vitality",
+      "group": "能力",
+      "name": "生命の記憶",
+      "icon": "♥",
+      "detail": "最大HP +12、HPも12回復。",
+      "cost": 5,
+      "max": 5
+    },
+    {
+      "id": "power",
+      "category": "weapon",
+      "group": "能力",
+      "name": "剣技の記憶",
+      "icon": "⚔",
+      "detail": "攻撃力 +2。",
+      "cost": 6,
+      "max": 5
+    },
+    {
+      "id": "guard",
+      "category": "armor",
+      "group": "能力",
+      "name": "守護の記憶",
+      "icon": "◇",
+      "detail": "防御力 +1。",
+      "cost": 6,
+      "max": 4
+    },
+    {
+      "id": "scout",
+      "group": "索敵",
+      "name": "視界の拡張",
+      "icon": "◉",
+      "detail": "見える範囲を1マス広げる。最大4回。壁の先は見えない。",
+      "cost": 10,
+      "costStep": 8,
+      "max": 4
+    },
+    {
+      "id": "cardSlots",
+      "group": "指示",
+      "name": "複数条件の解放",
+      "icon": "▣",
+      "detail": "1行に置ける条件を1枚増やす。初期2枚、最大4枚。",
+      "cost": 8,
+      "costStep": 8,
+      "max": 2
+    },
+    {
+      "id": "commandSlots",
+      "group": "指示",
+      "name": "新規行を追加",
+      "icon": "☷",
+      "detail": "使える指示行を1行増やす。初期2行、最大10行。",
+      "cost": 6,
+      "max": 8
+    }
+  ],
+  "rewards": [
+    {
+      "id": "scout",
+      "name": "周辺偵察",
+      "themeId": "explorer",
+      "kind": "skill",
+      "detail": "発動を含む10ターン、視界半径＋2。その後の3ターンは視界半径−2。壁越しには見えない。 各階1回。"
+    },
+    {
+      "id": "trap-step",
+      "name": "罠抜け",
+      "themeId": "explorer",
+      "kind": "skill",
+      "detail": "次に踏む罠1個を無傷で通過し、作動済みにする。 各階1回。"
+    },
+    {
+      "id": "first-aid",
+      "name": "応急手当",
+      "themeId": "explorer",
+      "kind": "skill",
+      "detail": "最大HPの15%を回復。敵が視界内にいなければ25%。 各階1回。"
+    },
+    {
+      "id": "warp",
+      "name": "窮地の転移",
+      "themeId": "explorer",
+      "kind": "order",
+      "detail": "敵が見える時、ランダムな空き床へ転移。安全は保証されない。 各階1回。"
+    },
+    {
+      "id": "waymark",
+      "name": "駆け足",
+      "themeId": "explorer",
+      "kind": "skill",
+      "detail": "視界内で最も近い相手から離れる方向へ最大2マス進む。相手がいなければ空いている方向へ進む。 各階1回。"
+    },
+    {
+      "id": "homeward",
+      "name": "帰路の印",
+      "themeId": "explorer",
+      "kind": "skill",
+      "detail": "発見済み・封印解除済みの階段へ転移してClearする。 各階1回。"
+    },
+    {
+      "id": "focus",
+      "name": "静寂の構え",
+      "themeId": "monk",
+      "kind": "skill",
+      "detail": "次の打撃を1.3倍にし、無被弾の蓄積を3ターン進める。 各階1回。"
+    },
+    {
+      "id": "breathe",
+      "name": "調息",
+      "themeId": "monk",
+      "kind": "skill",
+      "detail": "最大HPの15%を回復。この階で100ターン経過後は25%。 各階1回。"
+    },
+    {
+      "id": "iron-stance",
+      "name": "金剛の構え",
+      "themeId": "monk",
+      "kind": "skill",
+      "detail": "このターンを含む5ターン、DEF＋3。その間の最初の打撃は0.8倍。 各階1回。"
+    },
+    {
+      "id": "palm",
+      "name": "練気掌",
+      "themeId": "monk",
+      "kind": "skill",
+      "detail": "隣接敵へ1.5倍攻撃。この階で100ターン経過後は2.5倍。次の2ターンは攻撃の威力が半減。 各階1回。"
+    },
+    {
+      "id": "clear-mind",
+      "name": "深い眠り",
+      "themeId": "monk",
+      "kind": "skill",
+      "detail": "HPを全回復し、次の10ターンは行動不能。HP満タンでも使用可能。 各階1回。"
+    },
+    {
+      "id": "one-thought",
+      "name": "奥義・一念",
+      "themeId": "monk",
+      "kind": "skill",
+      "detail": "隣接敵へ2倍攻撃。この階の100ターンごとに倍率＋0.5、最大4倍。 各階1回。"
+    },
+    {
+      "id": "blood-offering",
+      "name": "捨て身の構え",
+      "themeId": "berserker",
+      "kind": "skill",
+      "detail": "次の打撃が1.5倍。このターンを含む5ターン、DEF−3。 各階1回。"
+    },
+    {
+      "id": "frenzy",
+      "name": "荒ぶる一撃",
+      "themeId": "berserker",
+      "kind": "skill",
+      "detail": "隣接敵へ1.5倍攻撃。HP50%以下なら2倍。 各階1回。"
+    },
+    {
+      "id": "bite",
+      "name": "食らいつく",
+      "themeId": "berserker",
+      "kind": "skill",
+      "detail": "隣接敵へ通常攻撃。この打撃に限り吸命率＋30%。 各階1回。"
+    },
+    {
+      "id": "blood-cut",
+      "name": "捨て身の斬撃",
+      "themeId": "berserker",
+      "kind": "skill",
+      "detail": "最大HPの10%を消費し、隣接敵へ2.5倍攻撃。HP1は残る。 各階1回。"
+    },
+    {
+      "id": "sweep",
+      "name": "円環の斬撃",
+      "themeId": "berserker",
+      "kind": "skill",
+      "detail": "隣接する全敵へ通常の120%で攻撃。次の1ターンは攻撃不能。移動は可能。 各階1回。"
+    },
+    {
+      "id": "life-burn",
+      "name": "奥義・命燃やし",
+      "themeId": "berserker",
+      "kind": "skill",
+      "detail": "現在HPの半分を消費し、隣接敵へ4倍攻撃。この打撃の吸命率＋50%。HP1は残る。 各階1回。"
+    },
+    {
+      "id": "small-prayer",
+      "name": "不動の盾",
+      "themeId": "guardian",
+      "kind": "skill",
+      "detail": "このターンを含む5ターン、DEF＋4。次の4ターンは移動不能。攻撃は可能。 各階1回。"
+    },
+    {
+      "id": "shield-stance",
+      "name": "盾の構え",
+      "themeId": "guardian",
+      "kind": "skill",
+      "detail": "次の被ダメージ1回を70%軽減。 各階1回。"
+    },
+    {
+      "id": "shield-bash",
+      "name": "盾打ち",
+      "themeId": "guardian",
+      "kind": "skill",
+      "detail": "隣接敵へ通常攻撃し、その敵の次の攻撃ダメージを半減。 各階1回。"
+    },
+    {
+      "id": "mend",
+      "name": "再生の祈り",
+      "themeId": "guardian",
+      "kind": "skill",
+      "detail": "最大HPの40%を回復。 各階1回。"
+    },
+    {
+      "id": "guard",
+      "name": "骨の守り",
+      "themeId": "guardian",
+      "kind": "skill",
+      "detail": "次の3回の被ダメージを半減。次の3ターンはATK−3。 各階1回。"
+    },
+    {
+      "id": "fortress",
+      "name": "不落の祈り",
+      "themeId": "guardian",
+      "kind": "skill",
+      "detail": "最大HPの30%を回復し、次の2回の被ダメージを無効化。 各階1回。"
+    },
+    {
+      "id": "coin-strike",
+      "name": "丁か半か",
+      "themeId": "gambler",
+      "kind": "skill",
+      "detail": "隣接敵へ50%で2倍、50%で0.5倍の攻撃。 各階1回。"
+    },
+    {
+      "id": "gamble-heal",
+      "name": "賭けの手当",
+      "themeId": "gambler",
+      "kind": "skill",
+      "detail": "50%で最大HPの30%を回復。外れると最大HPの5%を失い、次の3ターンは受けるダメージが25%増加。HP1は残る。HP満タンでも使用可能。 各階1回。"
+    },
+    {
+      "id": "fortune",
+      "name": "賽の一歩",
+      "themeId": "gambler",
+      "kind": "skill",
+      "detail": "隣接する空き床へランダムに1マス移動。 各階1回。"
+    },
+    {
+      "id": "life-bet",
+      "name": "命の大勝負",
+      "themeId": "gambler",
+      "kind": "skill",
+      "detail": "最大HPの10%を消費し、隣接敵へ50%で4倍、50%で通常攻撃。HP1は残る。 各階1回。"
+    },
+    {
+      "id": "treasure-bet",
+      "name": "宝探しの賭け",
+      "themeId": "gambler",
+      "kind": "skill",
+      "detail": "発見済みの床の記憶の欠片へ向かい、50%で取得量3倍、50%で消失。 各階1回。"
+    },
+    {
+      "id": "all-in",
+      "name": "奥義・一世一代",
+      "themeId": "gambler",
+      "kind": "skill",
+      "detail": "隣接敵へ50%で6倍攻撃。失敗すると攻撃せず、次の被ダメージ1回を無効化。 各階1回。"
+    },
+    {
+      "id": "critical",
+      "legacy": true,
+      "kind": "skill",
+      "name": "会心の記憶",
+      "detail": "旧保存互換のオーグメント。"
+    },
+    {
+      "id": "leech",
+      "legacy": true,
+      "kind": "skill",
+      "name": "吸命の記憶",
+      "detail": "旧保存互換のオーグメント。"
+    },
+    {
+      "id": "double-strike",
+      "legacy": true,
+      "kind": "skill",
+      "name": "追撃の記憶",
+      "detail": "旧保存互換のオーグメント。"
+    },
+    {
+      "id": "avoid-traps",
+      "kind": "order",
+      "name": "トラップを避ける",
+      "detail": "安全な経路を優先し、迂回できない時は罠を通過。"
+    }
+  ],
+  "enemyDropTables": {
+    "enemy-0-0": {
+      "rate": 0.22,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 46.20915850973951
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 2.8880724068587194
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.5704834383918458
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.18050452542866996
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.07393465361558321
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.03565521489949036
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.01924579696365661
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.011281532839291872
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.0070430054122450104
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.004620915850973951
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 46.20915850973951
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 2.8880724068587194
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.5704834383918458
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.18050452542866996
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.07393465361558321
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.03565521489949036
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.01924579696365661
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.011281532839291872
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.0070430054122450104
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.004620915850973951
+        }
+      ]
+    },
+    "enemy-0-1": {
+      "rate": 0.3,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 46.20915850973951
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 2.8880724068587194
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.5704834383918458
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.18050452542866996
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.07393465361558321
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.03565521489949036
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.01924579696365661
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.011281532839291872
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.0070430054122450104
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.004620915850973951
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 46.20915850973951
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 2.8880724068587194
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.5704834383918458
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.18050452542866996
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.07393465361558321
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.03565521489949036
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.01924579696365661
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.011281532839291872
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.0070430054122450104
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.004620915850973951
+        }
+      ]
+    },
+    "enemy-1-0": {
+      "rate": 0.22,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 2.7306012802036994
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 43.68962048325919
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 2.7306012802036994
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.5393780306575209
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.1706625800127312
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.06990339277321471
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.033711126916095055
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.018196426690237067
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.0106664112507957
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.0066589880328089
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 2.7306012802036994
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 43.68962048325919
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 2.7306012802036994
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.5393780306575209
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.1706625800127312
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.06990339277321471
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.033711126916095055
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.018196426690237067
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.0106664112507957
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.0066589880328089
+        }
+      ]
+    },
+    "enemy-1-1": {
+      "rate": 0.3,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 2.7306012802036994
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 43.68962048325919
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 2.7306012802036994
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.5393780306575209
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.1706625800127312
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.06990339277321471
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.033711126916095055
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.018196426690237067
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.0106664112507957
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.0066589880328089
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 2.7306012802036994
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 43.68962048325919
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 2.7306012802036994
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.5393780306575209
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.1706625800127312
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.06990339277321471
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.033711126916095055
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.018196426690237067
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.0106664112507957
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.0066589880328089
+        }
+      ]
+    },
+    "enemy-2-0": {
+      "rate": 0.22,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.5336918741722088
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 43.22904180794891
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.5336918741722088
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.16886344456230043
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.06916646689271826
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.03335574213576305
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.01800459883712991
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.010553965285143777
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.5336918741722088
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 43.22904180794891
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.5336918741722088
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.16886344456230043
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.06916646689271826
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.03335574213576305
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.01800459883712991
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.010553965285143777
+        }
+      ]
+    },
+    "enemy-2-1": {
+      "rate": 0.3,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.5336918741722088
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 43.22904180794891
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.5336918741722088
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.16886344456230043
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.06916646689271826
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.03335574213576305
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.01800459883712991
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.010553965285143777
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.5336918741722088
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 43.22904180794891
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.5336918741722088
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.16886344456230043
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.06916646689271826
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.03335574213576305
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.01800459883712991
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.010553965285143777
+        }
+      ]
+    },
+    "enemy-3-0": {
+      "rate": 0.22,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 43.09260245882981
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.0689481639341277
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.03325046486020818
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.017947772785851652
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 43.09260245882981
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.0689481639341277
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.03325046486020818
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.017947772785851652
+        }
+      ]
+    },
+    "enemy-3-1": {
+      "rate": 0.3,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 43.09260245882981
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.0689481639341277
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.03325046486020818
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.017947772785851652
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 43.09260245882981
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.0689481639341277
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.03325046486020818
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.017947772785851652
+        }
+      ]
+    },
+    "enemy-4-0": {
+      "rate": 0.22,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.0688779079292104
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.16815895490529884
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.5314653389599567
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 2.6905432784847814
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 43.0486924557565
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 2.6905432784847814
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.5314653389599567
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.16815895490529884
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.0688779079292104
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.033216583684997296
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.0688779079292104
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.16815895490529884
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.5314653389599567
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 2.6905432784847814
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 43.0486924557565
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 2.6905432784847814
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.5314653389599567
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.16815895490529884
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.0688779079292104
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.033216583684997296
+        }
+      ]
+    },
+    "enemy-4-1": {
+      "rate": 0.3,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.0688779079292104
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.16815895490529884
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.5314653389599567
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 2.6905432784847814
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 43.0486924557565
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 2.6905432784847814
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.5314653389599567
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.16815895490529884
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.0688779079292104
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.033216583684997296
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.0688779079292104
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.16815895490529884
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.5314653389599567
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 2.6905432784847814
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 43.0486924557565
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 2.6905432784847814
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.5314653389599567
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.16815895490529884
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.0688779079292104
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.033216583684997296
+        }
+      ]
+    },
+    "enemy-5-0": {
+      "rate": 0.22,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.0332165836849973
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.06887790792921042
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.16815895490529886
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.5314653389599568
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 2.690543278484782
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 43.04869245575651
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 2.690543278484782
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.5314653389599568
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.16815895490529886
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.06887790792921042
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.0332165836849973
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.06887790792921042
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.16815895490529886
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.5314653389599568
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 2.690543278484782
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 43.04869245575651
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 2.690543278484782
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.5314653389599568
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.16815895490529886
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.06887790792921042
+        }
+      ]
+    },
+    "enemy-5-1": {
+      "rate": 0.3,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.0332165836849973
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.06887790792921042
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.16815895490529886
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.5314653389599568
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 2.690543278484782
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 43.04869245575651
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 2.690543278484782
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.5314653389599568
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.16815895490529886
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.06887790792921042
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.0332165836849973
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.06887790792921042
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.16815895490529886
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.5314653389599568
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 2.690543278484782
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 43.04869245575651
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 2.690543278484782
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.5314653389599568
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.16815895490529886
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.06887790792921042
+        }
+      ]
+    },
+    "enemy-6-0": {
+      "rate": 0.22,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.017947772785851652
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.03325046486020818
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.0689481639341277
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 43.09260245882981
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.017947772785851652
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.03325046486020818
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.0689481639341277
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 43.09260245882981
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.16833047835480394
+        }
+      ]
+    },
+    "enemy-6-1": {
+      "rate": 0.3,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.017947772785851652
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.03325046486020818
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.0689481639341277
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 43.09260245882981
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.017947772785851652
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.03325046486020818
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.0689481639341277
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 43.09260245882981
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.16833047835480394
+        }
+      ]
+    },
+    "enemy-7-0": {
+      "rate": 0.22,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.010553965285143777
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.01800459883712991
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.03335574213576305
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.06916646689271826
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.16886344456230043
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.5336918741722088
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 43.22904180794891
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.5336918741722088
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.010553965285143777
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.01800459883712991
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.03335574213576305
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.06916646689271826
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.16886344456230043
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.5336918741722088
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 43.22904180794891
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.5336918741722088
+        }
+      ]
+    },
+    "enemy-7-1": {
+      "rate": 0.3,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.010553965285143777
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.01800459883712991
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.03335574213576305
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.06916646689271826
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.16886344456230043
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.5336918741722088
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 43.22904180794891
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.5336918741722088
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.010553965285143777
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.01800459883712991
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.03335574213576305
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.06916646689271826
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.16886344456230043
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.5336918741722088
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 43.22904180794891
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 2.701815112996807
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.5336918741722088
+        }
+      ]
+    },
+    "enemy-8-0": {
+      "rate": 0.22,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.0066589880328089
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.0106664112507957
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.018196426690237067
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.033711126916095055
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.06990339277321471
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.1706625800127312
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.5393780306575209
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 2.7306012802036994
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 43.68962048325919
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 2.7306012802036994
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.0066589880328089
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.0106664112507957
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.018196426690237067
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.033711126916095055
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.06990339277321471
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.1706625800127312
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.5393780306575209
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 2.7306012802036994
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 43.68962048325919
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 2.7306012802036994
+        }
+      ]
+    },
+    "enemy-8-1": {
+      "rate": 0.3,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.0066589880328089
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.0106664112507957
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.018196426690237067
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.033711126916095055
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.06990339277321471
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.1706625800127312
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.5393780306575209
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 2.7306012802036994
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 43.68962048325919
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 2.7306012802036994
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.0066589880328089
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.0106664112507957
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.018196426690237067
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.033711126916095055
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.06990339277321471
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.1706625800127312
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.5393780306575209
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 2.7306012802036994
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 43.68962048325919
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 2.7306012802036994
+        }
+      ]
+    },
+    "enemy-9-0": {
+      "rate": 0.22,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.004620915850973952
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.007043005412245011
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.011281532839291874
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.019245796963656612
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.03565521489949037
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.07393465361558323
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.18050452542867
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.5704834383918459
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 2.88807240685872
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 46.20915850973952
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.004620915850973952
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.007043005412245011
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.011281532839291874
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.019245796963656612
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.03565521489949037
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.07393465361558323
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.18050452542867
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.5704834383918459
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 2.88807240685872
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 46.20915850973952
+        }
+      ]
+    },
+    "enemy-9-1": {
+      "rate": 0.3,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.004620915850973952
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.007043005412245011
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.011281532839291874
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.019245796963656612
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.03565521489949037
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.07393465361558323
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.18050452542867
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.5704834383918459
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 2.88807240685872
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 46.20915850973952
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.004620915850973952
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.007043005412245011
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.011281532839291874
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.019245796963656612
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.03565521489949037
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.07393465361558323
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.18050452542867
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.5704834383918459
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 2.88807240685872
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 46.20915850973952
+        }
+      ]
+    },
+    "boss-b20": {
+      "rate": 1,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 43.09260245882981
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.0689481639341277
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.03325046486020818
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.017947772785851652
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 43.09260245882981
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.0689481639341277
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.03325046486020818
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.017947772785851652
+        }
+      ]
+    },
+    "boss-b10": {
+      "rate": 1,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.017947772785851652
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.03325046486020818
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.0689481639341277
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 43.09260245882981
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.017947772785851652
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.03325046486020818
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.0689481639341277
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.16833047835480394
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 43.09260245882981
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 2.693287653676863
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 0.5320074377633309
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 0.16833047835480394
+        }
+      ]
+    },
+    "boss-b1": {
+      "rate": 1,
+      "entries": [
+        {
+          "type": "gear",
+          "id": "weapon-0",
+          "weight": 0.004620915850973952
+        },
+        {
+          "type": "gear",
+          "id": "weapon-1",
+          "weight": 0.007043005412245011
+        },
+        {
+          "type": "gear",
+          "id": "weapon-2",
+          "weight": 0.011281532839291874
+        },
+        {
+          "type": "gear",
+          "id": "weapon-3",
+          "weight": 0.019245796963656612
+        },
+        {
+          "type": "gear",
+          "id": "weapon-4",
+          "weight": 0.03565521489949037
+        },
+        {
+          "type": "gear",
+          "id": "weapon-5",
+          "weight": 0.07393465361558323
+        },
+        {
+          "type": "gear",
+          "id": "weapon-6",
+          "weight": 0.18050452542867
+        },
+        {
+          "type": "gear",
+          "id": "weapon-7",
+          "weight": 0.5704834383918459
+        },
+        {
+          "type": "gear",
+          "id": "weapon-8",
+          "weight": 2.88807240685872
+        },
+        {
+          "type": "gear",
+          "id": "weapon-9",
+          "weight": 46.20915850973952
+        },
+        {
+          "type": "gear",
+          "id": "armor-0",
+          "weight": 0.004620915850973952
+        },
+        {
+          "type": "gear",
+          "id": "armor-1",
+          "weight": 0.007043005412245011
+        },
+        {
+          "type": "gear",
+          "id": "armor-2",
+          "weight": 0.011281532839291874
+        },
+        {
+          "type": "gear",
+          "id": "armor-3",
+          "weight": 0.019245796963656612
+        },
+        {
+          "type": "gear",
+          "id": "armor-4",
+          "weight": 0.03565521489949037
+        },
+        {
+          "type": "gear",
+          "id": "armor-5",
+          "weight": 0.07393465361558323
+        },
+        {
+          "type": "gear",
+          "id": "armor-6",
+          "weight": 0.18050452542867
+        },
+        {
+          "type": "gear",
+          "id": "armor-7",
+          "weight": 0.5704834383918459
+        },
+        {
+          "type": "gear",
+          "id": "armor-8",
+          "weight": 2.88807240685872
+        },
+        {
+          "type": "gear",
+          "id": "armor-9",
+          "weight": 46.20915850973952
+        }
+      ]
+    }
+  },
+  "cards": [
+    {
+      "id": "self",
+      "name": "自分",
+      "cardKind": "target",
+      "rarity": "NORMAL",
+      "detail": "骸を実行者にする。HP条件の初期選択は自分。条件カード内で敵のHPへ切り替えられる。",
+      "key": "target:self",
+      "kind": "target",
+      "group": "ターゲット"
+    },
+    {
+      "id": "enemy",
+      "name": "敵",
+      "cardKind": "target",
+      "rarity": "NORMAL",
+      "detail": "視界内で最も近い通常敵1体を実行者にする。ボスは操作しない。HP条件の初期選択は敵。判定対象は条件カード内で自分／敵へ切り替えられ、攻撃は骸へ向かう。",
+      "key": "target:enemy",
+      "kind": "target",
+      "group": "ターゲット"
+    },
+    {
+      "id": "hp-below",
+      "name": "HPが指定%以下",
+      "param": "value",
+      "value": 50,
+      "min": 5,
+      "max": 100,
+      "step": 5,
+      "unit": "%以下",
+      "cardKind": "condition",
+      "rarity": "NORMAL",
+      "detail": "条件内の自分／敵でHPの判定対象を選択。敵は視認中のボスを優先し、いなければ最も近い通常敵。敵が見えないときは不成立。行動する者はターゲットカードで指定。",
+      "key": "condition:hp-below",
+      "kind": "condition",
+      "group": "条件"
+    },
+    {
+      "id": "hp-above",
+      "name": "HPが指定%以上",
+      "param": "value",
+      "value": 50,
+      "min": 5,
+      "max": 100,
+      "step": 5,
+      "unit": "%以上",
+      "cardKind": "condition",
+      "rarity": "NORMAL",
+      "detail": "条件内の自分／敵でHPの判定対象を選択。敵は視認中のボスを優先し、いなければ最も近い通常敵。敵が見えないときは不成立。行動する者はターゲットカードで指定。",
+      "key": "condition:hp-above",
+      "kind": "condition",
+      "group": "条件"
+    },
+    {
+      "id": "visible",
+      "name": "視界内にある",
+      "cardKind": "condition",
+      "rarity": "LEGENDARY",
+      "detail": "目的地・対象が現在の視界に入っている場合に実行。",
+      "key": "condition:visible",
+      "kind": "condition",
+      "group": "条件"
+    },
+    {
+      "id": "range",
+      "name": "指定距離以内",
+      "param": "value",
+      "value": 6,
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "unit": "マス以内",
+      "cardKind": "condition",
+      "rarity": "EPIC",
+      "detail": "指定距離以内を1〜20の範囲で指定します。",
+      "key": "condition:range",
+      "kind": "condition",
+      "group": "条件"
+    },
+    {
+      "id": "turns",
+      "name": "指定ターン経過",
+      "param": "value",
+      "value": 150,
+      "min": 20,
+      "max": 1000,
+      "step": 10,
+      "unit": "ターン以上",
+      "cardKind": "condition",
+      "rarity": "NORMAL",
+      "detail": "指定ターン経過を20〜1000の範囲で指定します。",
+      "key": "condition:turns",
+      "kind": "condition",
+      "group": "条件"
+    },
+    {
+      "id": "enemy-count",
+      "name": "隣接敵が指定数以上",
+      "param": "value",
+      "value": 2,
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "unit": "体以上",
+      "cardKind": "condition",
+      "rarity": "NORMAL",
+      "detail": "隣接敵が指定数以上を1〜4の範囲で指定します。",
+      "key": "condition:enemy-count",
+      "kind": "condition",
+      "group": "条件"
+    },
+    {
+      "id": "one-hit",
+      "name": "一撃で倒せる",
+      "cardKind": "condition",
+      "rarity": "NORMAL",
+      "detail": "最も近い視認相手のHPと通常攻撃ダメージを比べ、一撃で倒せる場合だけ実行。スキル倍率は含まない。",
+      "key": "condition:one-hit",
+      "kind": "condition",
+      "group": "条件"
+    },
+    {
+      "id": "adjacent",
+      "name": "相手と隣接している",
+      "detail": "実行者の上下左右に攻撃相手がいるときに実行。斜めは含まない。",
+      "cardKind": "condition",
+      "rarity": "NORMAL",
+      "key": "condition:adjacent",
+      "kind": "condition",
+      "group": "条件"
+    },
+    {
+      "id": "stairs",
+      "name": "階段を上る",
+      "detail": "他の目的より階段を優先。固定指示にも変更できない階段への行動を常設。",
+      "cardKind": "action",
+      "rarity": "NORMAL",
+      "key": "action:stairs",
+      "kind": "action",
+      "group": "アクション"
+    },
+    {
+      "id": "chests",
+      "name": "宝箱を取得",
+      "detail": "開封可能な宝箱へ向かう。",
+      "cardKind": "action",
+      "rarity": "NORMAL",
+      "key": "action:chests",
+      "kind": "action",
+      "group": "アクション"
+    },
+    {
+      "id": "collect-weapons",
+      "name": "武器を取得",
+      "detail": "発見済みの武器へ向かう。",
+      "cardKind": "action",
+      "rarity": "NORMAL",
+      "key": "action:collect-weapons",
+      "kind": "action",
+      "group": "アクション"
+    },
+    {
+      "id": "collect-armor",
+      "name": "防具を取得",
+      "detail": "発見済みの防具へ向かう。",
+      "cardKind": "action",
+      "rarity": "NORMAL",
+      "key": "action:collect-armor",
+      "kind": "action",
+      "group": "アクション"
+    },
+    {
+      "id": "collect-fragments",
+      "name": "記憶の欠片を取得",
+      "detail": "床の記憶の欠片へ向かう。",
+      "cardKind": "action",
+      "rarity": "NORMAL",
+      "key": "action:collect-fragments",
+      "kind": "action",
+      "group": "アクション"
+    },
+    {
+      "id": "collect-herbs",
+      "name": "回復ポーションを取得",
+      "detail": "床の回復ポーションへ向かう。",
+      "cardKind": "action",
+      "rarity": "NORMAL",
+      "key": "action:collect-herbs",
+      "kind": "action",
+      "group": "アクション"
+    },
+    {
+      "id": "letter",
+      "name": "古びた遺書の箱を開ける",
+      "detail": "旧セーブの互換用。開封できる古びた遺書の箱へ向かう。",
+      "cardKind": "action",
+      "rarity": "NORMAL",
+      "key": "action:letter",
+      "kind": "action",
+      "group": "アクション"
+    },
+    {
+      "id": "frontier",
+      "name": "全ての部屋を探索する",
+      "detail": "まだ入っていない部屋を優先し、全ての部屋へ入ったら完了。",
+      "cardKind": "action",
+      "rarity": "NORMAL",
+      "key": "action:frontier",
+      "kind": "action",
+      "group": "アクション"
+    },
+    {
+      "id": "explore-all",
+      "name": "全てのマスを探索する",
+      "detail": "到達できる未踏の床を順に歩く。",
+      "cardKind": "action",
+      "rarity": "NORMAL",
+      "key": "action:explore-all",
+      "kind": "action",
+      "group": "アクション"
+    },
+    {
+      "id": "wait",
+      "name": "1ターン待機",
+      "detail": "移動・通常攻撃をせず1ターン待つ。連続8ターンまで。その後20ターンは待機指示を飛ばす。",
+      "cardKind": "action",
+      "rarity": "NORMAL",
+      "key": "action:wait",
+      "kind": "action",
+      "group": "アクション"
+    },
+    {
+      "id": "retreat",
+      "name": "相手から離れる",
+      "detail": "骸なら敵から、操作する敵なら骸から、距離を取れる隣の床へ移動。",
+      "cardKind": "action",
+      "rarity": "NORMAL",
+      "key": "action:retreat",
+      "kind": "action",
+      "group": "アクション"
+    },
+    {
+      "id": "avoid-traps",
+      "name": "トラップを避ける",
+      "detail": "安全な経路を優先。迂回できないときは罠を踏んで進む（ダメージあり）。",
+      "modifier": true,
+      "reward": "avoid-traps",
+      "cardKind": "action",
+      "rarity": "NORMAL",
+      "key": "action:avoid-traps",
+      "kind": "action",
+      "group": "アクション"
+    },
+    {
+      "id": "scout",
+      "name": "周辺偵察",
+      "themeId": "explorer",
+      "rarity": "NORMAL",
+      "detail": "発動を含む10ターン、視界半径＋2。その後の3ターンは視界半径−2。壁越しには見えない。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "scout",
+      "cardKind": "skill",
+      "key": "skill:scout",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "trap-step",
+      "name": "罠抜け",
+      "themeId": "explorer",
+      "rarity": "NORMAL",
+      "detail": "次に踏む罠1個を無傷で通過し、作動済みにする。 指示で発動。骸・敵で各階1回を共有。 敵には使用不可：敵は罠を作動させないため。",
+      "ability": "trap-step",
+      "cardKind": "skill",
+      "key": "skill:trap-step",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "first-aid",
+      "name": "応急手当",
+      "themeId": "explorer",
+      "rarity": "NORMAL",
+      "detail": "最大HPの15%を回復。敵が視界内にいなければ25%。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "first-aid",
+      "cardKind": "skill",
+      "key": "skill:first-aid",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "warp",
+      "name": "窮地の転移",
+      "themeId": "explorer",
+      "rarity": "EPIC",
+      "detail": "敵が見える時、ランダムな空き床へ転移。安全は保証されない。 指示で発動。骸・敵で各階1回を共有。",
+      "reward": "warp",
+      "cardKind": "skill",
+      "key": "skill:warp",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "waymark",
+      "name": "駆け足",
+      "themeId": "explorer",
+      "rarity": "EPIC",
+      "detail": "視界内で最も近い相手から離れる方向へ最大2マス進む。相手がいなければ空いている方向へ進む。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "waymark",
+      "cardKind": "skill",
+      "key": "skill:waymark",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "homeward",
+      "name": "帰路の印",
+      "themeId": "explorer",
+      "rarity": "LEGENDARY",
+      "detail": "発見済み・封印解除済みの階段へ転移してClearする。 指示で発動。骸・敵で各階1回を共有。 敵には使用不可：骸のフロア帰還用の技のため。",
+      "ability": "homeward",
+      "cardKind": "skill",
+      "key": "skill:homeward",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "focus",
+      "name": "静寂の構え",
+      "themeId": "monk",
+      "rarity": "NORMAL",
+      "detail": "次の打撃を1.3倍にし、無被弾の蓄積を3ターン進める。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "focus",
+      "cardKind": "skill",
+      "key": "skill:focus",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "breathe",
+      "name": "調息",
+      "themeId": "monk",
+      "rarity": "NORMAL",
+      "detail": "最大HPの15%を回復。この階で100ターン経過後は25%。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "breathe",
+      "cardKind": "skill",
+      "key": "skill:breathe",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "iron-stance",
+      "name": "金剛の構え",
+      "themeId": "monk",
+      "rarity": "NORMAL",
+      "detail": "このターンを含む5ターン、DEF＋3。その間の最初の打撃は0.8倍。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "iron-stance",
+      "cardKind": "skill",
+      "key": "skill:iron-stance",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "palm",
+      "name": "練気掌",
+      "themeId": "monk",
+      "rarity": "EPIC",
+      "detail": "隣接敵へ1.5倍攻撃。この階で100ターン経過後は2.5倍。次の2ターンは攻撃の威力が半減。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "palm",
+      "cardKind": "skill",
+      "key": "skill:palm",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "clear-mind",
+      "name": "深い眠り",
+      "themeId": "monk",
+      "rarity": "EPIC",
+      "detail": "HPを全回復し、次の10ターンは行動不能。HP満タンでも使用可能。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "clear-mind",
+      "cardKind": "skill",
+      "key": "skill:clear-mind",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "one-thought",
+      "name": "奥義・一念",
+      "themeId": "monk",
+      "rarity": "LEGENDARY",
+      "detail": "隣接敵へ2倍攻撃。この階の100ターンごとに倍率＋0.5、最大4倍。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "one-thought",
+      "cardKind": "skill",
+      "key": "skill:one-thought",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "blood-offering",
+      "name": "捨て身の構え",
+      "themeId": "berserker",
+      "rarity": "NORMAL",
+      "detail": "次の打撃が1.5倍。このターンを含む5ターン、DEF−3。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "blood-offering",
+      "cardKind": "skill",
+      "key": "skill:blood-offering",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "frenzy",
+      "name": "荒ぶる一撃",
+      "themeId": "berserker",
+      "rarity": "NORMAL",
+      "detail": "隣接敵へ1.5倍攻撃。HP50%以下なら2倍。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "frenzy",
+      "cardKind": "skill",
+      "key": "skill:frenzy",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "bite",
+      "name": "食らいつく",
+      "themeId": "berserker",
+      "rarity": "NORMAL",
+      "detail": "隣接敵へ通常攻撃。この打撃に限り吸命率＋30%。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "bite",
+      "cardKind": "skill",
+      "key": "skill:bite",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "blood-cut",
+      "name": "捨て身の斬撃",
+      "themeId": "berserker",
+      "rarity": "EPIC",
+      "detail": "最大HPの10%を消費し、隣接敵へ2.5倍攻撃。HP1は残る。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "blood-cut",
+      "cardKind": "skill",
+      "key": "skill:blood-cut",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "sweep",
+      "name": "円環の斬撃",
+      "themeId": "berserker",
+      "rarity": "EPIC",
+      "detail": "隣接する全敵へ通常の120%で攻撃。次の1ターンは攻撃不能。移動は可能。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "sweep",
+      "cardKind": "skill",
+      "key": "skill:sweep",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "life-burn",
+      "name": "奥義・命燃やし",
+      "themeId": "berserker",
+      "rarity": "LEGENDARY",
+      "detail": "現在HPの半分を消費し、隣接敵へ4倍攻撃。この打撃の吸命率＋50%。HP1は残る。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "life-burn",
+      "cardKind": "skill",
+      "key": "skill:life-burn",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "small-prayer",
+      "name": "不動の盾",
+      "themeId": "guardian",
+      "rarity": "NORMAL",
+      "detail": "このターンを含む5ターン、DEF＋4。次の4ターンは移動不能。攻撃は可能。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "small-prayer",
+      "cardKind": "skill",
+      "key": "skill:small-prayer",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "shield-stance",
+      "name": "盾の構え",
+      "themeId": "guardian",
+      "rarity": "NORMAL",
+      "detail": "次の被ダメージ1回を70%軽減。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "shield-stance",
+      "cardKind": "skill",
+      "key": "skill:shield-stance",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "shield-bash",
+      "name": "盾打ち",
+      "themeId": "guardian",
+      "rarity": "NORMAL",
+      "detail": "隣接敵へ通常攻撃し、その敵の次の攻撃ダメージを半減。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "shield-bash",
+      "cardKind": "skill",
+      "key": "skill:shield-bash",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "mend",
+      "name": "再生の祈り",
+      "themeId": "guardian",
+      "rarity": "EPIC",
+      "detail": "最大HPの40%を回復。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "mend",
+      "cardKind": "skill",
+      "key": "skill:mend",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "guard",
+      "name": "骨の守り",
+      "themeId": "guardian",
+      "rarity": "EPIC",
+      "detail": "次の3回の被ダメージを半減。次の3ターンはATK−3。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "guard",
+      "cardKind": "skill",
+      "key": "skill:guard",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "fortress",
+      "name": "不落の祈り",
+      "themeId": "guardian",
+      "rarity": "LEGENDARY",
+      "detail": "最大HPの30%を回復し、次の2回の被ダメージを無効化。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "fortress",
+      "cardKind": "skill",
+      "key": "skill:fortress",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "coin-strike",
+      "name": "丁か半か",
+      "themeId": "gambler",
+      "rarity": "NORMAL",
+      "detail": "隣接敵へ50%で2倍、50%で0.5倍の攻撃。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "coin-strike",
+      "cardKind": "skill",
+      "key": "skill:coin-strike",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "gamble-heal",
+      "name": "賭けの手当",
+      "themeId": "gambler",
+      "rarity": "NORMAL",
+      "detail": "50%で最大HPの30%を回復。外れると最大HPの5%を失い、次の3ターンは受けるダメージが25%増加。HP1は残る。HP満タンでも使用可能。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "gamble-heal",
+      "cardKind": "skill",
+      "key": "skill:gamble-heal",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "fortune",
+      "name": "賽の一歩",
+      "themeId": "gambler",
+      "rarity": "NORMAL",
+      "detail": "隣接する空き床へランダムに1マス移動。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "fortune",
+      "cardKind": "skill",
+      "key": "skill:fortune",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "life-bet",
+      "name": "命の大勝負",
+      "themeId": "gambler",
+      "rarity": "EPIC",
+      "detail": "最大HPの10%を消費し、隣接敵へ50%で4倍、50%で通常攻撃。HP1は残る。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "life-bet",
+      "cardKind": "skill",
+      "key": "skill:life-bet",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "treasure-bet",
+      "name": "宝探しの賭け",
+      "themeId": "gambler",
+      "rarity": "EPIC",
+      "detail": "発見済みの床の記憶の欠片へ向かい、50%で取得量3倍、50%で消失。 指示で発動。骸・敵で各階1回を共有。 敵には使用不可：骸の回収品を扱う技のため。",
+      "ability": "treasure-bet",
+      "cardKind": "skill",
+      "key": "skill:treasure-bet",
+      "kind": "skill",
+      "group": "スキル"
+    },
+    {
+      "id": "all-in",
+      "name": "奥義・一世一代",
+      "themeId": "gambler",
+      "rarity": "LEGENDARY",
+      "detail": "隣接敵へ50%で6倍攻撃。失敗すると攻撃せず、次の被ダメージ1回を無効化。 指示で発動。骸・敵で各階1回を共有。",
+      "ability": "all-in",
+      "cardKind": "skill",
+      "key": "skill:all-in",
+      "kind": "skill",
+      "group": "スキル"
+    }
+  ],
+  "initialCards": [
+    "target:self",
+    "target:enemy",
+    "action:stairs",
+    "action:chests",
+    "condition:turns"
+  ],
+  "augments": [
+    {
+      "id": "map-reader",
+      "name": "地図読み",
+      "themeId": "explorer",
+      "rarity": "NORMAL",
+      "detail": "この階で初めて入る部屋ごとに、5ターン視界半径＋1マス。重複時は時間を更新。",
+      "theme": "探索家"
+    },
+    {
+      "id": "scavenger",
+      "name": "収集の心得",
+      "themeId": "explorer",
+      "rarity": "NORMAL",
+      "detail": "床の記憶の欠片を拾うたび、記憶の欠片を通常の取得量に加えて1個獲得。",
+      "theme": "探索家"
+    },
+    {
+      "id": "swift-ascent",
+      "name": "駆け上がる記憶",
+      "themeId": "explorer",
+      "rarity": "NORMAL",
+      "detail": "この階を150ターン未満でクリアすると、自分のHPを最大HPの15%回復（端数切上げ）。",
+      "theme": "探索家"
+    },
+    {
+      "id": "trailblazer",
+      "name": "踏破の心得",
+      "themeId": "explorer",
+      "rarity": "EPIC",
+      "detail": "この階で入った異なる部屋1つにつきATK＋1、最大＋5。次の階でリセット。",
+      "theme": "探索家"
+    },
+    {
+      "id": "treasure-sense",
+      "name": "宝探しの勘",
+      "themeId": "explorer",
+      "rarity": "EPIC",
+      "detail": "カード宝箱の候補上限を3枚から4枚へ増やす。同種類・同レアリティのカード数が少ない場合はその枚数まで。取得枚数は変わらない。",
+      "theme": "探索家"
+    },
+    {
+      "id": "pioneer",
+      "name": "未知を拓く者",
+      "themeId": "explorer",
+      "rarity": "LEGENDARY",
+      "detail": "この階の全ての部屋に入ると、HPを最大HPの20%回復（端数切上げ）、記憶の欠片を8個獲得。この階のATK＋5。各階1回。",
+      "theme": "探索家"
+    },
+    {
+      "id": "ripen",
+      "name": "熟成の刃",
+      "themeId": "monk",
+      "rarity": "NORMAL",
+      "detail": "この階の40ターンごとにATK＋1、最大＋5。次の階でリセット。",
+      "theme": "修行僧"
+    },
+    {
+      "id": "patience",
+      "name": "熟成の鎧",
+      "themeId": "monk",
+      "rarity": "NORMAL",
+      "detail": "この階の60ターンごとにDEF＋1、最大＋3。次の階でリセット。",
+      "theme": "修行僧"
+    },
+    {
+      "id": "breath",
+      "name": "調息の心得",
+      "themeId": "monk",
+      "rarity": "NORMAL",
+      "detail": "ダメージを受けずに20ターン過ごすごとに、HPを最大HPの3%回復（端数切上げ）。各階5回まで。",
+      "theme": "修行僧"
+    },
+    {
+      "id": "pilgrim",
+      "name": "積年の刃",
+      "themeId": "monk",
+      "rarity": "EPIC",
+      "detail": "旅の累計200ターンごとにATK＋1、最大＋15。",
+      "theme": "修行僧"
+    },
+    {
+      "id": "charge",
+      "name": "静寂の一閃",
+      "themeId": "monk",
+      "rarity": "EPIC",
+      "detail": "ダメージを受けずに10ターン過ごすと、次の打撃のダメージが2倍。打撃後は無被弾ターン数を0に戻す。",
+      "theme": "修行僧"
+    },
+    {
+      "id": "enlightenment",
+      "name": "悟りの境地",
+      "themeId": "monk",
+      "rarity": "LEGENDARY",
+      "detail": "この階の100ターンごとに悟りを1蓄積（最大3）。攻撃・回復スキル使用時に蓄積を全て消費し、ダメージ・回復量を1蓄積につき25%増加。次の階でリセット。",
+      "theme": "修行僧"
+    },
+    {
+      "id": "desperate",
+      "name": "背水の刃",
+      "themeId": "berserker",
+      "rarity": "NORMAL",
+      "detail": "最大HPの10%を失うごとにATK＋1、最大＋9。HPが回復すると補正も減る。",
+      "theme": "狂戦士"
+    },
+    {
+      "id": "leech",
+      "name": "吸命の記憶",
+      "themeId": "berserker",
+      "rarity": "NORMAL",
+      "detail": "打撃で実際に減らした敵HPの3%を、自分のHPとして回復（端数切捨て）。",
+      "theme": "狂戦士"
+    },
+    {
+      "id": "surrounded",
+      "name": "包囲の闘志",
+      "themeId": "berserker",
+      "rarity": "NORMAL",
+      "detail": "視界内の敵1体につきATK＋1、最大＋5。見える敵数に応じて変動。",
+      "theme": "狂戦士"
+    },
+    {
+      "id": "blood",
+      "name": "渇いた骨",
+      "themeId": "berserker",
+      "rarity": "EPIC",
+      "detail": "失ったHPの割合×20%を吸命率に加算。打撃で実際に減らした敵HP×吸命率を自分のHPとして回復（端数切捨て）。",
+      "theme": "狂戦士"
+    },
+    {
+      "id": "hunter",
+      "name": "連戦の昂り",
+      "themeId": "berserker",
+      "rarity": "EPIC",
+      "detail": "この階の通常敵を倒すたびに会心率＋4%、最大＋40%。ボス・増援は対象外。次の階でリセット。",
+      "theme": "狂戦士"
+    },
+    {
+      "id": "blood-pact",
+      "name": "血戦の誓い",
+      "themeId": "berserker",
+      "rarity": "LEGENDARY",
+      "detail": "HP30%以下の間、打撃の与ダメージ1.5倍、吸命率＋15%、被ダメージ1.2倍。吸命は実際に減らした敵HPから計算（端数切捨て）。",
+      "theme": "狂戦士"
+    },
+    {
+      "id": "shell",
+      "name": "満月の守り",
+      "themeId": "guardian",
+      "rarity": "NORMAL",
+      "detail": "HPが最大HPの80%以上の間、DEF＋3。",
+      "theme": "守護者"
+    },
+    {
+      "id": "first-shield",
+      "name": "骨の盾",
+      "themeId": "guardian",
+      "rarity": "NORMAL",
+      "detail": "各階1回、被ダメージを50%軽減。より強い防御効果が使われる場合は消費しない。",
+      "theme": "守護者"
+    },
+    {
+      "id": "restful",
+      "name": "休息の心得",
+      "themeId": "guardian",
+      "rarity": "NORMAL",
+      "detail": "次の階へ進む際の休息回復に、最大HPの5%分を追加。回復量の合計は端数切上げ。",
+      "theme": "守護者"
+    },
+    {
+      "id": "moon",
+      "name": "満月の初太刀",
+      "themeId": "guardian",
+      "rarity": "EPIC",
+      "detail": "各階の最初の打撃時にHP満タンなら必ず会心となり、ダメージ1.5倍。満タンでなくても最初の打撃で機会を消費。",
+      "theme": "守護者"
+    },
+    {
+      "id": "reserve",
+      "name": "守りの余力",
+      "themeId": "guardian",
+      "rarity": "EPIC",
+      "detail": "一撃で最大HPの20%以上を失うと、その後2回の被ダメージを30%軽減。各階1回。より強い防御効果が使われる場合は回数を消費しない。",
+      "theme": "守護者"
+    },
+    {
+      "id": "undying",
+      "name": "骨の執念",
+      "themeId": "guardian",
+      "rarity": "LEGENDARY",
+      "detail": "各階1回、HPが0になるダメージをHP1で耐える。その後1回の被ダメージを無効化。",
+      "theme": "守護者"
+    },
+    {
+      "id": "critical",
+      "name": "会心の記憶",
+      "themeId": "gambler",
+      "rarity": "NORMAL",
+      "detail": "会心率＋10%。通常の会心ダメージは1.5倍。",
+      "theme": "勝負師"
+    },
+    {
+      "id": "risky-blade",
+      "name": "危うい刃",
+      "themeId": "gambler",
+      "rarity": "NORMAL",
+      "detail": "打撃ごとに50%で与ダメージ1.3倍、残り50%で0.8倍。",
+      "theme": "勝負師"
+    },
+    {
+      "id": "lucky-find",
+      "name": "拾い物の運",
+      "themeId": "gambler",
+      "rarity": "NORMAL",
+      "detail": "床の記憶の欠片を拾うたび、25%の確率で記憶の欠片を通常の取得量に加えて4個獲得。",
+      "theme": "勝負師"
+    },
+    {
+      "id": "double-strike",
+      "name": "追撃の記憶",
+      "themeId": "gambler",
+      "rarity": "EPIC",
+      "detail": "通常攻撃の後、15%の確率で追加の通常攻撃を1回行う。攻撃スキルでは発動せず、追加攻撃から再発動しない。",
+      "theme": "勝負師"
+    },
+    {
+      "id": "pity",
+      "name": "幸運の揺り戻し",
+      "themeId": "gambler",
+      "rarity": "EPIC",
+      "detail": "会心でない打撃ごとに会心率＋5%、最大＋30%。会心が出るか、次の階へ進むとリセット。",
+      "theme": "勝負師"
+    },
+    {
+      "id": "destiny",
+      "name": "運命の賽",
+      "themeId": "gambler",
+      "rarity": "LEGENDARY",
+      "detail": "各階で最初に開けるカード宝箱のみ、50%の確率で当たり。アクション・条件は2枚、スキルは1枚取得。外れた場合はカードの代わりに記憶の欠片を10個獲得。抽選結果は保存される。",
+      "theme": "勝負師"
+    }
+  ],
+  "growth": {
+    "map-reader": {
+      "sight": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "duration": [
+        5,
+        7,
+        7,
+        10
+      ]
+    },
+    "scavenger": {
+      "extra": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "swift-ascent": {
+      "heal": [
+        0.15,
+        0.18,
+        0.21,
+        0.25
+      ]
+    },
+    "trailblazer": {
+      "step": [
+        1,
+        1.25,
+        1.65,
+        2.25
+      ],
+      "cap": [
+        5,
+        6.25,
+        8.25,
+        11.25
+      ]
+    },
+    "treasure-sense": {
+      "candidates": [
+        4,
+        5,
+        6,
+        8
+      ]
+    },
+    "pioneer": {
+      "heal": [
+        0.2,
+        0.25,
+        0.35,
+        0.5
+      ],
+      "shards": [
+        8,
+        12,
+        20,
+        36
+      ],
+      "attack": [
+        5,
+        7,
+        11,
+        18
+      ]
+    },
+    "ripen": {
+      "step": [
+        1,
+        1.2,
+        1.4,
+        1.65
+      ],
+      "cap": [
+        5,
+        6,
+        7,
+        8.25
+      ]
+    },
+    "patience": {
+      "step": [
+        1,
+        1.2,
+        1.4,
+        1.65
+      ],
+      "cap": [
+        3,
+        3.6,
+        4.2,
+        4.95
+      ]
+    },
+    "breath": {
+      "heal": [
+        0.03,
+        0.035,
+        0.04,
+        0.05
+      ],
+      "uses": [
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "pilgrim": {
+      "step": [
+        1,
+        1.25,
+        1.65,
+        2.25
+      ],
+      "cap": [
+        15,
+        18.75,
+        24.75,
+        33.75
+      ]
+    },
+    "charge": {
+      "damage": [
+        2,
+        2.3,
+        2.8,
+        3.5
+      ]
+    },
+    "enlightenment": {
+      "perCharge": [
+        0.25,
+        0.35,
+        0.55,
+        0.9
+      ]
+    },
+    "desperate": {
+      "step": [
+        1,
+        1.2,
+        1.4,
+        1.65
+      ],
+      "cap": [
+        9,
+        10.8,
+        12.6,
+        14.85
+      ]
+    },
+    "leech": {
+      "rate": [
+        0.03,
+        0.04,
+        0.05,
+        0.06
+      ]
+    },
+    "surrounded": {
+      "step": [
+        1,
+        1.2,
+        1.4,
+        1.65
+      ],
+      "cap": [
+        5,
+        6,
+        7,
+        8.25
+      ]
+    },
+    "blood": {
+      "rate": [
+        0.2,
+        0.25,
+        0.33,
+        0.45
+      ]
+    },
+    "hunter": {
+      "step": [
+        0.04,
+        0.05,
+        0.066,
+        0.09
+      ],
+      "cap": [
+        0.4,
+        0.5,
+        0.66,
+        0.9
+      ]
+    },
+    "blood-pact": {
+      "damage": [
+        1.5,
+        1.7,
+        2.1,
+        2.8
+      ],
+      "leech": [
+        0.15,
+        0.2,
+        0.3,
+        0.5
+      ]
+    },
+    "shell": {
+      "defense": [
+        3,
+        3.6,
+        4.2,
+        5
+      ]
+    },
+    "first-shield": {
+      "reduction": [
+        0.5,
+        0.6,
+        0.7,
+        0.85
+      ]
+    },
+    "restful": {
+      "heal": [
+        0.05,
+        0.06,
+        0.07,
+        0.085
+      ]
+    },
+    "moon": {
+      "damage": [
+        1.5,
+        1.8,
+        2.25,
+        3
+      ]
+    },
+    "reserve": {
+      "reduction": [
+        0.3,
+        0.375,
+        0.5,
+        0.7
+      ]
+    },
+    "undying": {
+      "immunity": [
+        1,
+        2,
+        3,
+        5
+      ]
+    },
+    "critical": {
+      "chance": [
+        0.1,
+        0.12,
+        0.14,
+        0.17
+      ]
+    },
+    "risky-blade": {
+      "damage": [
+        1.3,
+        1.4,
+        1.5,
+        1.65
+      ]
+    },
+    "lucky-find": {
+      "chance": [
+        0.25,
+        0.3,
+        0.35,
+        0.425
+      ]
+    },
+    "double-strike": {
+      "chance": [
+        0.15,
+        0.2,
+        0.28,
+        0.4
+      ]
+    },
+    "pity": {
+      "step": [
+        0.05,
+        0.065,
+        0.09,
+        0.13
+      ],
+      "cap": [
+        0.3,
+        0.39,
+        0.54,
+        0.78
+      ]
+    },
+    "destiny": {
+      "chance": [
+        0.5,
+        0.6,
+        0.75,
+        1
+      ],
+      "consolation": [
+        10,
+        12,
+        16,
+        24
+      ]
+    }
+  },
+  "themes": [
+    {
+      "id": "explorer",
+      "name": "探索家",
+      "color": "#a9ba91",
+      "detail": "探索と回収、帰還を有利にする。"
+    },
+    {
+      "id": "monk",
+      "name": "修行僧",
+      "color": "#cdbb88",
+      "detail": "時間をかけて力を蓄える。"
+    },
+    {
+      "id": "berserker",
+      "name": "狂戦士",
+      "color": "#c89187",
+      "detail": "HPを代償に攻め続ける。"
+    },
+    {
+      "id": "guardian",
+      "name": "守護者",
+      "color": "#9eb7cd",
+      "detail": "HPを守り、安全に突破する。"
+    },
+    {
+      "id": "gambler",
+      "name": "勝負師",
+      "color": "#b7a1c9",
+      "detail": "危険を引き受け、大きな利益を狙う。"
+    }
+  ],
+  "skills": [
+    {
+      "id": "scout",
+      "name": "周辺偵察",
+      "themeId": "explorer",
+      "rarity": "NORMAL",
+      "detail": "発動を含む10ターン、視界半径＋2。その後の3ターンは視界半径−2。壁越しには見えない。"
+    },
+    {
+      "id": "trap-step",
+      "name": "罠抜け",
+      "themeId": "explorer",
+      "rarity": "NORMAL",
+      "detail": "次に踏む罠1個を無傷で通過し、作動済みにする。"
+    },
+    {
+      "id": "first-aid",
+      "name": "応急手当",
+      "themeId": "explorer",
+      "rarity": "NORMAL",
+      "detail": "最大HPの15%を回復。敵が視界内にいなければ25%。"
+    },
+    {
+      "id": "warp",
+      "name": "窮地の転移",
+      "themeId": "explorer",
+      "rarity": "EPIC",
+      "detail": "敵が見える時、ランダムな空き床へ転移。安全は保証されない。"
+    },
+    {
+      "id": "waymark",
+      "name": "駆け足",
+      "themeId": "explorer",
+      "rarity": "EPIC",
+      "detail": "視界内で最も近い相手から離れる方向へ最大2マス進む。相手がいなければ空いている方向へ進む。"
+    },
+    {
+      "id": "homeward",
+      "name": "帰路の印",
+      "themeId": "explorer",
+      "rarity": "LEGENDARY",
+      "detail": "発見済み・封印解除済みの階段へ転移してClearする。"
+    },
+    {
+      "id": "focus",
+      "name": "静寂の構え",
+      "themeId": "monk",
+      "rarity": "NORMAL",
+      "detail": "次の打撃を1.3倍にし、無被弾の蓄積を3ターン進める。"
+    },
+    {
+      "id": "breathe",
+      "name": "調息",
+      "themeId": "monk",
+      "rarity": "NORMAL",
+      "detail": "最大HPの15%を回復。この階で100ターン経過後は25%。"
+    },
+    {
+      "id": "iron-stance",
+      "name": "金剛の構え",
+      "themeId": "monk",
+      "rarity": "NORMAL",
+      "detail": "このターンを含む5ターン、DEF＋3。その間の最初の打撃は0.8倍。"
+    },
+    {
+      "id": "palm",
+      "name": "練気掌",
+      "themeId": "monk",
+      "rarity": "EPIC",
+      "detail": "隣接敵へ1.5倍攻撃。この階で100ターン経過後は2.5倍。次の2ターンは攻撃の威力が半減。"
+    },
+    {
+      "id": "clear-mind",
+      "name": "深い眠り",
+      "themeId": "monk",
+      "rarity": "EPIC",
+      "detail": "HPを全回復し、次の10ターンは行動不能。HP満タンでも使用可能。"
+    },
+    {
+      "id": "one-thought",
+      "name": "奥義・一念",
+      "themeId": "monk",
+      "rarity": "LEGENDARY",
+      "detail": "隣接敵へ2倍攻撃。この階の100ターンごとに倍率＋0.5、最大4倍。"
+    },
+    {
+      "id": "blood-offering",
+      "name": "捨て身の構え",
+      "themeId": "berserker",
+      "rarity": "NORMAL",
+      "detail": "次の打撃が1.5倍。このターンを含む5ターン、DEF−3。"
+    },
+    {
+      "id": "frenzy",
+      "name": "荒ぶる一撃",
+      "themeId": "berserker",
+      "rarity": "NORMAL",
+      "detail": "隣接敵へ1.5倍攻撃。HP50%以下なら2倍。"
+    },
+    {
+      "id": "bite",
+      "name": "食らいつく",
+      "themeId": "berserker",
+      "rarity": "NORMAL",
+      "detail": "隣接敵へ通常攻撃。この打撃に限り吸命率＋30%。"
+    },
+    {
+      "id": "blood-cut",
+      "name": "捨て身の斬撃",
+      "themeId": "berserker",
+      "rarity": "EPIC",
+      "detail": "最大HPの10%を消費し、隣接敵へ2.5倍攻撃。HP1は残る。"
+    },
+    {
+      "id": "sweep",
+      "name": "円環の斬撃",
+      "themeId": "berserker",
+      "rarity": "EPIC",
+      "detail": "隣接する全敵へ通常の120%で攻撃。次の1ターンは攻撃不能。移動は可能。"
+    },
+    {
+      "id": "life-burn",
+      "name": "奥義・命燃やし",
+      "themeId": "berserker",
+      "rarity": "LEGENDARY",
+      "detail": "現在HPの半分を消費し、隣接敵へ4倍攻撃。この打撃の吸命率＋50%。HP1は残る。"
+    },
+    {
+      "id": "small-prayer",
+      "name": "不動の盾",
+      "themeId": "guardian",
+      "rarity": "NORMAL",
+      "detail": "このターンを含む5ターン、DEF＋4。次の4ターンは移動不能。攻撃は可能。"
+    },
+    {
+      "id": "shield-stance",
+      "name": "盾の構え",
+      "themeId": "guardian",
+      "rarity": "NORMAL",
+      "detail": "次の被ダメージ1回を70%軽減。"
+    },
+    {
+      "id": "shield-bash",
+      "name": "盾打ち",
+      "themeId": "guardian",
+      "rarity": "NORMAL",
+      "detail": "隣接敵へ通常攻撃し、その敵の次の攻撃ダメージを半減。"
+    },
+    {
+      "id": "mend",
+      "name": "再生の祈り",
+      "themeId": "guardian",
+      "rarity": "EPIC",
+      "detail": "最大HPの40%を回復。"
+    },
+    {
+      "id": "guard",
+      "name": "骨の守り",
+      "themeId": "guardian",
+      "rarity": "EPIC",
+      "detail": "次の3回の被ダメージを半減。次の3ターンはATK−3。"
+    },
+    {
+      "id": "fortress",
+      "name": "不落の祈り",
+      "themeId": "guardian",
+      "rarity": "LEGENDARY",
+      "detail": "最大HPの30%を回復し、次の2回の被ダメージを無効化。"
+    },
+    {
+      "id": "coin-strike",
+      "name": "丁か半か",
+      "themeId": "gambler",
+      "rarity": "NORMAL",
+      "detail": "隣接敵へ50%で2倍、50%で0.5倍の攻撃。"
+    },
+    {
+      "id": "gamble-heal",
+      "name": "賭けの手当",
+      "themeId": "gambler",
+      "rarity": "NORMAL",
+      "detail": "50%で最大HPの30%を回復。外れると最大HPの5%を失い、次の3ターンは受けるダメージが25%増加。HP1は残る。HP満タンでも使用可能。"
+    },
+    {
+      "id": "fortune",
+      "name": "賽の一歩",
+      "themeId": "gambler",
+      "rarity": "NORMAL",
+      "detail": "隣接する空き床へランダムに1マス移動。"
+    },
+    {
+      "id": "life-bet",
+      "name": "命の大勝負",
+      "themeId": "gambler",
+      "rarity": "EPIC",
+      "detail": "最大HPの10%を消費し、隣接敵へ50%で4倍、50%で通常攻撃。HP1は残る。"
+    },
+    {
+      "id": "treasure-bet",
+      "name": "宝探しの賭け",
+      "themeId": "gambler",
+      "rarity": "EPIC",
+      "detail": "発見済みの床の記憶の欠片へ向かい、50%で取得量3倍、50%で消失。"
+    },
+    {
+      "id": "all-in",
+      "name": "奥義・一世一代",
+      "themeId": "gambler",
+      "rarity": "LEGENDARY",
+      "detail": "隣接敵へ50%で6倍攻撃。失敗すると攻撃せず、次の被ダメージ1回を無効化。"
+    }
+  ],
+  "bossSkills": {
+    "boss-b20": {
+      "name": "封門斬",
+      "pattern": "tile",
+      "chargeTurns": 1,
+      "range": 1,
+      "power": 1.25,
+      "hpRatio": 0.75,
+      "detail": "ボスHP75%以下で1ターン構え、予告床へ1.25倍。離れれば回避。"
+    },
+    "boss-b10": {
+      "name": "霧冠の波動",
+      "pattern": "ring",
+      "chargeTurns": 2,
+      "minRange": 2,
+      "range": 3,
+      "power": 0.8,
+      "hpRatio": 0.65,
+      "detail": "ボスHP65%以下で2ターン構え、距離2〜3マスへ0.8倍。隣接は安全。"
+    },
+    "boss-b1": {
+      "name": "暁門の一撃",
+      "pattern": "burst",
+      "chargeTurns": 2,
+      "range": 4,
+      "power": 1.5,
+      "hpRatio": 0.35,
+      "cancelHeroHpRatio": 0.5,
+      "detail": "ボスHP35%以下で2ターン構え、4マス以内へ1.5倍。自分HP50%超で中断。"
+    }
+  },
+  "fieldEvents": {
+    "boss": {
+      "id": "boss",
+      "name": "封印された闘技場",
+      "hint": "門番の気配がする。固定の闘技場で門番を倒すまで階段は封印される。"
+    },
+    "none": {
+      "id": "none",
+      "name": "静かな階",
+      "hint": "強い異変は感じない。油断せず、階段への道を探そう。"
+    },
+    "monsters": {
+      "id": "monsters",
+      "name": "モンスターハウス",
+      "hint": "広い一室に敵とアイテムが集まる。包囲に備えよう。"
+    },
+    "traps": {
+      "id": "traps",
+      "name": "トラップハウス",
+      "hint": "棘の紋様が密集する。罠は最初から見える。HPに余裕を残そう。"
+    },
+    "fog": {
+      "id": "fog",
+      "name": "忘却の霧",
+      "hint": "白い霧の記憶。視界が2マス狭まる。回復と帰還を優先しよう。"
+    }
+  },
+  "extensions": [
+    {
+      "id": "condition-or",
+      "name": "「または」条件の解放",
+      "cost": 12,
+      "branch": "指示の拡張",
+      "detail": "配置した2枚目以降の条件カードを右クリックして「または」に切り替えます。"
+    },
+    {
+      "id": "chest",
+      "name": "リロール権＋1（カード）",
+      "cost": 10,
+      "branch": "ビルドの選別",
+      "detail": "カード選択用のリロール権を1回分購入。種類選択後のリロールで1回分を消費。何回でも購入できます。"
+    },
+    {
+      "id": "augment",
+      "name": "リロール権＋1（オーグメント）",
+      "cost": 20,
+      "branch": "ビルドの選別",
+      "detail": "オーグメント用のリロール権を1回分購入。取得機会：開始時、B20・B10のボス討伐時。"
+    },
+    {
+      "id": "exchange",
+      "name": "カードを再抽選",
+      "cost": 10,
+      "branch": "ビルドの選別",
+      "detail": "同じ種類の未配置カード2枚と記憶の欠片10個で、その種類の候補を3枚再抽選し1枚を取得。回数制限なし。"
+    },
+    {
+      "id": "potion",
+      "name": "回復ポーションを購入",
+      "cost": 10,
+      "branch": "旅の支度",
+      "detail": "記憶の欠片10個でストックを1個購入。ひとやすみ中に1個使うとHP10回復。購入・使用の階内回数制限はありません。"
+    }
+  ],
+  "traps": [
+    {
+      "id": "spike",
+      "name": "棘罠"
+    },
+    {
+      "id": "teleport",
+      "name": "転移罠"
+    },
+    {
+      "id": "snare",
+      "name": "拘束罠"
+    },
+    {
+      "id": "weaken",
+      "name": "衰弱罠"
+    },
+    {
+      "id": "alarm",
+      "name": "警報罠"
+    },
+    {
+      "id": "mist",
+      "name": "霧罠"
+    }
+  ],
+  "story": {
+    "opening": [
+      [
+        "目が覚めると、そこには骨だけの手があった。",
+        "名前も、顔も、思い出せない。",
+        "それでも、上へ行かなければ。"
+      ],
+      [
+        "また、闇の中で目が覚めた。",
+        "大切な何かを思い出した気がする。けれど、顔も声も遠い。",
+        "この箱を、前にも見た気がする。今度は開けられる。"
+      ]
+    ],
+    "ending": {
+      "first": [
+        "「魔物か」",
+        "地上に出た骸を、冒険者の剣が打ち倒した。その面影に、見覚えがあった。",
+        "声にならない言葉を残して、骸は動かなくなった。",
+        "闇の中で思い出す。自分は勇者だった。魔王に敗れ、記憶を奪われ、骸骨に変えられた。",
+        "魔王に敗れた後、まだ自我が残っているうちに、息子へ宛てた古びた遺書を書いて箱に残した。",
+        "あの冒険者は、幼い日に見送ってくれた息子だ。"
+      ],
+      "will": [
+        "階段の先に、朝の光があった。向こうから、あの日の冒険者が歩いてくる。",
+        "名前を呼ぼうとした。声の代わりに、肩から小さな骨が落ちた。",
+        "古びた遺書を握ったまま、骸は地上で朽ち果てた。",
+        "若者は骨の間から古びた遺書を拾い、ゆっくりと開いた。",
+        "「どうか、君の道を歩いてほしい。ずっと君を想っている」",
+        "幼い頃に見た父の筆跡に似ていた。若者は外套に触れた。「父さん、なのか」。返事はなかった。外套で遺された体を包み、小さな墓を作った。"
+      ],
+      "missed": [
+        "「魔物か」",
+        "息子の声に振り向いたとき、骸の骨はもう崩れ始めていた。",
+        "渡せるものは何もなかった。",
+        "また闇に落ちていく。あの箱から、古びた遺書を持ってこなければ。"
+      ]
+    },
+    "fragments": [
+      {
+        "8": "小さな手の温もり。誰かの笑い声が、遠くに聞こえた気がした。",
+        "14": "陽だまりの中で、誰かと過ごしたような……懐かしい気持ちが残った。",
+        "19": "剣を握る手。遠い旅路の風景が、一瞬だけ浮かんでは消えた。",
+        "25": "暗い影と、倒れた身体。何かを失った気がして、胸が痛んだ。"
+      },
+      {
+        "8": "壁に残る傷を、前にも見た。ここを通るのは初めてではない気がする。",
+        "14": "もっと一緒に過ごしたかった。どんな顔だったか、まだ思い出せない。",
+        "19": "帰るつもりで旅立った。だが、あの戦いから帰れなかった。",
+        "25": "体が思うように動かなくなってきた。この旅が最後かもしれない。それでも、あの子に会いたい。"
+      }
+    ],
+    "boss": [
+      {
+        "11": "門番が倒れると、剣を握る手に、懐かしい感覚が戻った。この構えを、身体が覚えている。",
+        "21": "誰かをかばって剣を構えた背中が浮かぶ。自分を呼ぶ声が聞こえたが、その名前は思い出せない。",
+        "30": "門番の先に光が見えた。光へ向かって剣を掲げたことがある。だが、その先の記憶は途切れている。"
+      },
+      {
+        "11": "門番が倒れる音に、同じ廊下、同じ傷、同じ目覚めが重なった。この旅を、もう何度も繰り返している。",
+        "21": "陽だまりで、小さな手が自分の指を握った。「父さん」と笑う声。そうだ、私には息子がいた。",
+        "30": "体に力が入らない。次に目覚められる保証はない。この旅が最後かもしれない。今度こそ、あの子のもとへ。"
+      }
+    ],
+    "willPickup": "留め具の傷に指を添えると、開け方を思い出した。この箱は、自我が残っていた頃の私が置いたのだ。底には古びた遺書があった。骸はそれを懐にしまった。",
+    "willUnlock": "次の旅でB25の古びた遺書の宝箱が開き、固定探索指示「自分は宝箱を取得する」が追加されます。"
+  },
+  "augmentDescriptions": {
+    "map-reader": [
+      "この階で初めて入る部屋ごとに、5ターン視界半径＋1マス。重複時は時間を更新。\n視界半径：1 ★[1/2/2]\n持続ターン：5 ★[7/7/10]",
+      "この階で初めて入る部屋ごとに、7ターン視界半径＋1マス。重複時は時間を更新。\n視界半径：1 ★[1/2/2]\n持続ターン：5 ★[7/7/10]",
+      "この階で初めて入る部屋ごとに、7ターン視界半径＋2マス。重複時は時間を更新。\n視界半径：1 ★[1/2/2]\n持続ターン：5 ★[7/7/10]",
+      "この階で初めて入る部屋ごとに、10ターン視界半径＋2マス。重複時は時間を更新。\n視界半径：1 ★[1/2/2]\n持続ターン：5 ★[7/7/10]"
+    ],
+    "scavenger": [
+      "床の記憶の欠片を拾うたび、記憶の欠片を通常の取得量に加えて1個獲得。\n追加個数：1 ★[2/3/4]",
+      "床の記憶の欠片を拾うたび、記憶の欠片を通常の取得量に加えて2個獲得。\n追加個数：1 ★[2/3/4]",
+      "床の記憶の欠片を拾うたび、記憶の欠片を通常の取得量に加えて3個獲得。\n追加個数：1 ★[2/3/4]",
+      "床の記憶の欠片を拾うたび、記憶の欠片を通常の取得量に加えて4個獲得。\n追加個数：1 ★[2/3/4]"
+    ],
+    "swift-ascent": [
+      "この階を150ターン未満でクリアすると、自分のHPを最大HPの15%回復（端数切上げ）。\n回復率：15% ★[18%/21%/25%]",
+      "この階を150ターン未満でクリアすると、自分のHPを最大HPの18%回復（端数切上げ）。\n回復率：15% ★[18%/21%/25%]",
+      "この階を150ターン未満でクリアすると、自分のHPを最大HPの21%回復（端数切上げ）。\n回復率：15% ★[18%/21%/25%]",
+      "この階を150ターン未満でクリアすると、自分のHPを最大HPの25%回復（端数切上げ）。\n回復率：15% ★[18%/21%/25%]"
+    ],
+    "trailblazer": [
+      "この階で入った異なる部屋1つにつきATK＋1、最大＋5。次の階でリセット。\n増加量：1 ★[1.25/1.65/2.25]\n上限：5 ★[6.25/8.25/11.25]",
+      "この階で入った異なる部屋1つにつきATK＋1.25、最大＋6.25。次の階でリセット。\n増加量：1 ★[1.25/1.65/2.25]\n上限：5 ★[6.25/8.25/11.25]",
+      "この階で入った異なる部屋1つにつきATK＋1.65、最大＋8.25。次の階でリセット。\n増加量：1 ★[1.25/1.65/2.25]\n上限：5 ★[6.25/8.25/11.25]",
+      "この階で入った異なる部屋1つにつきATK＋2.25、最大＋11.25。次の階でリセット。\n増加量：1 ★[1.25/1.65/2.25]\n上限：5 ★[6.25/8.25/11.25]"
+    ],
+    "treasure-sense": [
+      "カード宝箱の候補上限を3枚から4枚へ増やす。同種類・同レアリティのカード数が少ない場合はその枚数まで。取得枚数は変わらない。\n候補数：4 ★[5/6/8]",
+      "カード宝箱の候補上限を3枚から5枚へ増やす。同種類・同レアリティのカード数が少ない場合はその枚数まで。取得枚数は変わらない。\n候補数：4 ★[5/6/8]",
+      "カード宝箱の候補上限を3枚から6枚へ増やす。同種類・同レアリティのカード数が少ない場合はその枚数まで。取得枚数は変わらない。\n候補数：4 ★[5/6/8]",
+      "カード宝箱の候補上限を3枚から8枚へ増やす。同種類・同レアリティのカード数が少ない場合はその枚数まで。取得枚数は変わらない。\n候補数：4 ★[5/6/8]"
+    ],
+    "pioneer": [
+      "この階の全ての部屋に入ると、HPを最大HPの20%回復（端数切上げ）、記憶の欠片を8個獲得。この階のATK＋5。各階1回。\n回復率：20% ★[25%/35%/50%]\n欠片：8 ★[12/20/36]\nATK：5 ★[7/11/18]",
+      "この階の全ての部屋に入ると、HPを最大HPの25%回復（端数切上げ）、記憶の欠片を12個獲得。この階のATK＋7。各階1回。\n回復率：20% ★[25%/35%/50%]\n欠片：8 ★[12/20/36]\nATK：5 ★[7/11/18]",
+      "この階の全ての部屋に入ると、HPを最大HPの35%回復（端数切上げ）、記憶の欠片を20個獲得。この階のATK＋11。各階1回。\n回復率：20% ★[25%/35%/50%]\n欠片：8 ★[12/20/36]\nATK：5 ★[7/11/18]",
+      "この階の全ての部屋に入ると、HPを最大HPの50%回復（端数切上げ）、記憶の欠片を36個獲得。この階のATK＋18。各階1回。\n回復率：20% ★[25%/35%/50%]\n欠片：8 ★[12/20/36]\nATK：5 ★[7/11/18]"
+    ],
+    "ripen": [
+      "この階の40ターンごとにATK＋1、最大＋5。次の階でリセット。\n増加量：1 ★[1.2/1.4/1.65]\n上限：5 ★[6/7/8.25]",
+      "この階の40ターンごとにATK＋1.2、最大＋6。次の階でリセット。\n増加量：1 ★[1.2/1.4/1.65]\n上限：5 ★[6/7/8.25]",
+      "この階の40ターンごとにATK＋1.4、最大＋7。次の階でリセット。\n増加量：1 ★[1.2/1.4/1.65]\n上限：5 ★[6/7/8.25]",
+      "この階の40ターンごとにATK＋1.65、最大＋8.25。次の階でリセット。\n増加量：1 ★[1.2/1.4/1.65]\n上限：5 ★[6/7/8.25]"
+    ],
+    "patience": [
+      "この階の60ターンごとにDEF＋1、最大＋3。次の階でリセット。\n増加量：1 ★[1.2/1.4/1.65]\n上限：3 ★[3.6/4.2/4.95]",
+      "この階の60ターンごとにDEF＋1.2、最大＋3.6。次の階でリセット。\n増加量：1 ★[1.2/1.4/1.65]\n上限：3 ★[3.6/4.2/4.95]",
+      "この階の60ターンごとにDEF＋1.4、最大＋4.2。次の階でリセット。\n増加量：1 ★[1.2/1.4/1.65]\n上限：3 ★[3.6/4.2/4.95]",
+      "この階の60ターンごとにDEF＋1.65、最大＋4.95。次の階でリセット。\n増加量：1 ★[1.2/1.4/1.65]\n上限：3 ★[3.6/4.2/4.95]"
+    ],
+    "breath": [
+      "ダメージを受けずに20ターン過ごすごとに、HPを最大HPの3%回復（端数切上げ）。各階5回まで。\n回復率：3% ★[3.5%/4%/5%]\n回数：5 ★[6/7/8]",
+      "ダメージを受けずに20ターン過ごすごとに、HPを最大HPの3.5%回復（端数切上げ）。各階6回まで。\n回復率：3% ★[3.5%/4%/5%]\n回数：5 ★[6/7/8]",
+      "ダメージを受けずに20ターン過ごすごとに、HPを最大HPの4%回復（端数切上げ）。各階7回まで。\n回復率：3% ★[3.5%/4%/5%]\n回数：5 ★[6/7/8]",
+      "ダメージを受けずに20ターン過ごすごとに、HPを最大HPの5%回復（端数切上げ）。各階8回まで。\n回復率：3% ★[3.5%/4%/5%]\n回数：5 ★[6/7/8]"
+    ],
+    "pilgrim": [
+      "旅の累計200ターンごとにATK＋1、最大＋15。\n増加量：1 ★[1.25/1.65/2.25]\n上限：15 ★[18.75/24.75/33.75]",
+      "旅の累計200ターンごとにATK＋1.25、最大＋18.75。\n増加量：1 ★[1.25/1.65/2.25]\n上限：15 ★[18.75/24.75/33.75]",
+      "旅の累計200ターンごとにATK＋1.65、最大＋24.75。\n増加量：1 ★[1.25/1.65/2.25]\n上限：15 ★[18.75/24.75/33.75]",
+      "旅の累計200ターンごとにATK＋2.25、最大＋33.75。\n増加量：1 ★[1.25/1.65/2.25]\n上限：15 ★[18.75/24.75/33.75]"
+    ],
+    "charge": [
+      "ダメージを受けずに10ターン過ごすと、次の打撃のダメージが2倍。打撃後は無被弾ターン数を0に戻す。\nダメージ倍率：2 ★[2.3/2.8/3.5]",
+      "ダメージを受けずに10ターン過ごすと、次の打撃のダメージが2.3倍。打撃後は無被弾ターン数を0に戻す。\nダメージ倍率：2 ★[2.3/2.8/3.5]",
+      "ダメージを受けずに10ターン過ごすと、次の打撃のダメージが2.8倍。打撃後は無被弾ターン数を0に戻す。\nダメージ倍率：2 ★[2.3/2.8/3.5]",
+      "ダメージを受けずに10ターン過ごすと、次の打撃のダメージが3.5倍。打撃後は無被弾ターン数を0に戻す。\nダメージ倍率：2 ★[2.3/2.8/3.5]"
+    ],
+    "enlightenment": [
+      "この階の100ターンごとに悟りを1蓄積（最大3）。攻撃・回復スキル使用時に蓄積を全て消費し、ダメージ・回復量を1蓄積につき25%増加。次の階でリセット。\n蓄積ごとの増加率：25% ★[35%/55%/90%]",
+      "この階の100ターンごとに悟りを1蓄積（最大3）。攻撃・回復スキル使用時に蓄積を全て消費し、ダメージ・回復量を1蓄積につき35%増加。次の階でリセット。\n蓄積ごとの増加率：25% ★[35%/55%/90%]",
+      "この階の100ターンごとに悟りを1蓄積（最大3）。攻撃・回復スキル使用時に蓄積を全て消費し、ダメージ・回復量を1蓄積につき55%増加。次の階でリセット。\n蓄積ごとの増加率：25% ★[35%/55%/90%]",
+      "この階の100ターンごとに悟りを1蓄積（最大3）。攻撃・回復スキル使用時に蓄積を全て消費し、ダメージ・回復量を1蓄積につき90%増加。次の階でリセット。\n蓄積ごとの増加率：25% ★[35%/55%/90%]"
+    ],
+    "desperate": [
+      "最大HPの10%を失うごとにATK＋1、最大＋9。HPが回復すると補正も減る。\n増加量：1 ★[1.2/1.4/1.65]\n上限：9 ★[10.8/12.6/14.85]",
+      "最大HPの10%を失うごとにATK＋1.2、最大＋10.8。HPが回復すると補正も減る。\n増加量：1 ★[1.2/1.4/1.65]\n上限：9 ★[10.8/12.6/14.85]",
+      "最大HPの10%を失うごとにATK＋1.4、最大＋12.6。HPが回復すると補正も減る。\n増加量：1 ★[1.2/1.4/1.65]\n上限：9 ★[10.8/12.6/14.85]",
+      "最大HPの10%を失うごとにATK＋1.65、最大＋14.85。HPが回復すると補正も減る。\n増加量：1 ★[1.2/1.4/1.65]\n上限：9 ★[10.8/12.6/14.85]"
+    ],
+    "leech": [
+      "打撃で実際に減らした敵HPの3%を、自分のHPとして回復（端数切捨て）。\n吸命率：3% ★[4%/5%/6%]",
+      "打撃で実際に減らした敵HPの4%を、自分のHPとして回復（端数切捨て）。\n吸命率：3% ★[4%/5%/6%]",
+      "打撃で実際に減らした敵HPの5%を、自分のHPとして回復（端数切捨て）。\n吸命率：3% ★[4%/5%/6%]",
+      "打撃で実際に減らした敵HPの6%を、自分のHPとして回復（端数切捨て）。\n吸命率：3% ★[4%/5%/6%]"
+    ],
+    "surrounded": [
+      "視界内の敵1体につきATK＋1、最大＋5。見える敵数に応じて変動。\n増加量：1 ★[1.2/1.4/1.65]\n上限：5 ★[6/7/8.25]",
+      "視界内の敵1体につきATK＋1.2、最大＋6。見える敵数に応じて変動。\n増加量：1 ★[1.2/1.4/1.65]\n上限：5 ★[6/7/8.25]",
+      "視界内の敵1体につきATK＋1.4、最大＋7。見える敵数に応じて変動。\n増加量：1 ★[1.2/1.4/1.65]\n上限：5 ★[6/7/8.25]",
+      "視界内の敵1体につきATK＋1.65、最大＋8.25。見える敵数に応じて変動。\n増加量：1 ★[1.2/1.4/1.65]\n上限：5 ★[6/7/8.25]"
+    ],
+    "blood": [
+      "失ったHPの割合×20%を吸命率に加算。打撃で実際に減らした敵HP×吸命率を自分のHPとして回復（端数切捨て）。\n吸命率：20% ★[25%/33%/45%]",
+      "失ったHPの割合×25%を吸命率に加算。打撃で実際に減らした敵HP×吸命率を自分のHPとして回復（端数切捨て）。\n吸命率：20% ★[25%/33%/45%]",
+      "失ったHPの割合×33%を吸命率に加算。打撃で実際に減らした敵HP×吸命率を自分のHPとして回復（端数切捨て）。\n吸命率：20% ★[25%/33%/45%]",
+      "失ったHPの割合×45%を吸命率に加算。打撃で実際に減らした敵HP×吸命率を自分のHPとして回復（端数切捨て）。\n吸命率：20% ★[25%/33%/45%]"
+    ],
+    "hunter": [
+      "この階の通常敵を倒すたびに会心率＋4%、最大＋40%。ボス・増援は対象外。次の階でリセット。\n増加量：4% ★[5%/6.6%/9%]\n上限：40% ★[50%/66%/90%]",
+      "この階の通常敵を倒すたびに会心率＋5%、最大＋50%。ボス・増援は対象外。次の階でリセット。\n増加量：4% ★[5%/6.6%/9%]\n上限：40% ★[50%/66%/90%]",
+      "この階の通常敵を倒すたびに会心率＋6.6%、最大＋66%。ボス・増援は対象外。次の階でリセット。\n増加量：4% ★[5%/6.6%/9%]\n上限：40% ★[50%/66%/90%]",
+      "この階の通常敵を倒すたびに会心率＋9%、最大＋90%。ボス・増援は対象外。次の階でリセット。\n増加量：4% ★[5%/6.6%/9%]\n上限：40% ★[50%/66%/90%]"
+    ],
+    "blood-pact": [
+      "HP30%以下の間、打撃の与ダメージ1.5倍、吸命率＋15%、被ダメージ1.2倍。吸命は実際に減らした敵HPから計算（端数切捨て）。\nダメージ倍率：1.5 ★[1.7/2.1/2.8]\n吸命率：15% ★[20%/30%/50%]",
+      "HP30%以下の間、打撃の与ダメージ1.7倍、吸命率＋20%、被ダメージ1.2倍。吸命は実際に減らした敵HPから計算（端数切捨て）。\nダメージ倍率：1.5 ★[1.7/2.1/2.8]\n吸命率：15% ★[20%/30%/50%]",
+      "HP30%以下の間、打撃の与ダメージ2.1倍、吸命率＋30%、被ダメージ1.2倍。吸命は実際に減らした敵HPから計算（端数切捨て）。\nダメージ倍率：1.5 ★[1.7/2.1/2.8]\n吸命率：15% ★[20%/30%/50%]",
+      "HP30%以下の間、打撃の与ダメージ2.8倍、吸命率＋50%、被ダメージ1.2倍。吸命は実際に減らした敵HPから計算（端数切捨て）。\nダメージ倍率：1.5 ★[1.7/2.1/2.8]\n吸命率：15% ★[20%/30%/50%]"
+    ],
+    "shell": [
+      "HPが最大HPの80%以上の間、DEF＋3。\nDEF：3 ★[3.6/4.2/5]",
+      "HPが最大HPの80%以上の間、DEF＋3.6。\nDEF：3 ★[3.6/4.2/5]",
+      "HPが最大HPの80%以上の間、DEF＋4.2。\nDEF：3 ★[3.6/4.2/5]",
+      "HPが最大HPの80%以上の間、DEF＋5。\nDEF：3 ★[3.6/4.2/5]"
+    ],
+    "first-shield": [
+      "各階1回、被ダメージを50%軽減。より強い防御効果が使われる場合は消費しない。\n軽減率：50% ★[60%/70%/85%]",
+      "各階1回、被ダメージを60%軽減。より強い防御効果が使われる場合は消費しない。\n軽減率：50% ★[60%/70%/85%]",
+      "各階1回、被ダメージを70%軽減。より強い防御効果が使われる場合は消費しない。\n軽減率：50% ★[60%/70%/85%]",
+      "各階1回、被ダメージを85%軽減。より強い防御効果が使われる場合は消費しない。\n軽減率：50% ★[60%/70%/85%]"
+    ],
+    "restful": [
+      "次の階へ進む際の休息回復に、最大HPの5%分を追加。回復量の合計は端数切上げ。\n回復率：5% ★[6%/7%/8.5%]",
+      "次の階へ進む際の休息回復に、最大HPの6%分を追加。回復量の合計は端数切上げ。\n回復率：5% ★[6%/7%/8.5%]",
+      "次の階へ進む際の休息回復に、最大HPの7%分を追加。回復量の合計は端数切上げ。\n回復率：5% ★[6%/7%/8.5%]",
+      "次の階へ進む際の休息回復に、最大HPの8.5%分を追加。回復量の合計は端数切上げ。\n回復率：5% ★[6%/7%/8.5%]"
+    ],
+    "moon": [
+      "各階の最初の打撃時にHP満タンなら必ず会心となり、ダメージ1.5倍。満タンでなくても最初の打撃で機会を消費。\nダメージ倍率：1.5 ★[1.8/2.25/3]",
+      "各階の最初の打撃時にHP満タンなら必ず会心となり、ダメージ1.8倍。満タンでなくても最初の打撃で機会を消費。\nダメージ倍率：1.5 ★[1.8/2.25/3]",
+      "各階の最初の打撃時にHP満タンなら必ず会心となり、ダメージ2.25倍。満タンでなくても最初の打撃で機会を消費。\nダメージ倍率：1.5 ★[1.8/2.25/3]",
+      "各階の最初の打撃時にHP満タンなら必ず会心となり、ダメージ3倍。満タンでなくても最初の打撃で機会を消費。\nダメージ倍率：1.5 ★[1.8/2.25/3]"
+    ],
+    "reserve": [
+      "一撃で最大HPの20%以上を失うと、その後2回の被ダメージを30%軽減。各階1回。より強い防御効果が使われる場合は回数を消費しない。\n軽減率：30% ★[37.5%/50%/70%]",
+      "一撃で最大HPの20%以上を失うと、その後2回の被ダメージを37.5%軽減。各階1回。より強い防御効果が使われる場合は回数を消費しない。\n軽減率：30% ★[37.5%/50%/70%]",
+      "一撃で最大HPの20%以上を失うと、その後2回の被ダメージを50%軽減。各階1回。より強い防御効果が使われる場合は回数を消費しない。\n軽減率：30% ★[37.5%/50%/70%]",
+      "一撃で最大HPの20%以上を失うと、その後2回の被ダメージを70%軽減。各階1回。より強い防御効果が使われる場合は回数を消費しない。\n軽減率：30% ★[37.5%/50%/70%]"
+    ],
+    "undying": [
+      "各階1回、HPが0になるダメージをHP1で耐える。その後1回の被ダメージを無効化。\n無効回数：1 ★[2/3/5]",
+      "各階1回、HPが0になるダメージをHP1で耐える。その後2回の被ダメージを無効化。\n無効回数：1 ★[2/3/5]",
+      "各階1回、HPが0になるダメージをHP1で耐える。その後3回の被ダメージを無効化。\n無効回数：1 ★[2/3/5]",
+      "各階1回、HPが0になるダメージをHP1で耐える。その後5回の被ダメージを無効化。\n無効回数：1 ★[2/3/5]"
+    ],
+    "critical": [
+      "会心率＋10%。通常の会心ダメージは1.5倍。\n確率：10% ★[12%/14%/17%]",
+      "会心率＋12%。通常の会心ダメージは1.5倍。\n確率：10% ★[12%/14%/17%]",
+      "会心率＋14%。通常の会心ダメージは1.5倍。\n確率：10% ★[12%/14%/17%]",
+      "会心率＋17%。通常の会心ダメージは1.5倍。\n確率：10% ★[12%/14%/17%]"
+    ],
+    "risky-blade": [
+      "打撃ごとに50%で与ダメージ1.3倍、残り50%で0.8倍。\nダメージ倍率：1.3 ★[1.4/1.5/1.65]",
+      "打撃ごとに50%で与ダメージ1.4倍、残り50%で0.8倍。\nダメージ倍率：1.3 ★[1.4/1.5/1.65]",
+      "打撃ごとに50%で与ダメージ1.5倍、残り50%で0.8倍。\nダメージ倍率：1.3 ★[1.4/1.5/1.65]",
+      "打撃ごとに50%で与ダメージ1.65倍、残り50%で0.8倍。\nダメージ倍率：1.3 ★[1.4/1.5/1.65]"
+    ],
+    "lucky-find": [
+      "床の記憶の欠片を拾うたび、25%の確率で記憶の欠片を通常の取得量に加えて4個獲得。\n確率：25% ★[30%/35%/42.5%]",
+      "床の記憶の欠片を拾うたび、30%の確率で記憶の欠片を通常の取得量に加えて4個獲得。\n確率：25% ★[30%/35%/42.5%]",
+      "床の記憶の欠片を拾うたび、35%の確率で記憶の欠片を通常の取得量に加えて4個獲得。\n確率：25% ★[30%/35%/42.5%]",
+      "床の記憶の欠片を拾うたび、42.5%の確率で記憶の欠片を通常の取得量に加えて4個獲得。\n確率：25% ★[30%/35%/42.5%]"
+    ],
+    "double-strike": [
+      "通常攻撃の後、15%の確率で追加の通常攻撃を1回行う。攻撃スキルでは発動せず、追加攻撃から再発動しない。\n確率：15% ★[20%/28%/40%]",
+      "通常攻撃の後、20%の確率で追加の通常攻撃を1回行う。攻撃スキルでは発動せず、追加攻撃から再発動しない。\n確率：15% ★[20%/28%/40%]",
+      "通常攻撃の後、28%の確率で追加の通常攻撃を1回行う。攻撃スキルでは発動せず、追加攻撃から再発動しない。\n確率：15% ★[20%/28%/40%]",
+      "通常攻撃の後、40%の確率で追加の通常攻撃を1回行う。攻撃スキルでは発動せず、追加攻撃から再発動しない。\n確率：15% ★[20%/28%/40%]"
+    ],
+    "pity": [
+      "会心でない打撃ごとに会心率＋5%、最大＋30%。会心が出るか、次の階へ進むとリセット。\n増加量：5% ★[6.5%/9%/13%]\n上限：30% ★[39%/54%/78%]",
+      "会心でない打撃ごとに会心率＋6.5%、最大＋39%。会心が出るか、次の階へ進むとリセット。\n増加量：5% ★[6.5%/9%/13%]\n上限：30% ★[39%/54%/78%]",
+      "会心でない打撃ごとに会心率＋9%、最大＋54%。会心が出るか、次の階へ進むとリセット。\n増加量：5% ★[6.5%/9%/13%]\n上限：30% ★[39%/54%/78%]",
+      "会心でない打撃ごとに会心率＋13%、最大＋78%。会心が出るか、次の階へ進むとリセット。\n増加量：5% ★[6.5%/9%/13%]\n上限：30% ★[39%/54%/78%]"
+    ],
+    "destiny": [
+      "各階で最初に開けるカード宝箱のみ、50%の確率で当たり。アクション・条件は2枚、スキルは1枚取得。外れた場合はカードの代わりに記憶の欠片を10個獲得。抽選結果は保存される。\n確率：50% ★[60%/75%/100%]\n外れ時の欠片：10 ★[12/16/24]",
+      "各階で最初に開けるカード宝箱のみ、60%の確率で当たり。アクション・条件は2枚、スキルは1枚取得。外れた場合はカードの代わりに記憶の欠片を12個獲得。抽選結果は保存される。\n確率：50% ★[60%/75%/100%]\n外れ時の欠片：10 ★[12/16/24]",
+      "各階で最初に開けるカード宝箱のみ、75%の確率で当たり。アクション・条件は2枚、スキルは1枚取得。外れた場合はカードの代わりに記憶の欠片を16個獲得。抽選結果は保存される。\n確率：50% ★[60%/75%/100%]\n外れ時の欠片：10 ★[12/16/24]",
+      "各階で最初に開けるカード宝箱のみ、必ず当たり。アクション・条件は2枚、スキルは1枚取得。抽選結果は保存される。\n確率：50% ★[60%/75%/100%]\n外れ時の欠片：10 ★[12/16/24]"
+    ]
+  }
+}
