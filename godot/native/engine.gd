@@ -348,7 +348,7 @@ func grant_card(key: String) -> bool:
 	if cards[key].kind == "skill":
 		register(state.abilities,cards[key].id)
 		register(state.profile.skills,cards[key].id)
-	if cards[key].id == "warp": register(state.unlockedOrders,"warp")
+	if cards[key].has("reward"): register(state.unlockedOrders,cards[key].reward)
 	return fresh
 func weighted(list: Array,r) -> Dictionary:
 	var total = 0.0

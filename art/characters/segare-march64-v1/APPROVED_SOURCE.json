@@ -1,0 +1,10 @@
+{
+  "id": "segare-march64-v1",
+  "status": "provisionally approved by user AGENTS.md",
+  "format": "4 directions x 4 poses, 128px saved cells, 64px body reference",
+  "source": "User-designated current segare-march64-v1 artwork; copied without pixel changes",
+  "images": {
+    "sprites.png": "fbecb659ae443af146acba686b79f32a3f912e2fcd915d1913cfc61050e0ecc4",
+    "sprites.json": "1de94cbf11e7e1d14520d57a1d0ad0e78285998aee006780c59b574da483c8f4"
+  }
+}

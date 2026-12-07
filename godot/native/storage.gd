@@ -71,6 +71,10 @@ func decode(text: String) -> Dictionary:
 		error = "Godot版の保存データではありません。"; return {}
 	if not validate(parsed.get("state")):
 		error = "保存データの内容を確認できませんでした。"; return {}
+	var definitions = EngineCore.new().cards
+	for key in parsed.state.ownedCards:
+		var card = definitions.get(key,{})
+		if card.has("reward") and not parsed.state.unlockedOrders.has(card.reward): parsed.state.unlockedOrders.append(card.reward)
 	return parsed.state
 func save(engine) -> bool:
 	if not validate(engine.state): error = "保存前の検証に失敗しました。"; return false
@@ -84,7 +88,7 @@ func save(engine) -> bool:
 func restore() -> Dictionary:
 	return decode(FileAccess.get_file_as_string(filename())) if FileAccess.file_exists(filename()) else {}
 static func settings() -> Dictionary:
-	var defaults = {"muted":false,"tutorial":true,"zoom":1.0,"speed":0}
+	var defaults = {"muted":false,"tutorial":true,"zoom":1.0,"speed":0,"brightness":50,"minimap":"medium","shake":true,"contrast":false,"skipOpening":false,"musicEnabled":true,"musicVolume":5,"sfxVolume":30}
 	if FileAccess.file_exists(SETTINGS):
 		var read = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS))
 		if read is Dictionary:

@@ -1,0 +1,102 @@
+{
+  "format": "godot-media/v1",
+  "purpose": "Godot VideoStreamTheora copies of approved movies; preserve duration and aspect, no added audio",
+  "clips": [
+    {
+      "id": "title-mukuro",
+      "source": "art/title-mukuro-v3-screen.mp4",
+      "sourceSha256": "dc14119acecd6e439f1afd88226f926ed2954e37a34f15706f6057a8706a1302",
+      "output": "art/godot-media-v1/title-mukuro.ogv",
+      "outputSha256": "162e1e54464af8bc15454b5386e9eaf4e07ab99d0ae41520c78c2ecf3681c115",
+      "recipe": [
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-nostdin",
+        "-y",
+        "-i",
+        "art/title-mukuro-v3-screen.mp4",
+        "-vf",
+        "scale=1280:-2:flags=lanczos,fps=30",
+        "-c:v",
+        "libtheora",
+        "-q:v",
+        "7",
+        "-an",
+        "art/godot-media-v1/title-mukuro.ogv"
+      ]
+    },
+    {
+      "id": "title-segare",
+      "source": "art/title-segare-v3-screen.mp4",
+      "sourceSha256": "8ac95de4738358f700aada62f2b1de665678697c9aab9278fcd27cfeaef9092c",
+      "output": "art/godot-media-v1/title-segare.ogv",
+      "outputSha256": "4690274540308026460a2cf7981bd5edcf9914fa44b595a421455d60cd793bb1",
+      "recipe": [
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-nostdin",
+        "-y",
+        "-i",
+        "art/title-segare-v3-screen.mp4",
+        "-vf",
+        "scale=1280:-2:flags=lanczos,fps=30",
+        "-c:v",
+        "libtheora",
+        "-q:v",
+        "7",
+        "-an",
+        "art/godot-media-v1/title-segare.ogv"
+      ]
+    },
+    {
+      "id": "opening",
+      "source": "art/journey-teaser.mp4",
+      "sourceSha256": "f2d6b56e6022e87193a419c153cd8ed77b0fa748122eca60959fe18655315f0c",
+      "output": "art/godot-media-v1/opening.ogv",
+      "outputSha256": "525bd910e8a740e7f9629a969a105056cacc037cc31c6433a05277181236deba",
+      "recipe": [
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-nostdin",
+        "-y",
+        "-i",
+        "art/journey-teaser.mp4",
+        "-vf",
+        "scale=1280:-2:flags=lanczos,fps=30",
+        "-c:v",
+        "libtheora",
+        "-q:v",
+        "7",
+        "-an",
+        "art/godot-media-v1/opening.ogv"
+      ]
+    },
+    {
+      "id": "true-end-flame",
+      "source": "art/ending/true-end-flame.mp4",
+      "sourceSha256": "368cf81c9846673a22ceb210416f323107323fd32a0a60af472aa29d47714d97",
+      "output": "art/godot-media-v1/true-end-flame.ogv",
+      "outputSha256": "8873bbd0a1724232fb85981d3fd9f57697923aa5d31ed7944816a64b075cc3d3",
+      "recipe": [
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-nostdin",
+        "-y",
+        "-i",
+        "art/ending/true-end-flame.mp4",
+        "-vf",
+        "scale=1280:-2:flags=lanczos,fps=30",
+        "-c:v",
+        "libtheora",
+        "-q:v",
+        "7",
+        "-an",
+        "art/godot-media-v1/true-end-flame.ogv"
+      ]
+    }
+  ]
+}

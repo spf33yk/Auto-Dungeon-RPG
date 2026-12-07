@@ -1,0 +1,52 @@
+extends SceneTree
+const Core = preload("res://native/engine.gd")
+var failures: int = 0
+func check(value: bool,message: String) -> void:
+	if not value: failures += 1; push_error(message)
+func clipped_by_scroll(node: Node) -> bool:
+	var parent = node.get_parent()
+	while parent != null:
+		if parent is ScrollContainer: return true
+		parent = parent.get_parent()
+	return false
+func check_screen(node: Node,viewport_size: Vector2) -> void:
+	if node is Control and node.is_visible_in_tree() and not clipped_by_scroll(node):
+		if node is Button:
+			var bounds = node.get_global_rect(); check(bounds.end.x <= viewport_size.x+2 and bounds.end.y <= viewport_size.y+2,"Button outside viewport: "+str(node.text)+" "+str(bounds))
+		if node is Label and node.text.length() >= 6: check(node.size.x >= 25,"Label too narrow: "+node.text)
+	for child in node.get_children(): check_screen(child,viewport_size)
+func _initialize() -> void: call_deferred("run")
+func run() -> void:
+	var game = load("res://scenes/game.tscn").instantiate(); root.add_child(game); await process_frame
+	check(game.verify and not game.music.playing,"Verification is silent")
+	game.verification_prepare(); await process_frame; await process_frame
+	for tab in 3:
+		game.tab = tab; game.prepare_screen(); await process_frame; await process_frame; check_screen(game,game.size)
+	for category in 5:
+		game.options(category); await process_frame; await process_frame; check_screen(game.overlay,game.size); game.close_modal()
+	game.codex(); await process_frame
+	var book = game.overlay; book.motion.playing = false; check(book.motion.frames.size() == 121,"All registered opening frames loaded")
+	for i in book.turn.poses.size(): check(not Geometry2D.triangulate_polygon(book.turn.outline_points(book.turn.registered_pose(i))).is_empty(),"Page pose triangulates: "+str(i))
+	var rear = book.motion.frames[0]["7"].p.slice(0,18)
+	for i in 121:
+		check(book.motion.frames[i]["7"].p.slice(0,18) == rear,"Rear cover moved at frame "+str(i)); book.motion.show_frame(i)
+	for section in ["","monsters","equipment","cards","augments"]:
+		book.navigate(section); book.motion.playing = false; book.turn.active = false; book.turn.hide(); book.pages.show(); book.busy = false; await process_frame; await process_frame; check_screen(book,game.size)
+	book.close_book(); book.motion._process(2.1); await process_frame; check(game.overlay == null,"Closing releases overlay")
+	for i in 5:
+		game.letter_document(func(): pass,i); await process_frame; await process_frame; check_screen(game.overlay,game.size); game.close_modal()
+	game.engine.state.augmentOffer = {"choices":["map-reader","leech","ripen"],"source":"opening"}; game.reward_screen(true,func(): pass); await process_frame; await process_frame; check_screen(game.overlay,game.size)
+	game.confirm_augment("map-reader",func(): pass,func(): pass); await process_frame; check_screen(game.overlay,game.size)
+	game.engine.state.cardOffer = {"categories":{"action":["action:stairs"]},"choices":["action:stairs"]}; game.reward_screen(false,func(): pass); await process_frame; await process_frame; check_screen(game.overlay,game.size)
+	game.engine.state.cardOffer.selectedKind = "action"; game.reward_screen(false,func(): pass); await process_frame; await process_frame; check_screen(game.overlay,game.size)
+	game.engine.state.cardOffer = null; game.engine.state.augmentOffer = null; game.engine.state.phase = "explore"; game.exploration_screen(false); await process_frame; check(game.map_view.size == game.size,"Map fills viewport"); check(game.map_view.get_index() == game.root.get_parent().get_index()-1,"Map is above solid backdrop and below HUD"); check_screen(game,game.size)
+	game.engine.state.phase = "cleared"; game.clear_floor(); await process_frame; await process_frame; check_screen(game.overlay,game.size)
+	game.engine.grant_card("action:avoid-traps"); check(game.engine.state.unlockedOrders.has("avoid-traps"),"Special action unlock follows ownership")
+	game.character_preview(); await process_frame; await process_frame; check_screen(game.overlay,game.size); game.close_modal()
+	game.title_screen(); game.title_menu.hide(); var transition = load("res://native/end_transition.gd").new(); transition.game = game; game.add_child(transition); await process_frame
+	transition._process(7.1); check(transition.burned and not transition.black.visible,"TRUE END burn starts at 7 seconds")
+	transition._process(3.6); check(not transition.flame.visible and not transition.outgoing.visible,"TRUE END overlay clears")
+	transition._process(2.1); await process_frame; check(game.title_menu.visible and game.title_menu.modulate.a == 1,"TRUE END menu revealed")
+	game.queue_free(); await process_frame
+	if failures == 0: print("NATIVE_APPEARANCE_PASS all tabs, 5 settings, 121 cover frames, 5 codices, 5 letter pages, rewards, full map, clear")
+	quit(1 if failures > 0 else 0)

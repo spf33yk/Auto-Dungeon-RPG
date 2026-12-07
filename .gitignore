@@ -26,3 +26,4 @@ godot/assets/
 tools/godot/
 *.tmp
 
+tools/ffmpeg/

@@ -142,6 +142,6 @@ GitHubにはゲーム本体・採用素材と必要な再生成入力・テス�
 
 ## Godot制作環境
 
-Godot 4.7.2との連携を用意しました。`npm run godot:edit`でエディターを開き、`npm run godot:test`、`npm run godot:export`で検査・Web書き出しができます。`npm run godot:serve`の http://localhost:4320/godot/ で確認できます。mainへのpush後はGitHub ActionsがGodotソースから自動生成し、既存版を維持したまま/godot/へ配信します。Godot版はGDScript単独の本編移植プレビューです。準備・カード編集・探索・戦闘・周回・TRUE ENDの進行を実装しています。通常難易度の通し検証と図鑑演出・映像・BGM・一部装飾の移植は未完了です。既存版の保存は変更しません。[対応状況](godot/MIGRATION_STATUS.md)を確認してください。詳しい制作・同期・公開手順は[godot/README.md](godot/README.md)。
+Godot 4.7.2との連携を用意しました。`npm run godot:edit`でエディターを開き、`npm run godot:test`、`npm run godot:export`で検査・Web書き出しができます。`npm run godot:serve`の http://localhost:4320/godot/ で確認できます。mainへのpush後はGitHub ActionsがGodotソースから自動生成し、既存版を維持したまま/godot/へ配信します。Godot版はGDScript単独の本編移植プレビューです。準備・カード編集・探索・戦闘・周回・TRUE ENDの進行を実装しています。通常難易度の通し検証と、細部の視覚・操作の一致確認は未完了です。既存版の保存は変更しません。[対応状況](godot/MIGRATION_STATUS.md)を確認してください。詳しい制作・同期・公開手順は[godot/README.md](godot/README.md)。
 
-Godot版は既存版のUI再現を進めています。準備背景・接続タブ・分類色・HP/EXPバー、オーグメント画像と枠、図鑑静止面を反映しています。条件カード内でHPの自分／敵と数値を編集でき、固定指示も一括開閉できます。図鑑の立体演出などは対応状況に残件として記載しています。
+Godot版では既存素材によるタイトル・準備・装備・拡張・報酬・設定・全面マップを再現しています。図鑑は同じ座標モデルによる2秒の開閉と双方向ページ送り、遺書は紙面と字幕送りを使用します。既存BGMと映像を接続し、カードの移動・交換・返却、HP対象の編集にも対応しています。細部の一致確認と未確認事項は対応状況に記載しています。

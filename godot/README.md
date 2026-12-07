@@ -4,7 +4,7 @@
 
 今後のGodot版は `godot/project.godot`、`godot/scenes/`、`godot/native/`、`godot/data/` を制作元とします。AIによる編集もこのソースへ行い、Godotエディターで開いて確認します。Web出力のJS/WASM/PCKは生成物なので直接修正・コミットしません。
 
-既存のJavaScript版は公開URLの入口に保持し、Godot版を `/godot/` に併設します。Godot版はGDScript単独の本編移植プレビューです。制作の入口はscenes/game.tscn。準備・指示・探索・戦闘・初周と2周目TRUE ENDまでの進行を備えます。通常バランスの比較と採用済み演出・一部装飾の移植は未完了です。[対応状況](MIGRATION_STATUS.md)で実装と未確認を区別します。既存版のセーブを読み書きせず、旧素材確認シーンはscenes/main.tscnに保持します。
+既存のJavaScript版は公開URLの入口に保持し、Godot版を `/godot/` に併設します。Godot版はGDScript単独の本編移植プレビューです。制作の入口はscenes/game.tscn。準備・指示・探索・戦闘・初周と2周目TRUE ENDまでの進行を備えます。採用済みの画面・図鑑開閉・ページめくり・映像・音楽を移植しています。通常バランスと全画面の完全一致の判定は未完了です。[対応状況](MIGRATION_STATUS.md)で実装と未確認を区別します。既存版のセーブを読み書きせず、旧素材確認シーンはscenes/main.tscnに保持します。
 
 ## ローカル
 
@@ -12,7 +12,7 @@
 
 1. `npm run godot:doctor` — インストール済みGodotと固定バージョンを確認。
 2. `npm run godot:edit` — 採用済み素材を同期してエディターを開く。F6で現在のシーン、F5でプロジェクトを実行。
-3. `npm run godot:test` — 素材インポート、定義の照合、地形・初期配置・188ターンの比較、HP条件・3ボス・57スキル・30オーグメント基本動作、50階の強化能力による進行、保存・画面操作、無音起動。
+3. `npm run godot:test` — 素材インポート、定義の照合、地形・初期配置・188ターンの比較、HP条件・3ボス・57スキル・30オーグメント基本動作、50階の強化能力による進行、保存・画面操作、無音起動、12件の配置比較、両主人公の描画比較、全121開閉姿勢・各画面の配置検査。
 4. `npm run godot:export` — ブラウザ版を `output/godot-web/` へ生成。
 5. `npm run godot:serve` — `http://localhost:4320/` が既存版、`http://localhost:4320/godot/` がGodot版。画面確認は `?verify=1` を付けて必ず無音にする。
 
@@ -37,12 +37,12 @@ PRではGodot source checksで同じテスト・書き出しを確認。公開�
 
 ## ゲーム処理と保存
 
-JavaScript版を呼び出す互換コアは使用しません。native/のGDScriptがゲーム状態・乱数・ターン・技能・UIを実行します。data/は文字・数値・画像登録だけのJSONです。制作時の参照出力はnode scripts/export-godot-reference.mjs、整合確認は同コマンドの--check。
+JavaScript版を呼び出す互換コアは使用しません。native/のGDScriptがゲーム状態・乱数・ターン・技能・UIを実行します。data/は文字・数値・画像登録・既存演出の座標データのJSONです。制作時の参照出力はnode scripts/export-godot-reference.mjs、整合確認は同コマンドの--check。図鑑・UIの参照出力はexport-godot-codex.mjs。動画の再変換にはFFmpegを指定してconvert-godot-media.mjs --bin <実行ファイル>を使い、派生物とmanifestを同時更新します。CIは保存済みハッシュを検査するためFFmpegを要求しません。
 
-Godot専用のnative-journey-v1.jsonと設定をuser://へ保存します。verify=1／--verifyでは別のverification-journey-v1.jsonを使い、効果音を停止します。既存JS版のlocalStorage・v16は触りません。Godot保存は設定からJSON文字列の出力／読み込みが可能です。JS版保存のインポートは未対応です。
+Godot専用のnative-journey-v1.jsonと設定をuser://へ保存します。verify=1／--verifyでは別のverification-journey-v1.jsonを使い、BGM・映像内音声・効果音を停止し、通常設定へ書き込みません。既存JS版のlocalStorage・v16は触りません。Godot保存は設定からJSON文字列の出力／読み込みが可能です。JS版保存のインポートは未対応です。
 
 本編の標準ゴシック体にはNoto Sans JP（OFL）を同梱します。既存JS版の書体は変更せず、PixelGameFontJPを本編へ適用しません。ライセンス・取得元・SHA256はart/fonts/noto-sans-jp/に保持します。
 
 ## 完成条件
 
-通常の資源で初周からTRUE ENDまで検証し、既存版の難易度を維持できることを確認します。現在の全階検査は強化能力による進行検査であり、バランス保証ではありません。図鑑の立体開閉・ページめくり、映像・BGM、遺書の紙面と一部装飾を含む残作業は[MIGRATION_STATUS.md](MIGRATION_STATUS.md)で管理します。未完了のGodot版で既存版を置き換えません。既存版の仕様・操作・見た目を再現した後に、Godotアセットを使う改良へ進みます。
+通常の資源で初周からTRUE ENDまで検証し、既存版の難易度を維持できることを確認します。現在の全階検査は強化能力による進行検査であり、バランス保証ではありません。図鑑の全コマ・映像切替・BGM・紙面演出・各画面の一致確認と残作業は[MIGRATION_STATUS.md](MIGRATION_STATUS.md)で管理します。未完了のGodot版で既存版を置き換えません。既存版の仕様・操作・見た目を再現した後に、Godotアセットを使う改良へ進みます。
