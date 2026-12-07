@@ -255,4 +255,4 @@ Godotのtab_button.gdは主枠と同じStyleBoxを上辺・左右辺へ描き、
 
 Godotのcard_placement.gdが配置・交換・返却を複製したルールへ原子的に適用し、所有・行容量・同一スキルの重複を検査する。card_return.gdはリスト側の返却先。character_view.gdは骸／倅の寸法・接地・800ms足踏み・方向別踏込を共有し、map_view.gdが休止に追従する演出時計と継続するidle時計を分離する。モーダルはゲームとFXを止め、閉じると以前の走行状態を復元する。
 
-scripts/export-godot-codex.mjsが紙面・開閉・ページめくり・BGM登録・配置と主人公の比較fixtureを生成する。convert-godot-media.mjsは採用MP4から無音Theoraを、export-godot-burn.mjsは元映像から燃焼開始マップを生成する。変換原本と派生物のSHA256を検査し、CIでFFmpegによる再変換は不要。end_transition.gdは旧タイトルへ燃焼マップを適用し、同じ時系列で倅タイトルを表示する。実行時はJSON・素材とGDScriptだけを使う。
+scripts/export-godot-codex.mjsが紙面・開閉・ページめくり・BGM登録・配置と主人公の比較fixtureを生成する。convert-godot-media.mjsは採用MP4から無音Theoraを、export-godot-burn.mjsは元映像から燃焼開始マップを生成する。変換原本と派生物のSHA256を検査し、CIでFFmpegによる再変換は不要。図鑑座標のgzipはNode／zlibの違いで圧縮バイト列が異なるため、メタデータと展開後の座標JSONを比較する。end_transition.gdは旧タイトルへ燃焼マップを適用し、同じ時系列で倅タイトルを表示する。実行時はJSON・素材とGDScriptだけを使う。
