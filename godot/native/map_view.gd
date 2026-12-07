@@ -1,5 +1,6 @@
 extends Control
 const Character = preload("res://native/character_view.gd")
+const Presentation = preload("res://native/map_presentation.gd")
 const V = preload("res://native/values.gd")
 const ROOT = "res://assets/art/"
 var engine
@@ -32,6 +33,12 @@ var atlases: Dictionary = {}
 var previous = Vector2i(-1,-1)
 var facing: int = 0
 var last_move: float = -1.0
+var motion_from = Vector2.ZERO
+var move_duration: float = .190
+var speed: float = 1.0
+var enemy_attacks: Array = []
+var minimap_step: int = -1
+var minimap_cache: Array = []
 func _ready() -> void:
 	set_actor("mukuro"); clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -40,18 +47,18 @@ func _process(delta: float) -> void:
 	idle_clock += delta
 	if not pause_effects: elapsed += delta
 	effects = effects.filter(func(f): return elapsed-f.time < f.duration)
+	enemy_attacks = enemy_attacks.filter(func(a): return elapsed-a.time < a.duration)
 	if engine != null and not engine.state.is_empty():
 		var p = engine.pos(engine.state.player)
 		if previous != p:
-			var d = p-previous
-			if previous.x >= 0: facing = 3 if d.y < 0 else 0 if d.y > 0 else 1 if d.x < 0 else 2
-			previous = p
-			last_move = elapsed
+			begin_motion(Vector2(previous) if previous.x >= 0 else Vector2(p))
 	queue_redraw()
 func add_effect(detail: Dictionary) -> void:
 	var f = detail.duplicate(true)
 	f.time = elapsed
-	if detail.kind == "damage" and not detail.get("hero",false) and detail.get("impact","") == "melee": attack_at(Vector2(detail.x,detail.y))
+	if detail.kind == "damage" and not detail.get("hero",false) and detail.get("impact","") in ["melee","skill"] and attack_started != elapsed: attack_at(Vector2(detail.x,detail.y))
+	if detail.kind == "damage" and detail.get("hero",false) and detail.has("source") and detail.get("impact","") in ["melee","skill"]:
+		var source = detail.source; enemy_attacks.append({"from":Vector2(source.x,source.y),"to":Vector2(detail.x,detail.y),"time":elapsed,"duration":minf(.360,.300/speed)})
 	if detail.get("hero",false) and detail.kind == "damage": shaken_at = elapsed
 	f.duration = 2.8 if f.kind in ["skill","boss-skill","boss-charge"] else 2.4
 	if fx_data.skills.has(f.get("id","")) and fx_data.skills[f.id].placement == "caster" and f.has("caster"):
@@ -64,9 +71,10 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("07100e"))
 	if engine == null or engine.state.is_empty(): return
 	var s = engine.state
-	var scale_value = 0.75*zoom
+	var scale_value = Presentation.camera_scale(size,s.gimmick.id == "fog",zoom)
+	var hero_position = visual_position()
 	var shake = Vector2(sin(elapsed*83),cos(elapsed*71))*4 if shake_enabled and elapsed-shaken_at < .20 else Vector2.ZERO
-	var offset = shake+size*0.5-(Vector2(s.player.x,s.player.y)+Vector2(0.5,0.5))*64.0*scale_value
+	var offset = shake+size*0.5-(hero_position+Vector2(0.5,0.5))*64.0*scale_value
 	draw_set_transform(offset,0,Vector2.ONE*scale_value)
 	var zone = engine.zone_index()
 	for y in 35:
@@ -94,6 +102,7 @@ func _draw() -> void:
 	for enemy in s.enemies:
 		if not engine.can_see(enemy): continue
 		var p = Vector2(enemy.x,enemy.y)*64
+		p += enemy_offset(enemy)
 		if enemy.get("boss",false):
 			var index = ["boss-b20","boss-b10","boss-b1"].find(enemy.baseId)
 			sprite(bosses,Vector2i(index,0),p-Vector2(32,64),128,128)
@@ -110,11 +119,11 @@ func _draw() -> void:
 					var marked = engine.pos(cell) == engine.pos(cast.target) if skill.pattern == "tile" else d >= skill.get("minRange",0) and d <= skill.range
 					if marked and s.grid[y][x]: draw_rect(Rect2(Vector2(x,y)*64,Vector2.ONE*64),Color(.35,.65,.85,.35) if enemy.baseId == "boss-b10" else Color(.85,.68,.25,.35) if enemy.baseId == "boss-b1" else Color(.8,.25,.12,.35))
 	var state = "dead" if engine.state.phase == "dead" else "attacking" if not pause_effects and elapsed-attack_started < attack_duration else "idle"
-	var pose = Character.pose(hero_definition,idle_clock*1000,state); var hero_box = Character.draw_box(hero_definition,Vector2(s.player.x,s.player.y)); var progress = clampf((elapsed-attack_started)/attack_duration,0,1)
+	var pose = Character.pose(hero_definition,idle_clock*1000,state); var hero_box = Character.draw_box(hero_definition,hero_position); var progress = clampf((elapsed-attack_started)/attack_duration,0,1)
 	var lunge = Character.attack_offset(hero_definition,facing,progress) if state == "attacking" else Vector2.ZERO; var opacity = clampf(1-(elapsed-dead_since)/.78,0,1) if state == "dead" and dead_since >= 0 else 0.0 if state == "dead" else 1.0
 	sprite(hero,Vector2i(pose,facing),hero_box.position+lunge,hero_box.size.x,128,Color(1,1,1,opacity))
 	if state == "attacking" and progress >= .25 and progress < .75:
-		var definition = hero_definition.effect; var scale = 64.0/hero_definition.tileSize*hero_definition.displayScale; var direction = [Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT,Vector2.UP][facing]; var center = (Vector2(s.player.x+.5,s.player.y+1))*64+lunge+direction*definition.forwardPx*scale-Vector2(0,definition.heightPx*scale); var frame = mini(2,int((progress-.25)/.5*3))
+		var definition = hero_definition.effect; var scale = 64.0/hero_definition.tileSize*hero_definition.displayScale; var direction = [Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT,Vector2.UP][facing]; var center = (hero_position+Vector2(.5,1))*64+lunge+direction*definition.forwardPx*scale-Vector2(0,definition.heightPx*scale); var frame = mini(2,int((progress-.25)/.5*3))
 		sprite(slash,Vector2i(frame,facing),center-Vector2(definition.anchor[0],definition.anchor[1])*scale,definition.tileSize*scale,definition.tileSize,Color(1,1,1,minf(1,(.75-progress)/.1)))
 
 	for f in effects:
@@ -137,6 +146,7 @@ func _draw() -> void:
 			var fade = 1.0-(elapsed-f.time)/f.duration
 			draw_circle(Vector2(f.x+0.5,f.y+0.5)*64,30+30*(1-fade),Color(0.8,0.65,0.3,fade),false,4)
 	draw_enemy_labels()
+	draw_enemy_attacks()
 	draw_set_transform(Vector2.ZERO)
 	if not effects.is_empty():
 		for effect in effects:
@@ -148,10 +158,21 @@ func _draw() -> void:
 	var mini_scale = 2.0 if minimap_size == "small" else 4.0 if minimap_size == "large" else 3.0
 	var origin = Vector2(size.x-47*mini_scale-14,110)
 	draw_rect(Rect2(origin-Vector2.ONE*5,Vector2(47,35)*mini_scale+Vector2.ONE*10),Color(0.02,0.04,0.03,0.85))
-	for y in 35:
-		for x in 47:
-			if s.seen[y][x] and s.grid[y][x]: draw_rect(Rect2(origin+Vector2(x,y)*mini_scale,Vector2.ONE*mini_scale),Color("5b6252"))
-	draw_rect(Rect2(origin+Vector2(s.player.x,s.player.y)*mini_scale,Vector2.ONE*mini_scale),Color("f3d68d"))
+	if minimap_step != s.steps: minimap_cache = Presentation.minimap_tiles(s); minimap_step = s.steps
+	var tiles = minimap_cache; var known = {}
+	for tile in tiles:
+		known[tile.y*47+tile.x] = true; draw_rect(Rect2(origin+Vector2(tile.x,tile.y)*mini_scale,Vector2.ONE*mini_scale),Color("739d86") if tile.walkable else Color("253c32"))
+	var marker = func(p,color): draw_rect(Rect2(origin+Vector2(p.x,p.y)*mini_scale,Vector2.ONE*mini_scale),color)
+	if known.has(s.stairs.y*47+s.stairs.x) and s.seen[s.stairs.y][s.stairs.x]: marker.call(s.stairs,Color("9ddff2"))
+	for item in s.items:
+		if known.has(item.y*47+item.x) and s.seen[item.y][item.x]: marker.call(item,Color("dec68c"))
+	for trap in s.traps:
+		if trap.revealed and (s.gimmick.id == "traps" or known.has(trap.y*47+trap.x) and s.seen[trap.y][trap.x]): marker.call(trap,Color("827b73") if trap.spent else Color("f3a66d"))
+	for enemy in s.enemies:
+		if known.has(enemy.y*47+enemy.x) and engine.can_see(enemy): marker.call(enemy,Color("ffb44e") if enemy.get("boss",false) else Color("ff8c83"))
+	for obstacle in s.obstacles:
+		if known.has(obstacle.y*47+obstacle.x) and s.seen[obstacle.y][obstacle.x]: marker.call(obstacle,Color("a3aa9b"))
+	draw_rect(Rect2(origin+Vector2(s.player.x,s.player.y)*mini_scale,Vector2.ONE*mini_scale),Color("fff3b0"))
 
 func floor_cell(s: Dictionary,x: int,y: int) -> bool:
 	return x >= 0 and x < 47 and y >= 0 and y < 35 and bool(s.grid[y][x])
@@ -169,6 +190,31 @@ func set_actor(id: String) -> void:
 	var path = ROOT+"characters/"+id+"-march64-v1/"; hero_definition = V.read_json(path+"sprites.json"); hero = load((path+hero_definition.image.split("?")[0]).simplify_path()); slash = load((path+hero_definition.effect.image.split("?")[0]).simplify_path()); queue_redraw()
 func attack_at(position: Vector2) -> void:
 	facing = Character.facing(position-Vector2(engine.state.player.x,engine.state.player.y),facing); attack_started = elapsed
+func begin_motion(from: Vector2) -> void:
+	var to = Vector2(engine.state.player.x,engine.state.player.y)
+	facing = Character.facing(to-from,facing); motion_from = from; previous = Vector2i(to); last_move = elapsed
+func visual_position() -> Vector2:
+	var to = Vector2(engine.state.player.x,engine.state.player.y)
+	return to if last_move < 0 or engine.state.phase != "explore" else Presentation.position(motion_from,to,elapsed-last_move,move_duration)
+func enemy_offset(enemy: Dictionary) -> Vector2:
+	for attack in enemy_attacks:
+		if attack.from == Vector2(enemy.x,enemy.y): return Presentation.enemy_attack((elapsed-attack.time)/attack.duration,attack.to-attack.from).offset
+	return Vector2.ZERO
+func draw_enemy_attacks() -> void:
+	for attack in enemy_attacks:
+		var frame = Presentation.enemy_attack((elapsed-attack.time)/attack.duration,attack.to-attack.from)
+		if frame.opacity <= 0: continue
+		var actor = engine.state.enemies.filter(func(e): return Vector2(e.x,e.y) == attack.from)
+		if actor.is_empty() or not engine.can_see(actor[0]): continue
+		var direction = (attack.to-attack.from).normalized(); var center = (attack.to+Vector2(.5,.45))*64-direction*Vector2(.22,.15)*64
+		for y in [-4,0,4]:
+			for i in 4:
+				var p = center+Vector2(-4+i*2,y-2+i).rotated(direction.angle())*1.6
+				attack_mark(p,Vector2(4.8,3.2),direction.angle(),Color(.71,.42,.32,frame.opacity)); attack_mark(p,Vector2(3.2,1.6),direction.angle(),Color(.96,.84,.72,frame.opacity))
+func attack_mark(origin: Vector2,dimensions: Vector2,rotation: float,color: Color) -> void:
+	var points = PackedVector2Array()
+	for p in [Vector2.ZERO,Vector2(dimensions.x,0),dimensions,Vector2(0,dimensions.y)]: points.append(origin+p.rotated(rotation))
+	draw_colored_polygon(points,color)
 func draw_enemy_labels() -> void:
 	var enemies = engine.state.enemies.filter(func(e): return engine.can_see(e)); enemies.sort_custom(func(a,b): return a.y < b.y if a.y != b.y else a.x < b.x)
 	var boxes = []; var font = get_theme_default_font()

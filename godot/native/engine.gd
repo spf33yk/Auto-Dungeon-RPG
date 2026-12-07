@@ -875,7 +875,7 @@ func choose_plan() -> Dictionary:
 				targets.sort_custom(func(a,b): return distance(a,state.player) < distance(b,state.player) if distance(a,state.player) != distance(b,state.player) else a.y < b.y if a.y != b.y else a.x < b.x)
 				targets = targets.slice(0,1)
 			targets = targets.filter(func(p): return fixed or conditions_match(rule,p,{} if rule.target == "self" else p))
-			if targets.is_empty() or rule.effect.id == "avoid-traps": continue
+			if targets.is_empty() or rule.effect.id == "avoid-traps" or (rule.effect.id == "wait" and state.steps < state.directiveSafety.waitUntil): continue
 			var next_action = {}
 			var id = rule.effect.id
 			if rule.target == "enemy":
@@ -955,6 +955,9 @@ func tick() -> bool:
 	var before_seen = discovered(state.seen)
 	var before_visited = discovered(state.visited)
 	if state.directiveSafety.recentTiles.is_empty(): state.directiveSafety.recentTiles.append(state.player.y*47+state.player.x)
+	if state.steps >= 1000 and not state.directiveSafety.timeoutNotified:
+		state.directiveSafety.timeoutNotified = true
+		log_line("この階で1000ターン経過。以後は指示より階段への進行を優先します。ボスがいれば通常戦闘を続けます。","story")
 	var plan = choose_plan()
 	state.intent = plan.get("intent","")
 	state.executingRule = plan.get("ruleIndex",null)
@@ -1038,6 +1041,7 @@ func update_safety(before: Vector2i,kills: int,items: int,used: int,plan: Dictio
 		if safety.waitStreak >= 8:
 			safety.waitStreak = 0
 			safety.waitUntil = state.steps+21
+			log_line("待機が8ターン続いたため、20ターンは待機指示を飛ばします。","story")
 	else: safety.waitStreak = 0
 	var tile = state.player.y*47+state.player.x
 	var progress = progressed or not safety.recentTiles.has(tile) or state.kills != kills or state.items.size() < items or theme().used.size() > used
@@ -1048,7 +1052,7 @@ func update_safety(before: Vector2i,kills: int,items: int,used: int,plan: Dictio
 	if safety.idleTurns >= 10:
 		safety.idleTurns = 0
 		safety.bypassUntil = state.steps+21
-		log_line("進展がないため基本行動を優先する。","story")
+		log_line("10ターン進展がないため、20ターンは指示より基本行動を優先します。","story")
 func reinforce() -> void:
 	if state.get("debugNoReinforcements",false) or state.steps < 300 or (state.steps-300)%60 != 0 or state.enemies.size() >= 16: return
 	var cells = []

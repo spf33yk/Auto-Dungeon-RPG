@@ -516,13 +516,16 @@ func _process(delta: float) -> void:
 	if is_instance_valid(map_view): map_view.pause_effects = animation_paused or overlay != null
 	if not running or engine.state.is_empty() or engine.state.phase != "explore" or overlay != null: return
 	accumulator += delta
-	var interval = 0.55/pow(2,int(settings.speed))
+	var interval = MapView.Presentation.turn_seconds(pow(2,int(settings.speed)))
 	if accumulator >= interval:
 		accumulator = 0.0; take_turn()
 func take_turn() -> void:
 	if engine.state.phase != "explore" or resolving: return
+	var before_position = Vector2(engine.state.player.x,engine.state.player.y)
 	engine.tick(); play_music(exploration_music())
-	var hold = .78 if engine.state.phase == "dead" else 0.0
+	if map_view != null:
+		map_view.speed = pow(2,int(settings.speed)); map_view.move_duration = MapView.Presentation.move_seconds(map_view.speed); map_view.begin_motion(before_position)
+	var hold = .78 if engine.state.phase == "dead" else maxf(map_view.move_duration,.3) if not running and map_view != null else 0.0
 	if engine.state.phase == "dead" and map_view != null: map_view.dead_since = map_view.elapsed
 	for detail in engine.events:
 		if detail.kind == "sound": sound(detail.id)
@@ -533,7 +536,7 @@ func take_turn() -> void:
 		elif detail.kind == "story" and detail.get("text","") != "": pending.append(detail.text)
 	engine.events.clear()
 	if map_view != null:
-		map_view.attack_duration = minf(.3,.336/pow(2,int(settings.speed)))
+		map_view.attack_duration = MapView.Character.attack_seconds(map_view.hero_definition,map_view.speed)
 		for damage in engine.state.damageEvents:
 			var detail = damage.duplicate(); detail.kind = "damage"; map_view.add_effect(detail)
 	update_exploration()

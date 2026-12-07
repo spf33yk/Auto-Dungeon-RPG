@@ -249,10 +249,12 @@ native/engine.gdが状態・ターン・戦闘・報酬・周回を、skills.gd�
 
 scripts/export-godot-reference.mjsは制作時だけ既存JSの定義・承認済み本文・比較fixtureをJSONへ書き出す。Godot実行時にはJSコードを含めず、JavaScriptBridgeはWebのverifyパラメーター取得だけに使用する。--checkで入力ハッシュと定義・比較fixtureの一致を確認する。storage.gdはGodot専用JSONの検査・一時保存・置換・復元を担う。JSセーブを暗黙変換しない。
 
-Godotの検査は旧スモークに加え地形15件・初期3件・188ターンの比較、HP条件・ボス対処、57スキル発動、30オーグメント基本動作、強化能力による50階の進行、保存再開・画面操作を含む。通常難易度の一致保証と演出の移植完了は別の完成条件。詳細はgodot/MIGRATION_STATUS.md。
+Godotの検査は旧スモークに加え地形15件・初期3件・188ターンの比較、HP条件・ボス対処、57スキル発動、30オーグメント基本動作、強化能力による50階の進行、保存再開・画面操作を含む。通常能力の参照はexport-godot-journey.mjsが既存の監査方針から合法な装備・購入・指示・報酬・ターン操作を記録し、journey.gdが同じ操作をnativeエンジンへ適用して10,319操作を比較する。参照stateのHP・所持品・能力・乱数をnativeへ注入しない。gzipは展開後JSONで比較し、Windows／Linuxの圧縮差を許容する。通常難易度の全シード一致保証と演出の移植完了は別の完成条件。詳細はgodot/MIGRATION_STATUS.md。
 
 Godotのtab_button.gdは主枠と同じStyleBoxを上辺・左右辺へ描き、game.gdが選択タブ下の主枠上辺のみをシェーダーで開く。book_screen.gdが目次・一覧10行・詳細・固定フッターを構成する。book_motion.gdは制作時に既存case-modelから出力した121姿勢をArrayMesh／SubViewport3Dへ等倍率投影し、固定した裏表紙と連続した背を深度判定して2秒で開閉する。page_turn.gdは7姿勢の既存Bézier輪郭と細い裏面を383.334msで描き、逆送りは左右反転する。augment_view.gdはフレーム・個別画像と内側の黒面を分離描画する。HP/EXPは共有hp枠を端固定で反復する。card_view.gdはカードの描画寸法から子の入力欄を配置し、game.gdのinline_conditionがHP対象・候補選択・Enter入力をルール複製へ反映する。専用編集ダイアログは使わない。固定指示の開閉と一括開閉はcollapsedの行別キーで管理し、ゲーム判定を変更しない。
 
 Godotのcard_placement.gdが配置・交換・返却を複製したルールへ原子的に適用し、所有・行容量・同一スキルの重複を検査する。card_return.gdはリスト側の返却先。character_view.gdは骸／倅の寸法・接地・800ms足踏み・方向別踏込を共有し、map_view.gdが休止に追従する演出時計と継続するidle時計を分離する。モーダルはゲームとFXを止め、閉じると以前の走行状態を復元する。
 
 scripts/export-godot-codex.mjsが紙面・開閉・ページめくり・BGM登録・配置と主人公の比較fixtureを生成する。convert-godot-media.mjsは採用MP4から無音Theoraを、export-godot-burn.mjsは元映像から燃焼開始マップを生成する。変換原本と派生物のSHA256を検査し、CIでFFmpegによる再変換は不要。図鑑座標のgzipはNode／zlibの違いで圧縮バイト列が異なるため、メタデータと展開後の座標JSONを比較する。end_transition.gdは旧タイトルへ燃焼マップを適用し、同じ時系列で倅タイトルを表示する。実行時はJSON・素材とGDScriptだけを使う。
+
+map_presentation.gdが既存JSと同じターン間隔・移動補間・カメラ倍率・敵の踏込・部屋単位オートマップを計算する。presentation.gdは3画面寸法と倍率・霧・両主人公・移動と転移・攻撃姿勢・部屋情報を参照JSONと比較する。描画専用データはゲーム状態と保存へ含めず、pause_effectsの時計で停止する。

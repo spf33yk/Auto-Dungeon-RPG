@@ -7,7 +7,7 @@ const skillScore={mend:100,'small-prayer':95,'first-aid':90,fortress:89,breathe:
 const augScore={leech:100,shell:95,undying:94,'first-shield':90,restful:85,desperate:80,critical:75,'double-strike':74,surrounded:70,moon:69,reserve:68,patience:65,ripen:64,blood:60,charge:55,hunter:54,pity:53};
 const owns=(s,key)=>s.ownedCards.includes(key),themeCount=(s,id)=>themedSkills.filter(k=>k.themeId===id&&owns(s,'skill:'+k.id)).length;
 const best=(values,score)=>[...values].sort((a,b)=>score(b)-score(a)||a.localeCompare(b))[0];
-function resolveOffer(s,policy,metrics){
+export function resolveOffer(s,policy,metrics){
  if(s.augmentOffer){const id=best(s.augmentOffer.choices,id=>(augScore[id]||20)+(policy==='build'||policy==='control'?themeCount(s,themedAugments.find(a=>a.id===id).themeId)*20:0));if(!chooseAugment(s,id))throw Error('Augment selection failed');metrics.augments.push(id);return true;}
  if(!s.cardOffer)return false;
  const score=key=>{const c=cardByKey[key],fresh=owns(s,key)?-200:0,theme=c.themeId&&s.augments.some(id=>themedAugments.find(a=>a.id===id).themeId===c.themeId);return fresh+(c.kind==='skill'?(skillScore[c.id]||10)+(theme&&(policy==='build'||policy==='control')?60:0):c.id==='hp-below'?110:['collect-armor','collect-weapons'].includes(c.id)?(policy==='direct'?10:85):c.id==='collect-fragments'?50:c.id==='adjacent'?(policy==='control'?100:25):c.id==='avoid-traps'?40:5);};

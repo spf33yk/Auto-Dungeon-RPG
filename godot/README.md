@@ -4,7 +4,7 @@
 
 今後のGodot版は `godot/project.godot`、`godot/scenes/`、`godot/native/`、`godot/data/` を制作元とします。AIによる編集もこのソースへ行い、Godotエディターで開いて確認します。Web出力のJS/WASM/PCKは生成物なので直接修正・コミットしません。
 
-既存のJavaScript版は公開URLの入口に保持し、Godot版を `/godot/` に併設します。Godot版はGDScript単独の本編移植プレビューです。制作の入口はscenes/game.tscn。準備・指示・探索・戦闘・初周と2周目TRUE ENDまでの進行を備えます。採用済みの画面・図鑑開閉・ページめくり・映像・音楽を移植しています。通常バランスと全画面の完全一致の判定は未完了です。[対応状況](MIGRATION_STATUS.md)で実装と未確認を区別します。既存版のセーブを読み書きせず、旧素材確認シーンはscenes/main.tscnに保持します。
+既存のJavaScript版は公開URLの入口に保持し、Godot版を `/godot/` に併設します。Godot版はGDScript単独の本編移植プレビューです。制作の入口はscenes/game.tscn。準備・指示・探索・戦闘・初周と2周目TRUE ENDまでの進行を備えます。採用済みの画面・図鑑開閉・ページめくり・映像・音楽を移植しています。通常能力の2組のTRUE END経路と敗北1例を既存版と照合しています。全シードと全画面の完全一致の判定は未完了です。[対応状況](MIGRATION_STATUS.md)で実装と未確認を区別します。既存版のセーブを読み書きせず、旧素材確認シーンはscenes/main.tscnに保持します。
 
 ## ローカル
 
@@ -37,7 +37,7 @@ PRではGodot source checksで同じテスト・書き出しを確認。公開�
 
 ## ゲーム処理と保存
 
-JavaScript版を呼び出す互換コアは使用しません。native/のGDScriptがゲーム状態・乱数・ターン・技能・UIを実行します。data/は文字・数値・画像登録・既存演出の座標データのJSONです。制作時の参照出力はnode scripts/export-godot-reference.mjs、整合確認は同コマンドの--check。図鑑・UIの参照出力はexport-godot-codex.mjs。動画の再変換にはFFmpegを指定してconvert-godot-media.mjs --bin <実行ファイル>を使い、派生物とmanifestを同時更新します。CIは保存済みハッシュを検査するためFFmpegを要求しません。
+JavaScript版を呼び出す互換コアは使用しません。native/のGDScriptがゲーム状態・乱数・ターン・技能・UIを実行します。data/は文字・数値・画像登録・既存演出の座標データのJSONです。制作時の参照出力はnode scripts/export-godot-reference.mjs、整合確認は同コマンドの--check。図鑑・UIの参照出力はexport-godot-codex.mjs。通常能力の比較はexport-godot-journey.mjs、表示計算はexport-godot-presentation.mjsで参照を生成し、同じ--checkで検査します。動画の再変換にはFFmpegを指定してconvert-godot-media.mjs --bin <実行ファイル>を使い、派生物とmanifestを同時更新します。CIは保存済みハッシュを検査するためFFmpegを要求しません。
 
 Godot専用のnative-journey-v1.jsonと設定をuser://へ保存します。verify=1／--verifyでは別のverification-journey-v1.jsonを使い、BGM・映像内音声・効果音を停止し、通常設定へ書き込みません。既存JS版のlocalStorage・v16は触りません。Godot保存は設定からJSON文字列の出力／読み込みが可能です。JS版保存のインポートは未対応です。
 
@@ -45,4 +45,4 @@ Godot専用のnative-journey-v1.jsonと設定をuser://へ保存します。veri
 
 ## 完成条件
 
-通常の資源で初周からTRUE ENDまで検証し、既存版の難易度を維持できることを確認します。現在の全階検査は強化能力による進行検査であり、バランス保証ではありません。図鑑の全コマ・映像切替・BGM・紙面演出・各画面の一致確認と残作業は[MIGRATION_STATUS.md](MIGRATION_STATUS.md)で管理します。未完了のGodot版で既存版を置き換えません。既存版の仕様・操作・見た目を再現した後に、Godotアセットを使う改良へ進みます。
+通常の資源で初周からTRUE ENDまで検証し、既存版の難易度を維持できることを確認します。通常能力の階段重視と敵操作重視の各初周／2周目、敗北1例の計10,319操作を照合しています。固定走行は一般的な勝率を示さず、強化能力の全階検査とも区別します。図鑑の全コマ・映像切替・BGM・紙面演出・各画面の一致確認と残作業は[MIGRATION_STATUS.md](MIGRATION_STATUS.md)で管理します。未完了のGodot版で既存版を置き換えません。既存版の仕様・操作・見た目を再現した後に、Godotアセットを使う改良へ進みます。

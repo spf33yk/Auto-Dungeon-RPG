@@ -13,6 +13,10 @@ static func steps(engine,actor: Dictionary = {}) -> Array:
 		var p = engine.point(engine.pos(center)+d)
 		if engine.walk(p) and not s.enemies.any(func(e): return e != actor and engine.pos(e) == engine.pos(p)) and (actor.is_empty() or engine.pos(p) != engine.pos(s.player)) and not s.obstacles.any(func(o): return engine.pos(o) == engine.pos(p)): cells.append(p)
 	return cells
+static func adjacent_targets(engine,actor: Dictionary = {}) -> Array:
+	if not actor.is_empty(): return engine.adjacent(actor)
+	# Skill targeting follows enemy registration order, unlike basic attacks.
+	return engine.state.enemies.filter(func(enemy): return engine.distance(enemy,engine.state.player) == 1 and engine.can_see(enemy))
 static func can_run(engine,id: String,actor: Dictionary = {}) -> bool:
 	var s = engine.state
 	var hp = s.hp if actor.is_empty() else actor.hp
@@ -20,7 +24,7 @@ static func can_run(engine,id: String,actor: Dictionary = {}) -> bool:
 	if engine.theme().used.has(id): return false
 	if not actor.is_empty() and id in ["trap-step","treasure-bet","homeward"]: return false
 	if id in ["warp","homeward","waymark","fortune","treasure-bet"] and (engine.trap_active("snare",actor) or engine.buff("root",actor) > 0): return false
-	if id in ATTACKS and (engine.buff("attackLock",actor) > 0 or engine.adjacent(actor).is_empty()): return false
+	if id in ATTACKS and (engine.buff("attackLock",actor) > 0 or adjacent_targets(engine,actor).is_empty()): return false
 	if id in ["blood-cut","life-burn","life-bet"] and hp <= 1: return false
 	if id in ["first-aid","breathe","mend"] and hp >= maxhp: return false
 	if id in ["focus","guard","shield-stance","iron-stance","warp"] and visible(engine,actor).is_empty(): return false
@@ -48,7 +52,7 @@ static func cast(engine,id: String,actor: Dictionary = {}) -> bool:
 	var cost = func(amount: float):
 		if actor.is_empty(): s.hp = maxi(1,s.hp-int(ceil(amount)))
 		else: actor.hp = maxi(1,actor.hp-int(ceil(amount)))
-	var adjacent = engine.adjacent(actor)
+	var adjacent = adjacent_targets(engine,actor)
 	var target = adjacent[0] if not adjacent.is_empty() else {}
 	if id == "treasure-bet":
 		var cells = s.items.filter(func(i): return i.type == "fragment" and s.seen[i.y][i.x])
