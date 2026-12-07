@@ -143,3 +143,5 @@ GitHubにはゲーム本体・採用素材と必要な再生成入力・テス�
 ## Godot制作環境
 
 Godot 4.7.2との連携を用意しました。`npm run godot:edit`でエディターを開き、`npm run godot:test`、`npm run godot:export`で検査・Web書き出しができます。`npm run godot:serve`の http://localhost:4320/godot/ で確認できます。mainへのpush後はGitHub ActionsがGodotソースから自動生成し、既存版を維持したまま/godot/へ配信します。Godot版はGDScript単独の本編移植プレビューです。準備・カード編集・探索・戦闘・周回・TRUE ENDの進行を実装しています。通常難易度の通し検証と図鑑演出・映像・BGM・一部装飾の移植は未完了です。既存版の保存は変更しません。[対応状況](godot/MIGRATION_STATUS.md)を確認してください。詳しい制作・同期・公開手順は[godot/README.md](godot/README.md)。
+
+Godot版は既存版のUI再現を進めています。準備背景・接続タブ・分類色・HP/EXPバー、オーグメント画像と枠、図鑑静止面を反映しています。図鑑の立体演出やカード内直接編集などは対応状況に残件として記載しています。

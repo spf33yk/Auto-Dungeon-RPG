@@ -4,6 +4,9 @@ const Store = preload("res://native/storage.gd")
 const MapView = preload("res://native/map_view.gd")
 const CardView = preload("res://native/card_view.gd")
 const TrayView = preload("res://native/tray_view.gd")
+const BookView = preload("res://native/book_view.gd")
+const AugmentView = preload("res://native/augment_view.gd")
+const TabButton = preload("res://native/tab_button.gd")
 const Values = preload("res://native/values.gd")
 const ART = "res://assets/art/ui/antique-gold-v1/"
 const GOLD = Color("e2c887")
@@ -30,11 +33,15 @@ var pending: Array = []
 var forecast: Dictionary = {}
 var forecasting: bool = false
 var forecast_label: Label
+var hp_header: Label
 var stats_header: Label
 var shards_header: Label
 var undo: Array = []
 var redo: Array = []
 var resolving: bool = false
+var preparation_background: TextureRect
+var hp_bar: ProgressBar
+var exp_bar: ProgressBar
 func _ready() -> void:
 	verify = "--verify" in OS.get_cmdline_user_args()
 	if OS.has_feature("web"): verify = verify or bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('verify') === '1'"))
@@ -69,7 +76,7 @@ func build_theme() -> void:
 	for control in ["Button","OptionButton"]:
 		for state_name in ["normal","hover","pressed","focus","disabled"]:
 			var box = StyleBoxTexture.new()
-			var image = load(ART+"button-gray.png").get_image()
+			var image = load(ART+"button-gray-dark.svg").get_image()
 			image.resize(240,37,Image.INTERPOLATE_LANCZOS)
 			box.texture = ImageTexture.create_from_image(image)
 			for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:
@@ -159,7 +166,12 @@ func header() -> void:
 	var st = engine.stats()
 	var name_label = text(h,engine.data.zones[engine.zone_index()].name+"・"+engine.floor_label(),23); name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL; name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var experience = str(s.experience)+" / "+str(5+s.level*5)
-	stats_header = text(h,"Lv.%d  %s\nHP %d / %d" % [s.level,experience,s.hp,st.maxHp],20); stats_header.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var xp_column = column(h); xp_column.custom_minimum_size.x = 160
+	stats_header = text(xp_column,"Lv.%d  %s" % [s.level,experience],18); stats_header.autowrap_mode = TextServer.AUTOWRAP_OFF
+	exp_bar = meter(xp_column,s.experience,5+s.level*5,Color("c9aa59"))
+	var hp_column = column(h); hp_column.custom_minimum_size.x = 200
+	hp_header = text(hp_column,"HP %d / %d" % [s.hp,st.maxHp],18); hp_header.autowrap_mode = TextServer.AUTOWRAP_OFF
+	hp_bar = meter(hp_column,s.hp,st.maxHp,Color("a1b88a"))
 	button(h,"図鑑",codex)
 	button(h,"記録",records)
 	button(h,"設定",options)
@@ -172,22 +184,28 @@ func next_floor_text() -> String:
 	return "次のフロア  %s %s\n異変  %s\n出現する魔物  %s\n発動スキル  %s\nスキル内容  %s" % [engine.floor_label(),engine.data.zones[engine.zone_index()].name,"なし" if s.gimmick.id == "none" else s.gimmick.name,"、".join(names),skill.get("name","なし"),skill.get("detail","なし")]
 func prepare_screen() -> void:
 	clear_screen(); header()
-	var tabs = row(root)
+	var background = TextureRect.new(); background.texture = load("res://assets/art/ui/preparation-decor-v1/background.webp"); background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); background.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(background); move_child(background,get_child_count()-2)
+	var section = column(root); section.size_flags_vertical = Control.SIZE_EXPAND_FILL; section.add_theme_constant_override("separation",-3)
+	var tabs = row(section); tabs.add_theme_constant_override("separation",5)
+	var chosen_tab: Button
 	for i in 3:
-		var b = button(tabs,["探索指示","装備／ステータス","拡張機能"][i],func(): tab = i; prepare_screen())
-		b.button_pressed = tab == i; b.toggle_mode = true
-	var body = row(root); body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var b = TabButton.new(); b.text = ["探索指示","装備／ステータス","拡張機能"][i]; b.frame = theme.get_stylebox("panel","PanelContainer"); b.connected = tab == i; tabs.add_child(b); b.pressed.connect(func(): sound("ui-tab"); tab = i; prepare_screen())
+		if tab == i: chosen_tab = b
+	var main = PanelContainer.new(); main.size_flags_vertical = Control.SIZE_EXPAND_FILL; section.add_child(main)
+	var contents = column(main); contents.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var body = row(contents); body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	connect_tab.call_deferred(main,chosen_tab)
 	if tab == 0: orders_screen(body)
 	elif tab == 1: equipment_screen(body)
 	else: extensions_screen(body)
-	var footer = panel(root); var line = row(footer)
+	var footer = column(contents); var line = row(footer)
 	var hint = text(line,next_floor_text(),15); hint.custom_minimum_size.x = 410; hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var prediction = column(line); prediction.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button(prediction,"探索の予測（10回）",predict,forecasting)
 	forecast_label = text(prediction,forecast_text(),16)
 	if forecast.get("chance",100) <= 30 or forecast.get("reserve",100) <= 30: forecast_label.modulate = Color("f48473")
 	var actions = column(line)
-	button(actions,"探索を始める",start_exploration)
+	var start = button(actions,"探索を始める",start_exploration); start.add_theme_font_size_override("font_size",23); start.custom_minimum_size = Vector2(190,46)
 	button(actions,"保存してタイトルへ",func(): save_now(); title_screen())
 	save_now()
 	if settings.tutorial and not engine.state.get("nativeTutorialShown",false):
@@ -215,9 +233,13 @@ func rule_sentence(rule: Dictionary) -> String:
 func orders_screen(body: Node) -> void:
 	var palette = panel(body); palette.get_parent().custom_minimum_size.x = 270; palette.get_parent().size_flags_horizontal = Control.SIZE_FILL
 	text(palette,"カードリスト",21)
-	var types = row(palette)
+	var types = GridContainer.new(); types.columns = 2; palette.add_child(types)
 	for k in ["target","condition","action","skill"]:
-		button(types,{"target":"対象","condition":"条件","action":"行動","skill":"技"}[k],func(): kind = k; prepare_screen())
+		var type_button = button(types,{"target":"ターゲット","condition":"条件","action":"アクション","skill":"スキル"}[k],func(): kind = k; prepare_screen()); type_button.custom_minimum_size = Vector2(110,32); type_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		type_button.icon = load(ART+"kind-"+k+".png"); type_button.expand_icon = true; type_button.add_theme_constant_override("icon_max_width",20)
+		var face = StyleBoxFlat.new(); face.bg_color = Color({"target":"29333a","condition":"544222","action":"482b22","skill":"34283f"}[k]); face.border_color = Color("a58748"); face.set_border_width_all(1); face.set_content_margin_all(5)
+		for state_name in ["normal","pressed"]: type_button.add_theme_stylebox_override(state_name,face)
+	palette.add_child(HSeparator.new())
 	var list = scroll(palette)
 	var placed = engine.state.orders.filter(func(r): return r.effect.kind == "skill").map(func(r): return r.effect.id)
 	for key in engine.state.ownedCards:
@@ -241,13 +263,15 @@ func orders_screen(body: Node) -> void:
 		var control = row(box)
 		button(control,"行%d" % (i+1),func(): selected_row = i; prepare_screen()).modulate = Color("fff0bd") if selected_row == i else Color.WHITE
 		button(control,"無効" if rule.get("disabled",false) else "有効",func(): var r = rule.duplicate(true); r.disabled = not rule.get("disabled",false); edit_rule(i,r))
-		button(control,"▶ 展開" if collapsed.get(i,false) else "▼ 折りたたむ",func(): collapsed[i] = not collapsed.get(i,false); prepare_screen())
+		button(control,"▶ 展開" if collapsed.get(i,false) else "▼ 折りたたむ",func(): collapsed[i] = not collapsed.get(i,false); prepare_screen()).custom_minimum_size = Vector2(125,30)
 		var theme_name = "—"
 		if rule.effect.kind == "skill":
 			var theme_id = engine.cards["skill:"+rule.effect.id].themeId
 			for t in engine.data.themes:
 				if t.id == theme_id: theme_name = t.name
-		text(control,theme_name,16).custom_minimum_size.x = 80
+		var plaque = PanelContainer.new(); control.add_child(plaque); plaque.custom_minimum_size = Vector2(80,28)
+		var plaque_style = StyleBoxFlat.new(); plaque_style.bg_color = Color("142522"); plaque_style.border_color = Color("9b8045"); plaque_style.set_border_width_all(1); plaque_style.set_content_margin_all(4); plaque.add_theme_stylebox_override("panel",plaque_style)
+		var theme_label = text(plaque,theme_name,14); theme_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var summary = text(control,rule_sentence(rule),16); summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL; summary.custom_minimum_size.x = 160
 		if not collapsed.get(i,false): rule_editor(box,i,rule)
 		var moving = row(box)
@@ -289,6 +313,8 @@ func rule_editor(parent: Node,index: int,rule: Dictionary) -> void:
 				var edited = rule.duplicate(true); edited.conditions[ci]["or"] = not condition.get("or",false); edit_rule(index,edited))
 	var effect_card = card_control(visual,engine.cards[rule.effect.kind+":"+rule.effect.id]); effect_card.custom_minimum_size.x = card_width
 	var end_padding = Control.new(); end_padding.custom_minimum_size.x = 40; visual.add_child(end_padding)
+	button(parent,"対象・条件を編集",func(): condition_editor(modal("探索指示の編集"),index,rule))
+func condition_editor(parent: Node,index: int,rule: Dictionary) -> void:
 	var tray = column(parent)
 	var target = row(tray)
 	text(target,"ターゲット",15).autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -344,7 +370,7 @@ func reward_screen(augment: bool,after: Callable) -> void:
 	for id in offer.choices:
 		var entry = panel(candidates)
 		if augment:
-			text(entry,engine.augments[id].name,25); text(entry,augment_description(id),18)
+			var art = AugmentView.new(); art.definition = engine.augments[id]; art.description = augment_description(id); art.size_flags_vertical = Control.SIZE_EXPAND_FILL; entry.add_child(art)
 		else:
 			card_control(entry,engine.cards[id]); text(entry,str(engine.cards[id].get("detail","")),18)
 		var spacer = Control.new(); spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL; entry.add_child(spacer)
@@ -375,7 +401,10 @@ func exploration_screen(auto: bool = true) -> void:
 	log_view = RichTextLabel.new(); log_view.custom_minimum_size.y = 96; log_view.scroll_following = false; root.add_child(log_view)
 	running = auto; update_exploration()
 func update_exploration() -> void:
-	if is_instance_valid(stats_header): stats_header.text = "Lv.%d  %d / %d\nHP %d / %d" % [engine.state.level,engine.state.experience,5+engine.state.level*5,engine.state.hp,engine.max_hp()]
+	if is_instance_valid(stats_header): stats_header.text = "Lv.%d  %d / %d" % [engine.state.level,engine.state.experience,5+engine.state.level*5]
+	if is_instance_valid(hp_header): hp_header.text = "HP %d / %d" % [engine.state.hp,engine.max_hp()]
+	if is_instance_valid(hp_bar): hp_bar.max_value = engine.max_hp(); hp_bar.value = engine.state.hp
+	if is_instance_valid(exp_bar): exp_bar.max_value = 5+engine.state.level*5; exp_bar.value = engine.state.experience
 	if is_instance_valid(shards_header): shards_header.text = "記憶の欠片 %d" % engine.state.shards
 	if hud != null:
 		hud.text = "%s  %dターン  HP %d / %d  %s" % [engine.floor_label(),engine.state.steps,engine.state.hp,engine.max_hp(),engine.state.get("intent","")]
@@ -495,8 +524,15 @@ func save_dialog() -> void:
 		else: engine.state = parsed; save_now(); resume_screen())
 func codex(section: String = "",page: int = 0,selected: int = 0) -> void:
 	var box = modal("目次" if section == "" else {"monsters":"モンスター図鑑","equipment":"装備図鑑","cards":"カード図鑑","augments":"オーグメント図鑑"}.get(section,"図鑑"))
+	var page_theme = theme.duplicate(); page_theme.set_color("font_color","Label",Color("362719")); box.theme = page_theme
+	var book_panel = box.get_parent(); book_panel.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
+	var paper = BookView.new(); paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); paper.mouse_filter = Control.MOUSE_FILTER_IGNORE; book_panel.add_child(paper); book_panel.move_child(paper,0)
 	var spread = row(box); spread.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var left = panel(spread); var right = panel(spread)
+	box.get_child(0).get_child(0).self_modulate.a = 0
+	text(left,"目次" if section == "" else {"monsters":"モンスター図鑑","equipment":"装備図鑑","cards":"カード図鑑","augments":"オーグメント図鑑"}[section],23).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for page_panel in [left,right]:
+		var margin = StyleBoxEmpty.new(); margin.set_content_margin_all(20); margin.set_content_margin(SIDE_LEFT,65); margin.set_content_margin(SIDE_RIGHT,65); page_panel.get_parent().add_theme_stylebox_override("panel",margin)
 	if section == "":
 		for id in ["monsters","equipment","cards","augments"]:
 			button(left,{"monsters":"モンスター","equipment":"装備","cards":"カード","augments":"オーグメント"}[id],func(): codex(id))
@@ -511,13 +547,14 @@ func codex(section: String = "",page: int = 0,selected: int = 0) -> void:
 		button(list,item.name if known.has(id) else "？ 未登録",func(): codex(section,page,i),not known.has(id))
 	var paging = row(left)
 	button(paging,"◀",func(): codex(section,page-1,(page-1)*10),page == 0)
-	text(paging,"%d / %d" % [page+1,int(ceil(entries.size()/10.0))])
+	text(paging,"%d / %d" % [page+1,int(ceil(entries.size()/10.0))]).autowrap_mode = TextServer.AUTOWRAP_OFF
 	button(paging,"▶",func(): codex(section,page+1,(page+1)*10),start+10 >= entries.size())
 	button(left,"目次へ戻る",func(): codex())
 	var item = entries[chosen]; var id = item.get("key",item.id)
 	if known.has(id):
 		text(right,item.name,28)
-		if section == "augments": text(right,augment_description(item.id),19)
+		if section == "augments":
+			var art = AugmentView.new(); art.definition = item; art.description = augment_description(item.id); art.size_flags_vertical = Control.SIZE_EXPAND_FILL; right.add_child(art)
 		elif section in ["monsters","equipment"]:
 			for key in ["hp","attack","defense","period"]:
 				if item.has(key): text(right,{"hp":"HP","attack":"攻撃","defense":"防御","period":"行動間隔"}[key]+"  "+str(item[key]),21)
@@ -610,3 +647,16 @@ func exchange() -> void:
 		if engine.start_exchange(chosen): save_now(); exchange()
 		else: notice("同じ種類の未配置カード2枚と、記憶の欠片10個が必要です。"))
 
+func connect_tab(main: Control,selected: Control) -> void:
+	if not is_instance_valid(main) or not is_instance_valid(selected): return
+	var shader = Shader.new(); shader.code = "shader_type canvas_item; varying vec2 local_position; uniform vec2 opening; void vertex(){local_position=VERTEX;} void fragment(){COLOR=texture(TEXTURE,UV)*COLOR;if(local_position.y<5.0 && local_position.x>opening.x && local_position.x<opening.y){COLOR.a=0.0;}}"
+	var material = ShaderMaterial.new(); material.shader = shader
+	material.set_shader_parameter("opening",Vector2(selected.global_position.x-main.global_position.x+3,selected.global_position.x-main.global_position.x+selected.size.x-3)); main.material = material
+func meter(parent: Node,value: float,maximum: float,color: Color) -> ProgressBar:
+	var bar = ProgressBar.new(); bar.custom_minimum_size.y = 13; bar.show_percentage = false; bar.max_value = maximum; bar.value = value; parent.add_child(bar)
+	var image = load(ART+"hp.png").get_image(); image.resize(int(image.get_width()*14.0/image.get_height()),14,Image.INTERPOLATE_LANCZOS)
+	var frame = StyleBoxTexture.new(); frame.texture = ImageTexture.create_from_image(image)
+	for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]: frame.set_texture_margin(side,3)
+	frame.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE; bar.add_theme_stylebox_override("background",frame)
+	var fill = StyleBoxFlat.new(); fill.bg_color = color; fill.set_expand_margin_all(-3); bar.add_theme_stylebox_override("fill",fill)
+	return bar
