@@ -15,6 +15,8 @@ static func enemy_attack(progress: float,direction: Vector2) -> Dictionary:
 		else: amount = .22*pow(1-(progress-.45)/.55,2)
 		if progress >= .25 and progress <= .8: opacity = sin((progress-.25)/.55*PI)
 	return {"offset":direction.normalized()*64*amount,"opacity":opacity}
+static func damage_frame(time_ms: float,stack: int) -> Dictionary:
+	return {"alive":time_ms >= 0 and time_ms < 850,"alpha":0.0 if time_ms < 0 else clampf((850-time_ms)/300,0,1),"rise":stack*22+7*sin(clampf(time_ms/100,0,1)*PI/2)}
 static func minimap_tiles(s: Dictionary) -> Array:
 	var all = {}; var walls = {}; var shown = {}; var graves = {}
 	for obstacle in s.obstacles: graves[obstacle.y*47+obstacle.x] = true

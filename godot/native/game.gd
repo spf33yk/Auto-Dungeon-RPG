@@ -169,7 +169,9 @@ func title_screen() -> void:
 		b.add_theme_font_size_override("font_size",26); b.custom_minimum_size.y = 44
 		for state_name in ["normal","hover","pressed","focus","disabled"]:
 			var face = StyleBoxFlat.new(); face.bg_color = Color(.07,.09,.09,.50 if state_name == "normal" else .85); face.border_color = Color(.80,.72,.54,.55); face.set_border_width_all(1); face.set_corner_radius_all(2); b.add_theme_stylebox_override(state_name,face)
-	if verify: button(menu,"検証用：準備画面",verification_prepare).add_theme_font_size_override("font_size",13)
+	if verify:
+		button(menu,"検証用：準備画面",verification_prepare).add_theme_font_size_override("font_size",13)
+		button(menu,"検証用：忘却の霧",atmosphere_preview).add_theme_font_size_override("font_size",13)
 func start_new(profile: Dictionary) -> void:
 	engine.new_game(int(Time.get_unix_time_from_system())%10000000,profile)
 	forecast = {}; undo.clear(); redo.clear(); collapsed.clear()
@@ -490,7 +492,7 @@ func exploration_screen(auto: bool = true) -> void:
 	map_view = MapView.new(); map_view.engine = engine; map_view.zoom = settings.zoom; map_view.brightness = settings.get("brightness",50); map_view.minimap_size = settings.get("minimap","medium"); map_view.shake_enabled = settings.get("shake",true); map_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(map_view); move_child(map_view,root.get_parent().get_index())
 	header()
 	var space = Control.new(); space.size_flags_vertical = Control.SIZE_EXPAND_FILL; root.add_child(space)
-	log_view = RichTextLabel.new(); log_view.custom_minimum_size.y = 96; log_view.bbcode_enabled = true; log_view.scroll_following = false; root.add_child(log_view)
+	log_view = RichTextLabel.new(); log_view.custom_minimum_size.y = 96; log_view.bbcode_enabled = true; log_view.scroll_active = false; log_view.add_theme_font_size_override("normal_font_size",16); log_view.scroll_following = false; root.add_child(log_view)
 	hud = text(root,"",19); hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var controls = row(root); controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	for speed in 3:
@@ -746,6 +748,8 @@ func verification_prepare() -> void:
 	engine.state.orders = [Core.make_rule("self",[{"id":"hp-below","value":40,"subject":"self"},{"id":"hp-above","value":50,"subject":"enemy","or":true}],"skill","scout"),Core.make_rule()]
 	engine.state.augments = ["map-reader"]
 	prepare_screen()
+func atmosphere_preview() -> void:
+	engine.new_game(808); engine.state.phase = "explore"; engine.state.augmentStarted = true; engine.state.gimmick = engine.data.fieldEvents.fog.duplicate(true); engine.reveal(); exploration_screen(false)
 func presets() -> void:
 	var file = "user://verification-presets.json" if verify else "user://native-presets.json"
 	var entries = Values.read_json(file) if FileAccess.file_exists(file) else []

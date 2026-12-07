@@ -258,3 +258,6 @@ Godotのcard_placement.gdが配置・交換・返却を複製したルールへ�
 scripts/export-godot-codex.mjsが紙面・開閉・ページめくり・BGM登録・配置と主人公の比較fixtureを生成する。convert-godot-media.mjsは採用MP4から無音Theoraを、export-godot-burn.mjsは元映像から燃焼開始マップを生成する。変換原本と派生物のSHA256を検査し、CIでFFmpegによる再変換は不要。図鑑座標のgzipはNode／zlibの違いで圧縮バイト列が異なるため、メタデータと展開後の座標JSONを比較する。end_transition.gdは旧タイトルへ燃焼マップを適用し、同じ時系列で倅タイトルを表示する。実行時はJSON・素材とGDScriptだけを使う。
 
 map_presentation.gdが既存JSと同じターン間隔・移動補間・カメラ倍率・敵の踏込・部屋単位オートマップを計算する。presentation.gdは3画面寸法と倍率・霧・両主人公・移動と転移・攻撃姿勢・部屋情報を参照JSONと比較する。描画専用データはゲーム状態と保存へ含めず、pause_effectsの時計で停止する。
+
+
+Godotのmap_view.gdは地形と身体を描き、exploration_light.gdshaderの暖色screen合成・5段階暗転、forgetting_mist.gdshaderの32×24固定ノイズを重ねる。map_overlay.gdを前景として分離し、FX・ラベル・数値を照明の外へ置く。atmosphere.gdが明るさ・ノイズ・敵待機、map_presentation.gdがダメージの時刻と重なりを計算する。参照JSONとpresentation.gdで既存JS計算を照合し、appearance.gdでレイヤー順と描画によるゲーム状態不変を検査する。verify専用の忘却の霧プレビューは通常保存へ書き込まない。
