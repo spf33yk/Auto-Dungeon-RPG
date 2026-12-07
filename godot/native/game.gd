@@ -256,6 +256,10 @@ func orders_screen(body: Node) -> void:
 	button(toolbar,"元に戻す",func(): redo.append(engine.state.orders.duplicate(true)); engine.state.orders = undo.pop_back(); forecast = {}; prepare_screen(),undo.is_empty())
 	button(toolbar,"やり直す",func(): undo.append(engine.state.orders.duplicate(true)); engine.state.orders = redo.pop_back(); forecast = {}; prepare_screen(),redo.is_empty())
 	button(toolbar,"行追加",func(): mark_edit(); engine.add_rule(); prepare_screen(),engine.active_orders() >= 2+engine.state.levels.commandSlots)
+	button(toolbar,"一括折りたたみ",func(): fold_all(true))
+	button(toolbar,"一括展開",func(): fold_all(false))
+	for control in toolbar.get_children():
+		if control is Button: control.add_theme_font_size_override("font_size",12); control.custom_minimum_size.y = 28
 	var rows = scroll(commands)
 	for i in engine.state.orders.size():
 		var rule = engine.state.orders[i]
@@ -280,7 +284,7 @@ func orders_screen(body: Node) -> void:
 		button(moving,"行を削除",func(): mark_edit(); engine.state.orders.remove_at(i); selected_row = mini(selected_row,engine.state.orders.size()-1); prepare_screen(),engine.state.orders.size() <= 1)
 		rows.add_child(HSeparator.new())
 	text(rows,"固定指示",21)
-	text(rows,"隣接する敵を攻撃する\n見つけた階段へ向かう\n宝箱を取得する（2周目）",16)
+	fixed_orders(rows)
 func apply_card(card: Dictionary) -> void:
 	var index = clampi(selected_row,0,engine.state.orders.size()-1)
 	var rule = engine.state.orders[index].duplicate(true)
@@ -307,30 +311,12 @@ func rule_editor(parent: Node,index: int,rule: Dictionary) -> void:
 		var condition = rule.conditions[ci]
 		var card = card_control(visual,engine.cards["condition:"+condition.id]); card.custom_minimum_size.x = card_width
 		card.alternative = condition.get("or",false)
-		if condition.id in ["hp-below","hp-above"]: card.label_text = ("自分" if condition.get("subject",rule.target) == "self" else "敵")+" HP "+str(condition.value)+("%以下" if condition.id == "hp-below" else "%以上")
+		if card.definition.has("param"): inline_condition(card,index,ci,rule)
 		card.alternate.connect(func():
 			if ci > 0 and engine.state.extensions.unlocked.has("condition-or"):
 				var edited = rule.duplicate(true); edited.conditions[ci]["or"] = not condition.get("or",false); edit_rule(index,edited))
 	var effect_card = card_control(visual,engine.cards[rule.effect.kind+":"+rule.effect.id]); effect_card.custom_minimum_size.x = card_width
 	var end_padding = Control.new(); end_padding.custom_minimum_size.x = 40; visual.add_child(end_padding)
-	button(parent,"対象・条件を編集",func(): condition_editor(modal("探索指示の編集"),index,rule))
-func condition_editor(parent: Node,index: int,rule: Dictionary) -> void:
-	var tray = column(parent)
-	var target = row(tray)
-	text(target,"ターゲット",15).autowrap_mode = TextServer.AUTOWRAP_OFF
-	select(target,["自分","敵"],0 if rule.target == "self" else 1,func(n): var r = rule.duplicate(true); r.target = "self" if n == 0 else "enemy"; edit_rule(index,r))
-	text(target,engine.cards[rule.effect.kind+":"+rule.effect.id].name,20).autowrap_mode = TextServer.AUTOWRAP_OFF
-	for ci in rule.conditions.size():
-		var c = rule.conditions[ci]; var d = engine.cards["condition:"+c.id]; var line = row(tray)
-		if ci > 0:
-			button(line,"または" if c.get("or",false) else "かつ",func(): var r = rule.duplicate(true); r.conditions[ci]["or"] = not c.get("or",false); edit_rule(index,r),not engine.state.extensions.unlocked.has("condition-or"))
-		text(line,d.name,16).autowrap_mode = TextServer.AUTOWRAP_OFF
-		if c.id in ["hp-below","hp-above"]:
-			select(line,["自分","敵"],0 if c.get("subject",rule.target) == "self" else 1,func(n): var r = rule.duplicate(true); r.conditions[ci].subject = "self" if n == 0 else "enemy"; edit_rule(index,r))
-		if d.has("param"):
-			var spin = SpinBox.new(); spin.min_value = d.min; spin.max_value = d.max; spin.step = d.step; spin.value = c.value; spin.custom_minimum_size.x = 110; line.add_child(spin)
-			spin.value_changed.connect(func(value): var r = rule.duplicate(true); r.conditions[ci].value = int(value); edit_rule(index,r))
-		button(line,"外す",func(): var r = rule.duplicate(true); r.conditions.remove_at(ci); edit_rule(index,r))
 func edit_rule(index: int,rule: Dictionary) -> void:
 	if engine.valid_rule(rule): mark_edit(); engine.set_rule(index,rule)
 	prepare_screen()
@@ -660,3 +646,51 @@ func meter(parent: Node,value: float,maximum: float,color: Color) -> ProgressBar
 	frame.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE; bar.add_theme_stylebox_override("background",frame)
 	var fill = StyleBoxFlat.new(); fill.bg_color = color; fill.set_expand_margin_all(-3); bar.add_theme_stylebox_override("fill",fill)
 	return bar
+func inline_condition(card: Control,row_index: int,condition_index: int,rule: Dictionary) -> void:
+	var c = rule.conditions[condition_index]; var d = card.definition
+	var line = HBoxContainer.new(); line.add_theme_constant_override("separation",1); line.alignment = BoxContainer.ALIGNMENT_CENTER; card.add_child(line); card.inline_editor = line
+	var plain = StyleBoxEmpty.new(); plain.set_content_margin_all(1)
+	if c.id in ["hp-below","hp-above"]:
+		var subject = OptionButton.new(); subject.name = "HPSubject"; subject.add_item("自分"); subject.add_item("敵"); subject.select(0 if c.get("subject",rule.target) == "self" else 1); line.add_child(subject)
+		for state_name in ["normal","hover","pressed","focus"]: subject.add_theme_stylebox_override(state_name,plain)
+		subject.fit_to_longest_item = false; subject.add_theme_font_size_override("font_size",11); compact_arrow(subject); subject.add_theme_constant_override("arrow_margin",0)
+		subject.tooltip_text = "HPを判定する相手。行動する者は変わりません。"
+		subject.item_selected.connect(func(n): var edited = rule.duplicate(true); edited.conditions[condition_index].subject = "self" if n == 0 else "enemy"; edit_rule(row_index,edited))
+		var label = text(line,"HP",11); label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	else:
+		var prefix = d.name.split("指定")[0]; var label = text(line,prefix,12); label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var value = OptionButton.new(); value.name = "ConditionValue"; var values = []
+	for n in range(int(d.min),int(d.max)+1,int(d.step)): values.append(n); value.add_item(str(n))
+	value.fit_to_longest_item = false; value.select(values.find(int(c.value))); compact_arrow(value); line.add_child(value)
+	var input = LineEdit.new(); input.name = "NumericInput"; input.text = str(c.value); input.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); input.offset_right = -10; input.add_theme_stylebox_override("normal",plain); input.add_theme_stylebox_override("focus",plain); input.add_theme_font_size_override("font_size",11); input.alignment = HORIZONTAL_ALIGNMENT_CENTER; input.tooltip_text = "数値を入力してEnterで確定"; value.add_child(input)
+	input.text_submitted.connect(func(raw):
+		if not raw.is_valid_int(): input.text = str(c.value); return
+		var amount = int(raw)
+		if amount < d.min or amount > d.max or (amount-int(d.min))%int(d.step) != 0: input.text = str(c.value); return
+		var edited = rule.duplicate(true); edited.conditions[condition_index].value = amount; edit_rule(row_index,edited))
+	value.add_theme_font_size_override("font_size",11)
+	for state_name in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]: value.add_theme_color_override(state_name,Color.TRANSPARENT)
+	for state_name in ["normal","hover","pressed","focus"]: value.add_theme_stylebox_override(state_name,plain)
+	value.item_selected.connect(func(n): var edited = rule.duplicate(true); edited.conditions[condition_index].value = values[n]; edit_rule(row_index,edited))
+	var suffix = text(line,d.get("unit",""),11); suffix.autowrap_mode = TextServer.AUTOWRAP_OFF
+func fold_all(folded: bool) -> void:
+	for n in engine.state.orders.size(): collapsed[n] = folded
+	for n in range(3 if engine.state.profile.normalClears > 0 else 2): collapsed["fixed-"+str(n)] = folded
+	prepare_screen()
+func fixed_orders(parent: Node) -> void:
+	var labels = ["隣接する敵を攻撃する","階段を探して上る"]
+	if engine.state.profile.normalClears > 0: labels.append("宝箱を取得する")
+	for i in labels.size():
+		var key = "fixed-"+str(i); var box = column(parent); var controls = row(box)
+		button(controls,"有効（固定）",func(): pass,true)
+		button(controls,"▶ 展開" if collapsed.get(key,true) else "▼ 折りたたむ",func(): collapsed[key] = not collapsed.get(key,true); prepare_screen()).custom_minimum_size.x = 125
+		text(controls,"固定%d  自分は%s" % [i+1,labels[i]],15).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if not collapsed.get(key,true):
+			var tray = TrayView.new(); tray.priority = i+1; tray.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; box.add_child(tray)
+			var pad = Control.new(); pad.custom_minimum_size.x = 55; tray.add_child(pad)
+			card_control(tray,engine.cards["target:self"]).custom_minimum_size.x = 194
+			card_control(tray,{"kind":"action","id":"fixed","name":labels[i],"rarity":"NORMAL"}).custom_minimum_size.x = 194
+			var end = Control.new(); end.custom_minimum_size.x = 40; tray.add_child(end)
+func compact_arrow(control: OptionButton) -> void:
+	var image = control.get_theme_icon("arrow","OptionButton").get_image(); image.resize(8,4,Image.INTERPOLATE_LANCZOS)
+	control.add_theme_icon_override("arrow",ImageTexture.create_from_image(image)); control.add_theme_constant_override("h_separation",1); control.add_theme_constant_override("arrow_margin",0)

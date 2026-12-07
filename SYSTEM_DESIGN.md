@@ -251,4 +251,4 @@ scripts/export-godot-reference.mjsは制作時だけ既存JSの定義・承認�
 
 Godotの検査は旧スモークに加え地形15件・初期3件・188ターンの比較、HP条件・ボス対処、57スキル発動、30オーグメント基本動作、強化能力による50階の進行、保存再開・画面操作を含む。通常難易度の一致保証と演出の移植完了は別の完成条件。詳細はgodot/MIGRATION_STATUS.md。
 
-Godotのtab_button.gdは主枠と同じStyleBoxを上辺・左右辺へ描き、game.gdが選択タブ下の主枠上辺のみをシェーダーで開く。book_view.gdは現行一枚外装の登録領域と付箋を含まない紙領域を等倍率配置する。augment_view.gdはフレーム・個別画像と内側の黒面を分離描画する。HP/EXPは共有hp枠を端固定で反復する。
+Godotのtab_button.gdは主枠と同じStyleBoxを上辺・左右辺へ描き、game.gdが選択タブ下の主枠上辺のみをシェーダーで開く。book_view.gdは現行一枚外装の登録領域と付箋を含まない紙領域を等倍率配置する。augment_view.gdはフレーム・個別画像と内側の黒面を分離描画する。HP/EXPは共有hp枠を端固定で反復する。card_view.gdはカードの描画寸法から子の入力欄を配置し、game.gdのinline_conditionがHP対象・候補選択・Enter入力をルール複製へ反映する。専用編集ダイアログは使わない。固定指示の開閉と一括開閉はcollapsedの行別キーで管理し、ゲーム判定を変更しない。

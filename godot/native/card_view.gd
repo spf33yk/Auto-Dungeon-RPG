@@ -4,6 +4,7 @@ signal alternate
 signal card_dropped(key: String)
 const ROOT = "res://assets/art/ui/antique-gold-v1/"
 var definition: Dictionary = {}
+var inline_editor: HBoxContainer
 var label_text: String = ""
 var unavailable: bool = false
 var initialized_unavailable: bool = false
@@ -25,6 +26,10 @@ func _ready() -> void:
 		var shader = Shader.new(); shader.code = "shader_type canvas_item; void fragment(){ vec4 c=texture(TEXTURE,UV)*COLOR; float g=dot(c.rgb,vec3(.299,.587,.114)); COLOR=vec4(vec3(g)*.65,c.a); }"
 		var gray = ShaderMaterial.new(); gray.shader = shader; material = gray
 func _process(_delta: float) -> void:
+	if inline_editor != null and texture != null:
+		var dimensions = texture.get_size()*minf(size.x/texture.get_width(),size.y/texture.get_height())
+		inline_editor.position = (size-dimensions)*0.5+dimensions*Vector2(.28,.36)
+		inline_editor.size = Vector2(dimensions.x*.65,dimensions.y*.32)
 	if unavailable != initialized_unavailable:
 		initialized_unavailable = unavailable
 		var shader = Shader.new(); shader.code = "shader_type canvas_item; void fragment(){ vec4 c=texture(TEXTURE,UV)*COLOR; float g=dot(c.rgb,vec3(.299,.587,.114)); COLOR=vec4(vec3(g)*.65,c.a); }"
@@ -50,7 +55,7 @@ func _draw() -> void:
 	var center = origin+Vector2(dimensions.x*0.59,0)
 	draw_string(font,center+Vector2(-font.get_string_size(kind_name,HORIZONTAL_ALIGNMENT_LEFT,-1,title_size).x*0.5,dimensions.y*0.17),kind_name,HORIZONTAL_ALIGNMENT_LEFT,-1,title_size,color)
 	while font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,body_size).x > dimensions.x*0.67 and body_size > 10: body_size -= 1
-	draw_string(font,center+Vector2(-font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,body_size).x*0.5,dimensions.y*0.58),label,HORIZONTAL_ALIGNMENT_LEFT,-1,body_size,color)
+	if inline_editor == null: draw_string(font,center+Vector2(-font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,body_size).x*0.5,dimensions.y*0.58),label,HORIZONTAL_ALIGNMENT_LEFT,-1,body_size,color)
 	var rarity = str(definition.get("rarity","NORMAL")); var rarity_size = clampi(int(dimensions.y*0.105),8,12)
 	draw_string(font,center+Vector2(-font.get_string_size(rarity,HORIZONTAL_ALIGNMENT_LEFT,-1,rarity_size).x*0.5,dimensions.y*0.91),rarity,HORIZONTAL_ALIGNMENT_LEFT,-1,rarity_size,color)
 	if icon != null:
