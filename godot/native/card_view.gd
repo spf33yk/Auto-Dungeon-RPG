@@ -3,6 +3,7 @@ signal chosen
 signal alternate
 signal card_dropped(data: Dictionary)
 signal lifted
+const DROP_OUTLINE = preload("res://assets/art/ui/antique-gold-v1/card-drop-outline.svg")
 const ROOT = "res://assets/art/ui/antique-gold-v1/"
 var definition: Dictionary = {}
 var inline_editor: HBoxContainer
@@ -56,7 +57,7 @@ func _draw() -> void:
 	var origin = (size-dimensions)*0.5
 	draw_texture_rect(texture,Rect2(origin,dimensions),false,Color(1.2,1.2,1.2) if hovered and not unavailable else Color.WHITE)
 	if selected or drop_hover:
-		draw_texture_rect(load(ROOT+"card-drop-outline.svg"),Rect2(origin,dimensions),false)
+		draw_texture_rect(DROP_OUTLINE,Rect2(origin,dimensions),false)
 	var font = get_theme_default_font()
 	var color = Color("f1dfb4")
 	var kind_name = {"target":"ターゲットカード","condition":"条件カード","action":"アクションカード","skill":"スキルカード"}.get(definition.get("kind","target"),"")

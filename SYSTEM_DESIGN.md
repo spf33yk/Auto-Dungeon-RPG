@@ -261,3 +261,6 @@ map_presentation.gdが既存JSと同じターン間隔・移動補間・カメ�
 
 
 Godotのmap_view.gdは地形と身体を描き、exploration_light.gdshaderの暖色screen合成・5段階暗転、forgetting_mist.gdshaderの32×24固定ノイズを重ねる。map_overlay.gdを前景として分離し、FX・ラベル・数値を照明の外へ置く。atmosphere.gdが明るさ・ノイズ・敵待機、map_presentation.gdがダメージの時刻と重なりを計算する。参照JSONとpresentation.gdで既存JS計算を照合し、appearance.gdでレイヤー順と描画によるゲーム状態不変を検査する。verify専用の忘却の霧プレビューは通常保存へ書き込まない。
+
+
+Godotのdisplay_guard.gdは独立したCanvasLayerでタッチ端末の縦横を監視する。縦向き案内中だけWindow.content_scale_sizeを実画面に合わせ、終了時に元の基準寸法へ戻す。game.gdの自動／手動tickとmap_viewの演出時計をguardで止め、runningとoverlay自体は変更しない。タッチメニューと右クリックはtoggle_condition_joinを共用し、カード返却は既存Placement.removeを通す。検証時のみ?verify=1&touch=1でタッチ導線を再現可能。touch.gdは切替・返却・行操作・回転前後の進行／ダイアログ維持を実ノードで検査する。

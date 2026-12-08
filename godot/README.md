@@ -14,7 +14,7 @@
 2. `npm run godot:edit` — 採用済み素材を同期してエディターを開く。F6で現在のシーン、F5でプロジェクトを実行。
 3. `npm run godot:test` — 素材インポート、定義の照合、地形・初期配置・188ターンの比較、HP条件・3ボス・57スキル・30オーグメント基本動作、50階の強化能力による進行、保存・画面操作、無音起動、12件の配置比較、両主人公の描画比較、照明・霧ノイズ・敵待機・ダメージの参照比較、描画順と状態不変、全121開閉姿勢・各画面の配置検査。
 4. `npm run godot:export` — ブラウザ版を `output/godot-web/` へ生成。
-5. `npm run godot:serve` — `http://localhost:4320/` が既存版、`http://localhost:4320/godot/` がGodot版。画面確認は `?verify=1` を付けて必ず無音にする。検証用の準備画面と忘却の霧プレビューをタイトルから開ける。
+5. `npm run godot:serve` — `http://localhost:4320/` が既存版、`http://localhost:4320/godot/` がGodot版。画面確認は `?verify=1` を付けて必ず無音にする。検証用の準備画面と忘却の霧プレビューをタイトルから開ける。 `?verify=1&touch=1`ではPCブラウザでもタッチ用メニューと縦向き案内を検証できる。
 
 初回だけ `node scripts/godot.mjs setup --templates-only` で公式Webテンプレートを取得します。Godotは4.7.2固定です。Windowsではデスクトップの既存インストールを自動検出し、別の場所なら `GODOT_BIN` に実行ファイルのパスを指定します。OSのPATHや既存Godot設定の書き換えは不要です。デスクトップの `Godot_v4.7.2-stable_win64.exe` はフォルダで、その中のconsole.exeを使います。
 

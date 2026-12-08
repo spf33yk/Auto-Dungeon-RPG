@@ -54,6 +54,8 @@ var redo: Array = []
 var resolving: bool = false
 var preparation_background: TextureRect
 var hp_bar: ProgressBar
+var display_guard
+var touch_controls: bool = false
 var exp_bar: ProgressBar
 func _ready() -> void:
 	verify = "--verify" in OS.get_cmdline_user_args()
@@ -67,6 +69,9 @@ func _ready() -> void:
 	store.verification = verify
 	apply_audio()
 	build_theme()
+	touch_controls = DisplayServer.is_touchscreen_available()
+	if OS.has_feature("web"): touch_controls = touch_controls or bool(JavaScriptBridge.eval("matchMedia('(any-pointer: coarse)').matches || (new URLSearchParams(location.search).get('verify') === '1' && new URLSearchParams(location.search).get('touch') === '1')"))
+	display_guard = preload("res://native/display_guard.gd").new(); display_guard.game = self; add_child(display_guard)
 	title_screen()
 	print("GODOT_NATIVE_GAME_READY muted=",verify)
 func apply_audio() -> void:
@@ -122,7 +127,7 @@ func build_theme() -> void:
 func clear_screen() -> void:
 	running = false; animation_paused = false; overlay_was_running = false
 	for child in get_children():
-		if not voices.has(child) and child != music: remove_child(child); child.queue_free()
+		if not voices.has(child) and child != music and child != display_guard: remove_child(child); child.queue_free()
 	var background = ColorRect.new(); background.color = Color("07100e"); background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); background.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(background)
 	var margin = MarginContainer.new(); margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left","top","right","bottom"]: margin.add_theme_constant_override("margin_"+side,16)
@@ -340,6 +345,7 @@ func orders_screen(body: Node) -> void:
 		var theme_label = text(theme_content,theme_name,13); theme_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		var summary = button(control,"優先度 %d  %s" % [i+1,rule_sentence(rule)],func(): selected_row = i); summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL; summary.custom_minimum_size.x = 160; summary.alignment = HORIZONTAL_ALIGNMENT_LEFT; summary.add_theme_font_size_override("font_size",14); summary.clip_text = true
 		style_summary(summary)
+		if touch_controls: button(control,"⋯",func(): rule_menu(i)).tooltip_text = "行の移動・削除"
 		summary.gui_input.connect(func(event):
 			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT: rule_menu(i))
 		if not collapsed.get(i,false): rule_editor(box,i,rule)
@@ -371,9 +377,26 @@ func configure_placed(card: Control,index: int,slot: String,condition_index: int
 		if condition.id in ["hp-below","hp-above"]: card.drag_caption = ("自分" if condition.get("subject","self") == "self" else "敵")+" HP "+str(condition.value)+card.definition.unit
 		elif card.definition.has("param"): card.drag_caption = card.definition.name.split("指定")[0]+str(condition.value)+card.definition.unit
 	card.drag_enabled = true; card.drop_enabled = true
-	card.chosen.connect(func(): select_placed(card,source)); card.lifted.connect(func(): sound("card-lift"))
+	card.chosen.connect(func():
+		select_placed(card,source)
+		if touch_controls: placed_touch_menu(card,source))
+	card.lifted.connect(func(): sound("card-lift"))
 	card.card_dropped.connect(func(data): place_card(data,source))
 	if slot == "condition": forward_alternate(card,card)
+func toggle_condition_join(row_index: int,condition_index: int) -> void:
+	var rule = engine.state.orders[row_index]
+	if condition_index <= 0 or not engine.state.extensions.unlocked.has("condition-or"): return
+	var edited = rule.duplicate(true); edited.conditions[condition_index]["or"] = not edited.conditions[condition_index].get("or",false); edit_rule(row_index,edited)
+func placed_touch_menu(card: Control,source: Dictionary) -> void:
+	var menu = PopupMenu.new(); menu.theme = theme; menu.name = "PlacedCardMenu"; add_child(menu)
+	menu.add_item("カードリストへ戻す",0)
+	if source.slot == "condition" and source.index > 0 and engine.state.extensions.unlocked.has("condition-or"):
+		var alternative = engine.state.orders[source.row].conditions[source.index].get("or",false)
+		menu.add_item("かつ に切り替える" if alternative else "または に切り替える",1)
+	menu.id_pressed.connect(func(id):
+		if id == 0: return_card(source)
+		elif id == 1: toggle_condition_join(source.row,source.index))
+	menu.popup_hide.connect(menu.queue_free); menu.position = Vector2i(card.global_position+Vector2(0,card.size.y)); menu.popup()
 func forward_alternate(node: Node,card: Control) -> void:
 	for child in node.get_children():
 		if child is LineEdit: child.context_menu_enabled = false
@@ -397,9 +420,7 @@ func rule_editor(parent: Node,index: int,rule: Dictionary) -> void:
 		card.alternative = ci > 0 and condition.get("or",false)
 		if card.definition.has("param"): inline_condition(card,index,ci,rule)
 		configure_placed(card,index,"condition",ci)
-		card.alternate.connect(func():
-			if ci > 0 and engine.state.extensions.unlocked.has("condition-or"):
-				var edited = rule.duplicate(true); edited.conditions[ci]["or"] = not condition.get("or",false); edit_rule(index,edited))
+		card.alternate.connect(func(): toggle_condition_join(index,ci))
 	var effect_card = card_control(visual,engine.cards[rule.effect.kind+":"+rule.effect.id]); effect_card.custom_minimum_size.x = card_width; configure_placed(effect_card,index,"effect")
 	var end_padding = Control.new(); end_padding.custom_minimum_size.x = 40; visual.add_child(end_padding)
 func edit_rule(index: int,rule: Dictionary) -> void:
@@ -515,13 +536,16 @@ func update_exploration() -> void:
 		for entry in engine.state.logs.slice(0,4): lines.append(str(entry.text))
 		log_view.text = "\n".join(lines)
 func _process(delta: float) -> void:
-	if is_instance_valid(map_view): map_view.pause_effects = animation_paused or overlay != null
+	if display_guard != null: display_guard.update_layout()
+	if is_instance_valid(map_view): map_view.pause_effects = animation_paused or overlay != null or (display_guard != null and display_guard.blocked)
+	if display_guard != null and display_guard.blocked: return
 	if not running or engine.state.is_empty() or engine.state.phase != "explore" or overlay != null: return
 	accumulator += delta
 	var interval = MapView.Presentation.turn_seconds(pow(2,int(settings.speed)))
 	if accumulator >= interval:
 		accumulator = 0.0; take_turn()
 func take_turn() -> void:
+	if display_guard != null and display_guard.blocked: return
 	if engine.state.phase != "explore" or resolving: return
 	var before_position = Vector2(engine.state.player.x,engine.state.player.y)
 	engine.tick(); play_music(exploration_music())
@@ -873,7 +897,7 @@ func style_summary(b: Button) -> void:
 		var box = texture_style("field.png",10); box.modulate_color = Color(1.15,1.15,1.15) if state_name in ["hover","focus"] else Color.WHITE; b.add_theme_stylebox_override(state_name,box)
 	b.custom_minimum_size.y = 32
 func rule_menu(index: int) -> void:
-	var menu = PopupMenu.new(); add_child(menu); menu.add_item("上へ移動",0); menu.add_item("下へ移動",1); menu.add_item("行を削除",2)
+	var menu = PopupMenu.new(); menu.theme = theme; add_child(menu); menu.add_item("上へ移動",0); menu.add_item("下へ移動",1); menu.add_item("行を削除",2)
 	menu.set_item_disabled(0,index == 0); menu.set_item_disabled(1,index == engine.state.orders.size()-1); menu.set_item_disabled(2,false)
 	menu.id_pressed.connect(func(id):
 		mark_edit()
