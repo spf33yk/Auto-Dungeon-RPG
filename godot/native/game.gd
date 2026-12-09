@@ -74,7 +74,9 @@ func _ready() -> void:
 	display_guard = preload("res://native/display_guard.gd").new(); display_guard.game = self; add_child(display_guard)
 	title_screen()
 	print("GODOT_NATIVE_GAME_READY muted=",verify)
-	if verify and OS.has_feature("web") and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('combat') === '1'")): combat_preview()
+	if verify and OS.has_feature("web"):
+		if bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('effects') === '1'")): effect_preview()
+		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('combat') === '1'")): combat_preview()
 func apply_audio() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"),verify or bool(settings.muted))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"),linear_to_db(maxf(.0001,settings.get("sfxVolume",30)/300.0)))
@@ -551,18 +553,21 @@ func take_turn() -> void:
 	if display_guard != null and display_guard.blocked: return
 	if engine.state.phase != "explore" or resolving: return
 	var before_roster = engine.state.enemies.duplicate()
+	var before_effect_actors = engine.state.enemies.map(func(actor): return {"actor":actor,"x":actor.x,"y":actor.y})
 	var before_position = Vector2(engine.state.player.x,engine.state.player.y)
 	engine.tick(); play_music(exploration_music())
 	if map_view != null:
 		map_view.speed = pow(2,int(settings.speed)); map_view.move_duration = MapView.Presentation.move_seconds(map_view.speed); map_view.begin_motion(before_position)
 	var hold = .78 if engine.state.phase == "dead" else maxf(map_view.move_duration,.3) if not running and map_view != null else 0.0
 	var visual_hits = engine.state.damageEvents.duplicate()
+	var visual_casts = []
 	for detail in engine.events:
 		if detail.kind == "sound":
 			if detail.id != "hurt": sound(detail.id)
 		elif detail.kind == "damage" and detail.get("impact","") == "trap": visual_hits.append(detail)
 		elif detail.kind in ["skill","boss-skill","boss-charge","trap"] and map_view != null:
-			map_view.add_effect(detail)
+			if detail.kind == "skill": visual_casts.append(detail)
+			else: map_view.add_effect(detail)
 			hold = maxf(hold,2.4 if detail.kind == "trap" else 2.8)
 		elif detail.kind == "will": will_pending = true
 		elif detail.kind == "story" and detail.get("text","") != "": pending.append(detail.text)
@@ -570,6 +575,7 @@ func take_turn() -> void:
 	if map_view != null:
 		map_view.attack_duration = MapView.Character.attack_seconds(map_view.hero_definition,map_view.speed)
 		map_view.receive_damage(visual_hits,before_roster)
+		for cast in visual_casts: map_view.add_skill_effect(cast,before_effect_actors)
 		if engine.state.phase == "dead": hold = maxf(hold,map_view.mark_hero_death())
 		if engine.state.phase == "cleared": hold = maxf(hold,map_view.feedback_remaining())
 	update_exploration()
@@ -1020,3 +1026,33 @@ func combat_preview(actor: String = "mukuro",scenario: String = "enemy") -> void
 	button(controls,"接触まで進める",func(): map_view.pause_effects = false; map_view._process(maxf(0,(.45 if scenario == "hero" else .35)*.3-map_view.actor_elapsed)); map_view.pause_effects = true)
 	button(controls,"再生／停止",func(): animation_paused = not animation_paused; map_view.set_process(not animation_paused))
 	button(controls,"最初へ",func(): combat_preview(actor,scenario))
+
+func effect_preview(actor: String = "mukuro",mode: int = 0,id: String = "palm") -> void:
+	if not verify: return
+	combat_preview(actor); var old = root.get_child(root.get_child_count()-1); root.remove_child(old); old.queue_free()
+	var view = map_view; view.effects.clear(); view.combat = MapView.Feedback.new(); view.enemy_attacks.clear(); view.attack_started = -10
+	var s = engine.state; engine.spawn_enemy(engine.data.monsters[1],{"x":5,"y":6})
+	var roster = s.enemies.map(func(enemy): return {"actor":enemy,"x":enemy.x,"y":enemy.y})
+	if mode < 2:
+		var caster = s.player if mode == 0 else s.enemies[0]; var targets = ([{"x":6,"y":5},{"x":5,"y":6}] if id == "sweep" else [{"x":6,"y":5}]) if mode == 0 else [{"x":5,"y":5}]
+		if view.fx_data.skills[id].placement != "hit": targets = []
+		view.add_skill_effect({"id":id,"kind":"skill","side":"hero" if mode == 0 else "enemy","actor":"self" if mode == 0 else "enemy","actorName":"骸" if mode == 0 else caster.name,"caster":engine.point(engine.pos(caster)),"from":engine.point(engine.pos(caster)),"targets":targets},roster)
+	elif mode == 2:
+		view.add_effect({"kind":"trap","type":id,"x":5,"y":5,"hero":true,"destination":{"x":8,"y":6} if id == "teleport" else null})
+	else:
+		var boss = s.enemies[1]; var definition = engine.enemies_by_id[id]; boss.baseId = id; boss.name = definition.name
+		boss.bossCast = {"origin":engine.point(engine.pos(boss)),"target":s.player.duplicate(),"releaseAt":engine.data.bossSkills[id].chargeTurns}
+	var controls = GridContainer.new(); controls.columns = 4; root.add_child(controls)
+	select(controls,["骸／倅のスキル","敵のスキル","罠／デバフ","ボス予告"],mode,func(n): effect_preview(actor,n,"palm" if n < 2 else "spike" if n == 2 else "boss-b20"))
+	var ids = view.fx_data.skills.keys().filter(func(key): return mode == 1 or not key.begins_with("boss-")) if mode < 2 else MapView.Effect.TRAPS if mode == 2 else ["boss-b20","boss-b10","boss-b1"]
+	var labels = ids.map(func(key): return engine.cards.get("skill:"+key,{}).get("name",engine.data.bossSkills.get(key,{}).get("name",key)))
+	if mode == 2: labels = ids.map(func(key): return engine.data.traps.filter(func(trap): return trap.id == key)[0].name)
+	select(controls,labels,ids.find(id),func(n): effect_preview(actor,mode,ids[n]))
+	button(controls,"倅へ" if actor == "mukuro" else "骸へ",func(): effect_preview("segare" if actor == "mukuro" else "mukuro",mode,id))
+	button(controls,"対象を1マス移動",func():
+		var target = s.enemies[0] if mode == 0 and view.fx_data.skills[id].placement == "hit" or mode == 1 and view.fx_data.skills[id].placement == "caster" else s.player
+		target.x += 1; view.queue_redraw(); view.foreground.queue_redraw())
+	button(controls,"次の1/60秒",func(): view.pause_effects = false; view._process(1.0/60); view.pause_effects = true)
+	button(controls,"次の0.4秒",func(): view.pause_effects = false; view._process(.4); view.pause_effects = true)
+	button(controls,"再生／停止",func(): animation_paused = not animation_paused; view.set_process(not animation_paused))
+	button(controls,"最初へ",func(): effect_preview(actor,mode,id))

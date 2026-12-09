@@ -46,6 +46,7 @@ static func cast(engine,id: String,actor: Dictionary = {}) -> bool:
 		var earned = maxi(0,int(s.steps/100)-t["悟り消費"])
 		bonus *= 1+mini(3,earned)*engine.params("enlightenment").perCharge
 		t["悟り消費"] = int(s.steps/100)
+	var effect_from = engine.point(engine.pos(player)); var damage_start = s.damageEvents.size()
 	var hit = func(target,power: float = 1.0,leech: float = 0.0):
 		if actor.is_empty(): engine.attack_enemy(target,power*bonus,id,leech)
 		else: engine.hit_hero(actor,power*bonus,id,leech)
@@ -160,7 +161,13 @@ static func cast(engine,id: String,actor: Dictionary = {}) -> bool:
 			else: t.immunity = 1
 	var definition = engine.cards["skill:"+id]
 	engine.log_line(("骸" if actor.is_empty() else actor.name)+"が「"+definition.name+"」を使った。","good")
-	engine.event("skill",{"id":id,"x":target.get("x",player.x),"y":target.get("y",player.y),"caster":engine.point(engine.pos(player)),"actor":"self" if actor.is_empty() else "enemy"})
+	var effect_targets = []
+	for damage in s.damageEvents.slice(damage_start):
+		if damage.get("hero",false) != (not actor.is_empty()): continue
+		var at = engine.point(engine.pos(damage))
+		if not effect_targets.has(at): effect_targets.append(at)
+	var caster = s.player if actor.is_empty() else actor
+	engine.event("skill",{"id":id,"x":target.get("x",caster.x),"y":target.get("y",caster.y),"caster":engine.point(engine.pos(caster)),"from":effect_from,"targets":effect_targets,"side":"hero" if actor.is_empty() else "enemy","actorName":"骸" if actor.is_empty() else actor.name,"actor":"self" if actor.is_empty() else "enemy"})
 	var sound = "heal" if id in ["first-aid","breathe","mend","fortress","gamble-heal"] else "warp" if id in ["warp","homeward"] else "guard" if id in ["guard","iron-stance","shield-stance","shield-bash"] else "skill"
 	engine.event("sound",{"id":sound})
 	engine.reveal()

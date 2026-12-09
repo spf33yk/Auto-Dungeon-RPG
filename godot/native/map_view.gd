@@ -2,6 +2,7 @@ extends Control
 signal hit_fired(event: Dictionary)
 const Character = preload("res://native/character_view.gd")
 const Presentation = preload("res://native/map_presentation.gd")
+const Effect = preload("res://native/effect_presentation.gd")
 const Feedback = preload("res://native/combat_feedback.gd")
 const Atmosphere = preload("res://native/atmosphere.gd")
 const V = preload("res://native/values.gd")
@@ -53,6 +54,8 @@ var mist: ColorRect
 var surface: Array = []
 var idle_cuts: Array = []
 var enemy_phases: Array = []
+var effect_centers: Array = []
+var hero_effect_center: Vector2
 func _ready() -> void:
 	set_actor("mukuro"); clip_contents = true
 	trap_markers = load("res://assets/art/props/traps-v1/atlas-64.png")
@@ -94,16 +97,11 @@ func _process(delta: float) -> void:
 	if foreground != null: foreground.queue_redraw()
 	queue_redraw()
 func add_effect(detail: Dictionary) -> void:
+	if detail.kind == "skill" and fx_data.skills.has(detail.get("id","")): add_skill_effect(detail); return
 	var f = detail.duplicate(true)
 	f.time = elapsed
 	if detail.kind == "damage": receive_damage([detail],engine.state.enemies); return
 	f.duration = 2.8 if f.kind in ["skill","boss-skill","boss-charge"] else 2.4
-	if detail.kind == "skill" and detail.get("actor","") == "self" and fx_data.skills.has(detail.get("id","")) and fx_data.skills[detail.id].placement == "hit":
-		var target = Vector2(detail.x,detail.y); var player = Vector2(engine.state.player.x,engine.state.player.y)
-		attack_at(target if target != player else player+[Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT,Vector2.UP][facing])
-	if fx_data.skills.has(f.get("id","")) and fx_data.skills[f.id].placement == "caster" and f.has("caster"):
-		f.x = f.caster.x; f.y = f.caster.y
-	if not f.has("x"): f.merge(engine.state.player)
 	effects.append(f)
 func sprite(texture: Texture2D,cell: Vector2i,p: Vector2,size_px: float = 64.0,source_px: float = 64.0,tint: Color = Color.WHITE) -> void:
 	draw_texture_rect_region(texture,Rect2(p,Vector2.ONE*size_px),Rect2(Vector2(cell)*source_px,Vector2.ONE*source_px),tint)
@@ -139,6 +137,7 @@ func _draw() -> void:
 		var frame = frames.get(i.type,Vector2i(1,2))
 		if i.type == "gear": frame = Vector2i(2,0) if engine.gear_defs[i.gear.baseId].slot == "weapon" else Vector2i(3,0)
 		sprite(props,frame,Vector2(i.x,i.y)*64)
+	effect_centers.clear()
 	for enemy in s.enemies+combat.ghosts(s.enemies):
 		if not engine.can_see(enemy): continue
 		var hit = combat.presentation(enemy); var opacity = 1.0 if s.enemies.any(func(e): return is_same(e,enemy)) else combat.ghost_opacity(enemy)
@@ -146,6 +145,11 @@ func _draw() -> void:
 		var p = Vector2(enemy.x,enemy.y)*64
 		p += enemy_offset(enemy)+hit.offset
 		foot_shadow(p)
+		var visual_size = 2 if enemy.get("boss",false) else 1
+		var bounds = Rect2(p+Vector2((1-visual_size)*32,(1-visual_size)*64),Vector2.ONE*64*visual_size)
+		var index_for_center = enemy_art_index(enemy); var center = Effect.enemy_center(bounds,index_for_center,fx_data)
+		if not enemy.get("boss",false): center.y += idle_crouch(enemy)
+		effect_centers.append({"actor":enemy,"center":center})
 		if enemy.get("boss",false):
 			var index = ["boss-b20","boss-b10","boss-b1"].find(enemy.baseId)
 			sprite(boss_flash if hit.flash else bosses,Vector2i(index,0),p-Vector2(32,64),128,128,tint)
@@ -158,6 +162,7 @@ func _draw() -> void:
 	var state = "dead" if engine.state.phase == "dead" and actor_elapsed >= dead_since else "attacking" if not pause_effects and actor_elapsed-attack_started < attack_duration else "idle"
 	var pose = Character.pose(hero_definition,idle_clock*1000,state); var hero_box = Character.draw_box(hero_definition,hero_position); var progress = clampf((actor_elapsed-attack_started)/attack_duration,0,1)
 	var lunge = (Character.attack_offset(hero_definition,facing,progress) if state == "attacking" else Vector2.ZERO)+combat.presentation(null,true).offset; var opacity = clampf(1-(actor_elapsed-dead_since)/.78,0,1) if state == "dead" and dead_since >= 0 else 0.0 if state == "dead" else 1.0
+	hero_effect_center = Effect.hero_center(hero_position,hero_definition,lunge,fx_data)
 	foot_shadow(hero_position*64+lunge,opacity)
 	sprite(hero,Vector2i(pose,facing),hero_box.position+lunge,hero_box.size.x,128,Color(1,1,1,opacity))
 	if state == "attacking" and progress >= .25 and progress < .75:
@@ -169,31 +174,23 @@ func draw_overlay() -> void:
 	if engine == null or engine.state.is_empty() or foreground == null: return
 	var s = engine.state; var scale_value = Presentation.camera_scale(size,s.gimmick.id == "fog",zoom); var offset = shake_offset()+size*.5-(visual_position()+Vector2(.5,.5))*64*scale_value
 	foreground.draw_set_transform(offset,0,Vector2.ONE*scale_value)
-	for enemy in s.enemies:
-		if not engine.can_see(enemy): continue
-		if enemy.has("bossCast"):
-			var cast = enemy.bossCast; var skill = engine.data.bossSkills[enemy.baseId]
-			for y in range(maxi(0,cast.origin.y-skill.range),mini(35,cast.origin.y+skill.range+1)):
-				for x in range(maxi(0,cast.origin.x-skill.range),mini(47,cast.origin.x+skill.range+1)):
-					var cell = {"x":x,"y":y}; var d = engine.distance(cast.origin,cell)
-					var marked = engine.pos(cell) == engine.pos(cast.target) if skill.pattern == "tile" else d >= skill.get("minRange",0) and d <= skill.range
-					if marked and s.grid[y][x]: foreground.draw_rect(Rect2(Vector2(x,y)*64,Vector2.ONE*64),Color(.35,.65,.85,.35) if enemy.baseId == "boss-b10" else Color(.85,.68,.25,.35) if enemy.baseId == "boss-b1" else Color(.8,.25,.12,.35))
+	draw_boss_warnings()
 	for f in effects:
 		if f.kind == "damage": continue
 		var id = f.get("id",f.get("skill",""))
+		if f.kind == "boss-charge": continue
 		if f.kind == "trap":
-			var index = ["spike","teleport","snare","weaken","alarm","mist"].find(f.get("type","")); var fade = clampf((f.duration-(elapsed-f.time))/.6,0,1)
-			if index >= 0: foreground_sprite(trap_fx,Vector2i(index%3,int(index/3)),Vector2(f.x+.5,f.y+1)*64-Vector2(64,105),128,128,Color(1,1,1,fade))
-		elif id in ["boss-b20","boss-b10","boss-b1"] and f.kind != "boss-charge":
-			var row = ["boss-b20","boss-b10","boss-b1"].find(id); var frame = mini(7,int((elapsed-f.time)/f.duration*8)); var center = Vector2(f.x+.5,f.y+.5)*64; foreground_sprite(boss_fx,Vector2i(frame,row),center-Vector2(64,64),128,128)
+			for instruction in Effect.trap_draws(f,(elapsed-f.time)*1000):
+				if not f.get("hero",false) and not engine.can_see({"x":instruction.at.x,"y":instruction.at.y}): continue
+				foreground.draw_texture_rect_region(trap_fx,instruction.rect,Rect2(Vector2(instruction.index%3,int(instruction.index/3))*128,Vector2.ONE*128),Color(1,1,1,instruction.alpha))
 		elif fx_data.skills.has(id):
-			var definition = fx_data.skills[id]
-			var index = mini(7,int((elapsed-f.time)/f.duration*8))
-			var center = Vector2(f.x+0.5,f.y+0.5)*64
-			foreground_sprite(atlases[definition.theme],Vector2i(index,definition.row),center-Vector2(64,64),128,128)
-		else:
-			var fade = 1.0-(elapsed-f.time)/f.duration
-			foreground.draw_circle(Vector2(f.x+0.5,f.y+0.5)*64,30+30*(1-fade),Color(0.8,0.65,0.3,fade),false,4)
+			var frame = Effect.frame((elapsed-f.time)*1000,fx_data)
+			if not frame.alive: continue
+			var center = resolve_effect(f.target)
+			if center == null: continue
+			var definition = fx_data.skills[id]; var bounds = Effect.box(definition,center,fx_data)
+			foreground.draw_texture_rect_region(atlases[definition.theme],bounds,Rect2(Vector2(frame.index,definition.row)*128,Vector2.ONE*128),Color(1,1,1,frame.opacity))
+
 	draw_enemy_attacks()
 	draw_contact_effects()
 	foreground.draw_set_transform(offset-shake_offset(),0,Vector2.ONE*scale_value)
@@ -211,7 +208,7 @@ func draw_overlay() -> void:
 	if not effects.is_empty():
 		for effect in effects:
 			if effect.kind not in ["skill","boss-charge","boss-skill"]: continue
-			var id = effect.get("id",""); var skill_name = engine.cards.get("skill:"+id,{}).get("name",engine.data.bossSkills.get(id,{}).get("name","スキル")); var actor_name = "骸" if effect.get("actor","") == "self" else "魔物"
+			var id = effect.get("id",""); var skill_name = engine.cards.get("skill:"+id,{}).get("name",engine.data.bossSkills.get(id,{}).get("name","スキル")); var actor_name = ("倅" if hero_definition.id.begins_with("segare") else "骸") if effect.get("actor","") == "self" else effect.get("actorName","魔物")
 			if id in ["boss-b20","boss-b10","boss-b1"]: actor_name = engine.enemies_by_id[id].name
 			var announcement = actor_name+"が「"+skill_name+"」を"+("構えた" if effect.kind == "boss-charge" else "発動"); var font = get_theme_default_font(); var width = font.get_string_size(announcement,HORIZONTAL_ALIGNMENT_LEFT,-1,23).x; var anchor = Vector2((size.x-width)/2,size.y*.67); foreground.draw_style_box(announcement_style(),Rect2(anchor-Vector2(15,28),Vector2(width+30,44))); foreground.draw_string(font,anchor,announcement,HORIZONTAL_ALIGNMENT_LEFT,-1,23,Color("f5dfab")); break
 	if not show_minimap: return
@@ -304,11 +301,7 @@ func update_atmosphere() -> void:
 func foreground_sprite(texture: Texture2D,cell: Vector2i,p: Vector2,size_px: float = 64.0,source_px: float = 64.0,tint: Color = Color.WHITE) -> void:
 	foreground.draw_texture_rect_region(texture,Rect2(p,Vector2.ONE*size_px),Rect2(Vector2(cell)*source_px,Vector2.ONE*source_px),tint)
 func enemy_sprite(enemy: Dictionary,index: int,p: Vector2,tint: Color = Color.WHITE,flash: bool = false) -> void:
-	var entries = enemy_phases.filter(func(entry): return entry.actor == enemy)
-	if entries.is_empty():
-		var entry = {"actor":enemy,"phase":Atmosphere.enemy_phase(enemy.baseId,enemy.x,enemy.y)}; enemy_phases.append(entry); entries.append(entry)
-	var hurt = combat.hurt(enemy) or enemy.hp <= 0
-	var crouch = Atmosphere.enemy_idle(idle_clock*1000,entries[0].phase,hurt or enemy_offset(enemy) != Vector2.ZERO)
+	var crouch = idle_crouch(enemy)
 	var texture = enemy_flash if flash else foes
 	var cut = idle_cuts[index] if index < idle_cuts.size() else 54; var source = Vector2(index%5,int(index/5))*64
 	if crouch > 0:
@@ -361,7 +354,10 @@ func draw_contact_effects() -> void:
 			var q = (progress-.22)/.51; var end = -1.3+2.45*q; var color = Color("f8efd2"); color.a = .7*(1-q*.7); foreground.draw_arc((e.from+Vector2(.5,.5))*64,32,maxf(-1.3,end-.72)+direction.angle(),end+direction.angle(),20,color,2,true)
 		if e.time == null: continue
 		var age = combat.time-e.time
-		var center = (visual_position()+Vector2(.5,.5))*64+combat.presentation(null,true).offset if e.hero else (e.at+Vector2(.5,.5))*64+combat.presentation(e.target).offset
+		var center = hero_effect_center if e.hero else (e.at+Vector2(.5,.5))*64
+		if not e.hero:
+			for entry in effect_centers:
+				if e.target != null and is_same(entry.actor,e.target): center = entry.center; break
 		center -= direction*64*.18
 		var boss_defeat = e.target != null and e.target.get("boss",false) and e.target.hp <= 0
 		var skill_hit = e.get("impact","") == "skill"; var spark_time = 240.0 if boss_defeat else 140.0 if skill_hit else 105.0 if e.speed >= 2 else 4000.0/60
@@ -382,3 +378,41 @@ func feedback_remaining() -> float:
 		var delay = maxf(0,e.contact-combat.actor_time) if e.time == null else -maxf(0,combat.time-e.time)
 		wait = maxf(wait,(delay+(540 if e.target.get("boss",false) else 350))/1000)
 	return wait+Feedback.hit_stop(speed)/1000 if wait > 0 else 0.0
+
+func enemy_art_index(enemy: Dictionary) -> int:
+	if enemy.get("boss",false): return -1
+	for n in engine.data.monsters.size():
+		if engine.data.monsters[n].id == enemy.get("spriteId",enemy.baseId): return n
+	return -1
+func idle_crouch(enemy: Dictionary) -> int:
+	var entries = enemy_phases.filter(func(entry): return is_same(entry.actor,enemy))
+	if entries.is_empty():
+		var entry = {"actor":enemy,"phase":Atmosphere.enemy_phase(enemy.baseId,enemy.x,enemy.y)}; enemy_phases.append(entry); entries.append(entry)
+	return Atmosphere.enemy_idle(idle_clock*1000,entries[0].phase,combat.hurt(enemy) or enemy.hp <= 0 or enemy_offset(enemy) != Vector2.ZERO)
+func add_skill_effect(event: Dictionary,roster: Array = []) -> void:
+	if not fx_data.skills.has(event.id): return
+	var records = Effect.bindings(event,roster,engine.state,fx_data)
+	for target in records:
+		var f = event.duplicate(true); f.kind = "skill"; f.time = elapsed; f.duration = float(fx_data.durationsMs.reduce(func(a,b): return a+b,0))/1000; f.target = target; effects.append(f)
+	if event.get("actor","") == "self" and fx_data.skills[event.id].placement == "hit" and attack_started != actor_elapsed:
+		var player = Vector2(engine.state.player.x,engine.state.player.y); var at = event.targets[0] if not event.get("targets",[]).is_empty() else null
+		attack_at(Vector2(at.x,at.y) if at != null else player+[Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT,Vector2.UP][facing])
+func resolve_effect(target: Dictionary):
+	if target.kind == "hero": return hero_effect_center
+	if target.kind == "ground": return (target.at+Vector2(.5,.5))*64 if engine.can_see({"x":target.at.x,"y":target.at.y}) else null
+	var actor = target.get("actor"); var living = actor != null and engine.state.enemies.any(func(e): return is_same(e,actor)); var at = Vector2(actor.x,actor.y) if living else target.at
+	if not engine.can_see({"x":at.x,"y":at.y}): return null
+	for entry in effect_centers:
+		if actor != null and is_same(entry.actor,actor): return entry.center
+	return Effect.enemy_center(Rect2(at*64,Vector2.ONE*64),enemy_art_index(actor) if actor != null else -1,fx_data)
+func draw_boss_warnings() -> void:
+	if engine.state.phase != "explore": return
+	for enemy in engine.state.enemies:
+		if not enemy.has("bossCast") or not engine.can_see(enemy) or not engine.data.bossSkills.has(enemy.baseId): continue
+		var skill = engine.data.bossSkills[enemy.baseId]; var color = Color("8be3ef") if skill.pattern == "ring" else Color("f2aa7e") if skill.pattern == "tile" else Color("f1d77d")
+		for cell in Effect.warning_tiles(engine.state,enemy,engine.data.bossSkills):
+			if not engine.can_see(cell): continue
+			var bounds = Rect2(Vector2(cell.x,cell.y)*64+Vector2(3,3),Vector2(58,58)); color.a = .11; foreground.draw_rect(bounds,color); color.a = .8; foreground.draw_rect(bounds,color,false,2)
+		color.a = 1; var font = get_theme_default_font(); var label = skill.name+" あと"+str(maxi(0,enemy.bossCast.releaseAt-engine.state.steps))+"ターン"; var width = font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x; var at = Vector2((enemy.x+.5)*64-width/2,(enemy.y-1)*64-52)
+		for shift in [Vector2(-2,0),Vector2(2,0),Vector2(0,-2),Vector2(0,2)]: foreground.draw_string(font,at+shift,label,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("111716"))
+		foreground.draw_string(font,at,label,HORIZONTAL_ALIGNMENT_LEFT,-1,13,color)

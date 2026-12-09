@@ -15,7 +15,14 @@ func _initialize() -> void:
 		for enemy_actor in [false,true]:
 			if enemy_actor and c.id in ["trap-step","treasure-bet","homeward"]: continue
 			var e = fixture(); var actor = e.state.enemies[0] if enemy_actor else {}
+			var before = e.point(e.pos(e.state.player if actor.is_empty() else actor))
 			if not E.Skills.cast(e,c.id,actor): push_error("Skill did not cast "+c.id); quit(1); return
+			var casts = e.events.filter(func(event): return event.kind == "skill" and event.id == c.id)
+			if casts.size() != 1: push_error("Missing cast metadata "+c.id); quit(1); return
+			var cast = casts[0]; var expected = []
+			for hit in e.state.damageEvents:
+				if hit.get("hero",false) == enemy_actor and not expected.has(e.point(e.pos(hit))): expected.append(e.point(e.pos(hit)))
+			if cast.targets != expected or cast.from != before or cast.caster != e.point(e.pos(e.state.player if actor.is_empty() else actor)) or cast.side != ("enemy" if enemy_actor else "hero"): push_error("Cast metadata mismatch "+c.id); quit(1); return
 			if E.Skills.cast(e,c.id,actor): push_error("Skill repeated "+c.id); quit(1); return
 			count += 1
 	for a in E.new().data.augments:

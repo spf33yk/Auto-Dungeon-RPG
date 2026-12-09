@@ -640,6 +640,7 @@ func trigger_trap(actor: Dictionary = {}) -> void:
 	if trap == null:
 		owner.trapContact = null
 		return
+	var effect_origin = point(pos(p))
 	trap.revealed = true
 	trap.spent = rng() < 0.5
 	var protection = actor.is_empty() and theme().trapPass > 0
@@ -668,8 +669,8 @@ func trigger_trap(actor: Dictionary = {}) -> void:
 					enemy.aggro = true
 					enemy.trapAlarm = {"x":p.x,"y":p.y,"until":state.steps+5}
 	log_line(("骸" if actor.is_empty() else actor.name)+"が"+data.traps.filter(func(t): return t.id == trap.type)[0].name+"を踏んだ。","bad")
-	event("trap",{"type":trap.type,"x":p.x,"y":p.y})
-	event("sound",{"id":"debuff" if trap.type in ["snare","weaken","mist"] else "trap"})
+	event("trap",{"type":trap.type,"x":effect_origin.x,"y":effect_origin.y,"at":effect_origin,"hero":actor.is_empty(),"destination":point(pos(p)) if pos(p) != pos(effect_origin) else null})
+	if actor.is_empty(): event("sound",{"id":"debuff" if trap.type in ["snare","weaken","mist"] else "warp" if pos(p) != pos(effect_origin) else "trap"})
 func warp_destination(actor: Dictionary = {},from_trap: bool = false):
 	if not from_trap and trap_active("snare",actor): return null
 	var p = state.player if actor.is_empty() else actor
@@ -719,7 +720,7 @@ func boss_action(enemy: Dictionary,can_start: bool) -> bool:
 		log_line(enemy.name+"は「"+skill.name+"」を放った。","bad boss-skill")
 		if landed: hit_hero(enemy,skill.power,enemy.baseId)
 		else: log_line("骸は「"+skill.name+"」をかわした。","good")
-		event("skill",{"id":enemy.baseId,"x":state.player.x if landed else cast.target.x,"y":state.player.y if landed else cast.target.y,"caster":point(pos(enemy))})
+		event("skill",{"id":enemy.baseId,"x":state.player.x if landed else cast.target.x,"y":state.player.y if landed else cast.target.y,"caster":point(pos(enemy)),"from":point(pos(enemy)),"side":"enemy","targets":[state.player.duplicate()] if landed else [],"ground":null if landed else cast.target.duplicate()})
 		event("sound",{"id":enemy.baseId})
 		return true
 	if not can_start or blocked or state.profile.normalClears < 1 or enemy.get("bossSkillUsed",false) or float(enemy.hp)/enemy.maxHp > skill.hpRatio or distance(enemy,state.player) > skill.range or not line_of_sight(enemy,state.player): return false

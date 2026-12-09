@@ -267,3 +267,6 @@ Godotのdisplay_guard.gdは独立したCanvasLayerでタッチ端末の縦横を
 
 
 Godotのcombat_feedback.gdは表示専用のtime／actor_time／hold_untilと、接触前後のイベント・敵個体の参照を保持する。game.gdはtick前の敵配列を浅く保持し、tick後のダメージをmap_view.receive_damageへ渡す。罠の表示イベントも受け取り、接触で数値と既存の被弾音を発行する。map_viewはactor_timeで移動／攻撃、timeで数値／FX、独立した待機時計で休止中の足踏みを進める。削除済みの敵はゲーム状態へ戻さず表示参照だけを残す。白アトラスは元アルファから一度生成してキャッシュする。export-godot-combat.mjsの既存JS参照とcombat.gdで16ケースを比較し、combat_map.gdで両主人公の接触・休止・透過・撃破保持を実ノード検査する。?verify=1&combat=1は無音・通常保存から隔離した戦闘表示の検証画面で、通常攻撃／主人公被弾／ボス撃破、骸／倅、1/60秒送り・接触位置・再生停止を切り替える。
+
+
+effect_presentation.gdが既存skill-effects.js・trap-effects.js・boss-techniques-view.jsの表示計算を担う。skills.gdはキャスト前の地点・発生済みダメージの開始位置を保持し、終了時に実際の対象を重複なく列挙する。engine.gdは転移罠の開始／到着地点とボス技の命中対象／空振り床を表示イベントへ渡す。追加メタデータはengine.eventsだけへ載せ、state・保存・乱数を変更しない。game.gdはtick前の敵個体と座標を保持し、map_viewは生存中の身体中心または記録地点へ解決する。描画コマと不透明度は素材登録から取得する。export-godot-effects.mjsの既存JS描画参照をeffects.gdへ渡し、effect_map.gdで72通りの画面生成と4倍速・休止・消滅・状態不変を検査する。?verify=1&effects=1は通常保存から隔離した無音の演出検証画面。

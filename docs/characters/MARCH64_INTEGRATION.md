@@ -16,3 +16,6 @@ Godotの主人公移動は1マスをcubic補間し、転移は即時反映する
 
 
 Godotの骸／倅は同じcombat_feedback.gdを使用し、通常攻撃の接触・被弾反動・停止・休止の検証対象とする。承認済み4方向4姿勢・128pxセル・身体64px基準・800ms・等倍率と接地は変更しない。白点滅は敵画像だけへ適用する。戦闘表示の検証画面から両主人公を切り替えられる。
+
+
+Godotのスキル中心はeffects.jsonのheroBodyCenterを、骸／倅それぞれのanchor・displayScaleへ変換し、攻撃と被弾の表示オフセットを加える。effect_presentation.gdの参照比較とeffect_map.gdの両素材による検査を行う。主人公の素材・寸法・周期は変更しない。
