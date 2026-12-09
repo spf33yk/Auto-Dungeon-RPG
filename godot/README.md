@@ -37,7 +37,7 @@ PRではGodot source checksで同じテスト・書き出しを確認。公開�
 
 ## ゲーム処理と保存
 
-JavaScript版を呼び出す互換コアは使用しません。native/のGDScriptがゲーム状態・乱数・ターン・技能・UIを実行します。data/は文字・数値・画像登録・既存演出の座標データのJSONです。制作時の参照出力はnode scripts/export-godot-reference.mjs、整合確認は同コマンドの--check。図鑑・UIの参照出力はexport-godot-codex.mjs。通常能力の比較はexport-godot-journey.mjs、表示計算はexport-godot-presentation.mjsで参照を生成し、同じ--checkで検査します。動画の再変換にはFFmpegを指定してconvert-godot-media.mjs --bin <実行ファイル>を使い、派生物とmanifestを同時更新します。CIは保存済みハッシュを検査するためFFmpegを要求しません。
+JavaScript版を呼び出す互換コアは使用しません。native/のGDScriptがゲーム状態・乱数・ターン・技能・UIを実行します。data/は文字・数値・画像登録・既存演出の座標データのJSONです。制作時の参照出力はnode scripts/export-godot-reference.mjs、整合確認は同コマンドの--check。図鑑・UIの参照出力はexport-godot-codex.mjs。通常能力の比較はexport-godot-journey.mjs、表示計算はexport-godot-presentation.mjsで参照を生成し、同じ--checkで検査します。戦闘表示の参照はexport-godot-combat.mjsで生成し、同じ--checkで検査します。動画の再変換にはFFmpegを指定してconvert-godot-media.mjs --bin <実行ファイル>を使い、派生物とmanifestを同時更新します。CIは保存済みハッシュを検査するためFFmpegを要求しません。
 
 Godot専用のnative-journey-v1.jsonと設定をuser://へ保存します。verify=1／--verifyでは別のverification-journey-v1.jsonを使い、BGM・映像内音声・効果音を停止し、通常設定へ書き込みません。既存JS版のlocalStorage・v16は触りません。Godot保存は設定からJSON文字列の出力／読み込みが可能です。JS版保存のインポートは未対応です。
 

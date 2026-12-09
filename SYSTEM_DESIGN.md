@@ -264,3 +264,6 @@ Godotのmap_view.gdは地形と身体を描き、exploration_light.gdshaderの�
 
 
 Godotのdisplay_guard.gdは独立したCanvasLayerでタッチ端末の縦横を監視する。縦向き案内中だけWindow.content_scale_sizeを実画面に合わせ、終了時に元の基準寸法へ戻す。game.gdの自動／手動tickとmap_viewの演出時計をguardで止め、runningとoverlay自体は変更しない。タッチメニューと右クリックはtoggle_condition_joinを共用し、カード返却は既存Placement.removeを通す。検証時のみ?verify=1&touch=1でタッチ導線を再現可能。touch.gdは切替・返却・行操作・回転前後の進行／ダイアログ維持を実ノードで検査する。
+
+
+Godotのcombat_feedback.gdは表示専用のtime／actor_time／hold_untilと、接触前後のイベント・敵個体の参照を保持する。game.gdはtick前の敵配列を浅く保持し、tick後のダメージをmap_view.receive_damageへ渡す。罠の表示イベントも受け取り、接触で数値と既存の被弾音を発行する。map_viewはactor_timeで移動／攻撃、timeで数値／FX、独立した待機時計で休止中の足踏みを進める。削除済みの敵はゲーム状態へ戻さず表示参照だけを残す。白アトラスは元アルファから一度生成してキャッシュする。export-godot-combat.mjsの既存JS参照とcombat.gdで16ケースを比較し、combat_map.gdで両主人公の接触・休止・透過・撃破保持を実ノード検査する。?verify=1&combat=1は無音・通常保存から隔離した戦闘表示の検証画面で、通常攻撃／主人公被弾／ボス撃破、骸／倅、1/60秒送り・接触位置・再生停止を切り替える。

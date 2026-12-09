@@ -74,6 +74,7 @@ func _ready() -> void:
 	display_guard = preload("res://native/display_guard.gd").new(); display_guard.game = self; add_child(display_guard)
 	title_screen()
 	print("GODOT_NATIVE_GAME_READY muted=",verify)
+	if verify and OS.has_feature("web") and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('combat') === '1'")): combat_preview()
 func apply_audio() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"),verify or bool(settings.muted))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"),linear_to_db(maxf(.0001,settings.get("sfxVolume",30)/300.0)))
@@ -511,6 +512,8 @@ func start_exploration() -> void:
 func exploration_screen(auto: bool = true) -> void:
 	clear_screen(); play_music(exploration_music())
 	map_view = MapView.new(); map_view.engine = engine; map_view.zoom = settings.zoom; map_view.brightness = settings.get("brightness",50); map_view.minimap_size = settings.get("minimap","medium"); map_view.shake_enabled = settings.get("shake",true); map_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(map_view); move_child(map_view,root.get_parent().get_index())
+	map_view.hit_fired.connect(func(event):
+		if event.hero and not event.trap: sound("hurt"))
 	header()
 	var space = Control.new(); space.size_flags_vertical = Control.SIZE_EXPAND_FILL; root.add_child(space)
 	log_view = RichTextLabel.new(); log_view.custom_minimum_size.y = 96; log_view.bbcode_enabled = true; log_view.scroll_active = false; log_view.add_theme_font_size_override("normal_font_size",16); log_view.scroll_following = false; root.add_child(log_view)
@@ -547,14 +550,17 @@ func _process(delta: float) -> void:
 func take_turn() -> void:
 	if display_guard != null and display_guard.blocked: return
 	if engine.state.phase != "explore" or resolving: return
+	var before_roster = engine.state.enemies.duplicate()
 	var before_position = Vector2(engine.state.player.x,engine.state.player.y)
 	engine.tick(); play_music(exploration_music())
 	if map_view != null:
 		map_view.speed = pow(2,int(settings.speed)); map_view.move_duration = MapView.Presentation.move_seconds(map_view.speed); map_view.begin_motion(before_position)
 	var hold = .78 if engine.state.phase == "dead" else maxf(map_view.move_duration,.3) if not running and map_view != null else 0.0
-	if engine.state.phase == "dead" and map_view != null: map_view.dead_since = map_view.elapsed
+	var visual_hits = engine.state.damageEvents.duplicate()
 	for detail in engine.events:
-		if detail.kind == "sound": sound(detail.id)
+		if detail.kind == "sound":
+			if detail.id != "hurt": sound(detail.id)
+		elif detail.kind == "damage" and detail.get("impact","") == "trap": visual_hits.append(detail)
 		elif detail.kind in ["skill","boss-skill","boss-charge","trap"] and map_view != null:
 			map_view.add_effect(detail)
 			hold = maxf(hold,2.4 if detail.kind == "trap" else 2.8)
@@ -563,8 +569,9 @@ func take_turn() -> void:
 	engine.events.clear()
 	if map_view != null:
 		map_view.attack_duration = MapView.Character.attack_seconds(map_view.hero_definition,map_view.speed)
-		for damage in engine.state.damageEvents:
-			var detail = damage.duplicate(); detail.kind = "damage"; map_view.add_effect(detail)
+		map_view.receive_damage(visual_hits,before_roster)
+		if engine.state.phase == "dead": hold = maxf(hold,map_view.mark_hero_death())
+		if engine.state.phase == "cleared": hold = maxf(hold,map_view.feedback_remaining())
 	update_exploration()
 	if hold > 0:
 		resolving = true
@@ -990,4 +997,26 @@ func character_preview() -> void:
 		var view = MapView.new(); view.engine = engine; view.custom_minimum_size = Vector2(330,300); view.show_minimap = false; column.add_child(view); view.set_actor(actor); views.append(view)
 	var controls = row(box)
 	for i in 4: button(controls,["下","左","右","上"][i],func(): for view in views: view.facing = i)
-	button(controls,"攻撃",func(): for view in views: view.attack_started = view.elapsed)
+	button(controls,"攻撃",func(): for view in views: view.attack_started = view.actor_elapsed)
+
+func combat_preview(actor: String = "mukuro",scenario: String = "enemy") -> void:
+	if not verify: return
+	engine.new_game(808); var s = engine.state; s.phase = "explore"; s.augmentStarted = true; s.player = {"x":5,"y":5}; s.gimmick = {"id":"none"}; s.items.clear(); s.traps.clear(); s.obstacles.clear(); s.enemies.clear()
+	for y in 35:
+		for x in 47: s.grid[y][x] = 1 if x > 0 and y > 0 and x < 46 and y < 34 else 0; s.seen[y][x] = true
+	engine.spawn_enemy(engine.data.monsters[0],{"x":6,"y":5}); engine.spawn_enemy(engine.enemies_by_id["boss-b20"],{"x":8,"y":5}); s.enemies[1].boss = true
+	exploration_screen(false); map_view.set_actor(actor); map_view.set_process(false)
+	var hits = [{"x":6,"y":5,"hero":false,"damage":7,"impact":"melee","source":{"x":5,"y":5}}]; var roster = s.enemies.duplicate()
+	if scenario == "hero": hits = [{"x":5,"y":5,"hero":true,"damage":4,"impact":"melee","source":{"x":6,"y":5}}]
+	elif scenario == "boss":
+		s.enemies[1].hp = 0; s.enemies.remove_at(1); hits = [{"x":8,"y":5,"hero":false,"damage":30,"critical":true,"impact":"skill","skillId":"sweep","source":{"x":5,"y":5}}]
+	map_view.receive_damage(hits,roster)
+	var controls = GridContainer.new(); controls.columns = 4; root.add_child(controls)
+	button(controls,"通常攻撃",func(): combat_preview(actor,"enemy"))
+	button(controls,"主人公被弾",func(): combat_preview(actor,"hero"))
+	button(controls,"ボス撃破",func(): combat_preview(actor,"boss"))
+	button(controls,"倅へ" if actor == "mukuro" else "骸へ",func(): combat_preview("segare" if actor == "mukuro" else "mukuro",scenario))
+	button(controls,"次の1/60秒",func(): map_view.pause_effects = false; map_view._process(1.0/60); map_view.pause_effects = true)
+	button(controls,"接触まで進める",func(): map_view.pause_effects = false; map_view._process(maxf(0,(.45 if scenario == "hero" else .35)*.3-map_view.actor_elapsed)); map_view.pause_effects = true)
+	button(controls,"再生／停止",func(): animation_paused = not animation_paused; map_view.set_process(not animation_paused))
+	button(controls,"最初へ",func(): combat_preview(actor,scenario))

@@ -1,6 +1,8 @@
 extends Control
+signal hit_fired(event: Dictionary)
 const Character = preload("res://native/character_view.gd")
 const Presentation = preload("res://native/map_presentation.gd")
+const Feedback = preload("res://native/combat_feedback.gd")
 const Atmosphere = preload("res://native/atmosphere.gd")
 const V = preload("res://native/values.gd")
 const ROOT = "res://assets/art/"
@@ -9,7 +11,11 @@ var zoom: float = 1.0
 var brightness: float = 50
 var minimap_size: String = "medium"
 var shake_enabled: bool = true
-var shaken_at: float = -10.0
+var combat = Feedback.new()
+var actor_elapsed: float = 0.0
+var enemy_flash: Texture2D
+var boss_flash: Texture2D
+static var flash_cache: Dictionary = {}
 var walls = preload("res://assets/art/terrain/walls/crypt/autotile-64.png")
 var wall_data = V.read_json("res://assets/art/terrain/walls/crypt/tileset.json")
 var elapsed: float = 0.0
@@ -51,6 +57,7 @@ func _ready() -> void:
 	set_actor("mukuro"); clip_contents = true
 	trap_markers = load("res://assets/art/props/traps-v1/atlas-64.png")
 	prepare_surface()
+	enemy_flash = white_texture(foes); boss_flash = white_texture(bosses)
 	lighting = shader_layer(preload("res://native/exploration_light.gdshader"))
 	mist = shader_layer(preload("res://native/forgetting_mist.gdshader"))
 	var noise = Image.create(32,24,false,Image.FORMAT_RF)
@@ -68,11 +75,16 @@ func _ready() -> void:
 		idle_cuts.append(maxi(1,(bottom if bottom > 0 else 64)-10))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for id in fx_data.atlases: atlases[id] = load(ROOT+"effects/skills-v1/"+fx_data.atlases[id])
+	update_atmosphere()
 func _process(delta: float) -> void:
-	idle_clock += delta
-	if not pause_effects: elapsed += delta
+	if pause_effects: idle_clock += delta
+	else:
+		var before_actor = actor_elapsed
+		var fired = combat.advance((elapsed+delta)*1000); elapsed = combat.time/1000; actor_elapsed = combat.actor_time/1000
+		idle_clock += actor_elapsed-before_actor
+		for event in fired: show_damage(event)
 	effects = effects.filter(func(f): return elapsed-f.time < f.duration)
-	enemy_attacks = enemy_attacks.filter(func(a): return elapsed-a.time < a.duration)
+	enemy_attacks = enemy_attacks.filter(func(a): return actor_elapsed-a.time < a.duration)
 	if engine != null and not engine.state.is_empty(): enemy_phases = enemy_phases.filter(func(entry): return engine.state.enemies.has(entry.actor))
 	if engine != null and not engine.state.is_empty():
 		var p = engine.pos(engine.state.player)
@@ -84,15 +96,11 @@ func _process(delta: float) -> void:
 func add_effect(detail: Dictionary) -> void:
 	var f = detail.duplicate(true)
 	f.time = elapsed
-	if detail.kind == "damage" and not detail.get("hero",false) and detail.get("impact","") in ["melee","skill"] and attack_started != elapsed: attack_at(Vector2(detail.x,detail.y))
-	if detail.kind == "damage" and detail.get("hero",false) and detail.has("source") and detail.get("impact","") in ["melee","skill"]:
-		var source = detail.source; enemy_attacks.append({"from":Vector2(source.x,source.y),"to":Vector2(detail.x,detail.y),"time":elapsed,"duration":minf(.360,.300/speed)})
-	if detail.get("hero",false) and detail.kind == "damage": shaken_at = elapsed
-	f.duration = 2.8 if f.kind in ["skill","boss-skill","boss-charge"] else .85 if f.kind == "damage" else 2.4
-	if f.kind == "damage":
-		for existing in effects:
-			if existing.kind == "damage" and (existing.get("hero",false) if f.get("hero",false) else not existing.get("hero",false) and existing.x == f.x and existing.y == f.y): existing.stack = mini(3,existing.get("stack",0)+1)
-		f.stack = 0
+	if detail.kind == "damage": receive_damage([detail],engine.state.enemies); return
+	f.duration = 2.8 if f.kind in ["skill","boss-skill","boss-charge"] else 2.4
+	if detail.kind == "skill" and detail.get("actor","") == "self" and fx_data.skills.has(detail.get("id","")) and fx_data.skills[detail.id].placement == "hit":
+		var target = Vector2(detail.x,detail.y); var player = Vector2(engine.state.player.x,engine.state.player.y)
+		attack_at(target if target != player else player+[Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT,Vector2.UP][facing])
 	if fx_data.skills.has(f.get("id","")) and fx_data.skills[f.id].placement == "caster" and f.has("caster"):
 		f.x = f.caster.x; f.y = f.caster.y
 	if not f.has("x"): f.merge(engine.state.player)
@@ -131,23 +139,25 @@ func _draw() -> void:
 		var frame = frames.get(i.type,Vector2i(1,2))
 		if i.type == "gear": frame = Vector2i(2,0) if engine.gear_defs[i.gear.baseId].slot == "weapon" else Vector2i(3,0)
 		sprite(props,frame,Vector2(i.x,i.y)*64)
-	for enemy in s.enemies:
+	for enemy in s.enemies+combat.ghosts(s.enemies):
 		if not engine.can_see(enemy): continue
+		var hit = combat.presentation(enemy); var opacity = 1.0 if s.enemies.any(func(e): return is_same(e,enemy)) else combat.ghost_opacity(enemy)
+		var tint = Color(1,1,1,opacity)
 		var p = Vector2(enemy.x,enemy.y)*64
-		p += enemy_offset(enemy)
+		p += enemy_offset(enemy)+hit.offset
 		foot_shadow(p)
 		if enemy.get("boss",false):
 			var index = ["boss-b20","boss-b10","boss-b1"].find(enemy.baseId)
-			sprite(bosses,Vector2i(index,0),p-Vector2(32,64),128,128)
+			sprite(boss_flash if hit.flash else bosses,Vector2i(index,0),p-Vector2(32,64),128,128,tint)
 		else:
 			var index = -1
 			for n in engine.data.monsters.size():
 				if engine.data.monsters[n].id == enemy.get("spriteId",enemy.baseId): index = n; break
-			if index >= 0: enemy_sprite(enemy,index,p)
+			if index >= 0: enemy_sprite(enemy,index,p,tint,hit.flash)
 
-	var state = "dead" if engine.state.phase == "dead" else "attacking" if not pause_effects and elapsed-attack_started < attack_duration else "idle"
-	var pose = Character.pose(hero_definition,idle_clock*1000,state); var hero_box = Character.draw_box(hero_definition,hero_position); var progress = clampf((elapsed-attack_started)/attack_duration,0,1)
-	var lunge = Character.attack_offset(hero_definition,facing,progress) if state == "attacking" else Vector2.ZERO; var opacity = clampf(1-(elapsed-dead_since)/.78,0,1) if state == "dead" and dead_since >= 0 else 0.0 if state == "dead" else 1.0
+	var state = "dead" if engine.state.phase == "dead" and actor_elapsed >= dead_since else "attacking" if not pause_effects and actor_elapsed-attack_started < attack_duration else "idle"
+	var pose = Character.pose(hero_definition,idle_clock*1000,state); var hero_box = Character.draw_box(hero_definition,hero_position); var progress = clampf((actor_elapsed-attack_started)/attack_duration,0,1)
+	var lunge = (Character.attack_offset(hero_definition,facing,progress) if state == "attacking" else Vector2.ZERO)+combat.presentation(null,true).offset; var opacity = clampf(1-(actor_elapsed-dead_since)/.78,0,1) if state == "dead" and dead_since >= 0 else 0.0 if state == "dead" else 1.0
 	foot_shadow(hero_position*64+lunge,opacity)
 	sprite(hero,Vector2i(pose,facing),hero_box.position+lunge,hero_box.size.x,128,Color(1,1,1,opacity))
 	if state == "attacking" and progress >= .25 and progress < .75:
@@ -169,12 +179,7 @@ func draw_overlay() -> void:
 					var marked = engine.pos(cell) == engine.pos(cast.target) if skill.pattern == "tile" else d >= skill.get("minRange",0) and d <= skill.range
 					if marked and s.grid[y][x]: foreground.draw_rect(Rect2(Vector2(x,y)*64,Vector2.ONE*64),Color(.35,.65,.85,.35) if enemy.baseId == "boss-b10" else Color(.85,.68,.25,.35) if enemy.baseId == "boss-b1" else Color(.8,.25,.12,.35))
 	for f in effects:
-		if f.kind == "damage":
-			var font = get_theme_default_font(); var frame = Presentation.damage_frame((elapsed-f.time)*1000,f.get("stack",0)); var rise = frame.rise; var opacity = frame.alpha; var hero_hit = f.get("hero",false)
-			var at = visual_position() if hero_hit else Vector2(f.x,f.y); var label = "−"+str(f.damage)+("!" if f.get("critical",false) else ""); var font_size = 30 if f.get("critical",false) else 25; var width = font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x; var anchor = at*64+Vector2(46.08 if hero_hit else 32,-34 if hero_hit else -42)-Vector2(width/2,rise)
-			for shadow in [Vector2(-2,0),Vector2(2,0),Vector2(0,-2),Vector2(0,2)]: foreground.draw_string(font,anchor+shadow,label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(.035,.035,.043,opacity))
-			foreground.draw_string(font,anchor,label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(1,.61,.60,opacity) if hero_hit else Color(1,.90,.64,opacity))
-			continue
+		if f.kind == "damage": continue
 		var id = f.get("id",f.get("skill",""))
 		if f.kind == "trap":
 			var index = ["spike","teleport","snare","weaken","alarm","mist"].find(f.get("type","")); var fade = clampf((f.duration-(elapsed-f.time))/.6,0,1)
@@ -189,8 +194,19 @@ func draw_overlay() -> void:
 		else:
 			var fade = 1.0-(elapsed-f.time)/f.duration
 			foreground.draw_circle(Vector2(f.x+0.5,f.y+0.5)*64,30+30*(1-fade),Color(0.8,0.65,0.3,fade),false,4)
-	draw_enemy_labels()
 	draw_enemy_attacks()
+	draw_contact_effects()
+	foreground.draw_set_transform(offset-shake_offset(),0,Vector2.ONE*scale_value)
+	draw_enemy_labels()
+	for f in effects:
+		if f.kind != "damage": continue
+		var font = get_theme_default_font(); var frame = Presentation.damage_frame((elapsed-f.time)*1000,f.get("stack",0)); var rise = frame.rise; var opacity = frame.alpha; var hero_hit = f.get("hero",false)
+		if not hero_hit and not engine.can_see(f): continue
+		var boss_height = 64 if not hero_hit and s.enemies.any(func(e): return e.x == f.x and e.y == f.y and e.get("boss",false)) else 0
+		var at = visual_position() if hero_hit else Vector2(f.x,f.y); var label = "−"+str(f.damage)+("!" if f.get("critical",false) else ""); var font_size = 30 if f.get("critical",false) else 25; var width = font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x; var anchor = at*64+Vector2(46.08 if hero_hit else 32,-34 if hero_hit else -42-boss_height)-Vector2(width/2,rise)
+		for shadow in [Vector2(-2,0),Vector2(2,0),Vector2(0,-2),Vector2(0,2)]: foreground.draw_string(font,anchor+shadow,label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(.035,.035,.043,opacity))
+		foreground.draw_string(font,anchor,label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(1,.61,.60,opacity) if hero_hit else Color(1,.90,.64,opacity))
+
 	foreground.draw_set_transform(Vector2.ZERO)
 	if not effects.is_empty():
 		for effect in effects:
@@ -233,23 +249,23 @@ func announcement_style() -> StyleBoxFlat:
 func set_actor(id: String) -> void:
 	var path = ROOT+"characters/"+id+"-march64-v1/"; hero_definition = V.read_json(path+"sprites.json"); hero = load((path+hero_definition.image.split("?")[0]).simplify_path()); slash = load((path+hero_definition.effect.image.split("?")[0]).simplify_path()); queue_redraw()
 func attack_at(position: Vector2) -> void:
-	facing = Character.facing(position-Vector2(engine.state.player.x,engine.state.player.y),facing); attack_started = elapsed
+	facing = Character.facing(position-Vector2(engine.state.player.x,engine.state.player.y),facing); attack_started = actor_elapsed
 func begin_motion(from: Vector2) -> void:
 	var to = Vector2(engine.state.player.x,engine.state.player.y)
-	facing = Character.facing(to-from,facing); motion_from = from; previous = Vector2i(to); last_move = elapsed
+	facing = Character.facing(to-from,facing); motion_from = from; previous = Vector2i(to); last_move = actor_elapsed
 func visual_position() -> Vector2:
 	var to = Vector2(engine.state.player.x,engine.state.player.y)
-	return to if last_move < 0 or engine.state.phase != "explore" else Presentation.position(motion_from,to,elapsed-last_move,move_duration)
+	return to if last_move < 0 or engine.state.phase != "explore" else Presentation.position(motion_from,to,actor_elapsed-last_move,move_duration)
 func enemy_offset(enemy: Dictionary) -> Vector2:
 	for attack in enemy_attacks:
-		if attack.from == Vector2(enemy.x,enemy.y): return Presentation.enemy_attack((elapsed-attack.time)/attack.duration,attack.to-attack.from).offset
+		if is_same(attack.get("actor"),enemy): return Presentation.enemy_attack((actor_elapsed-attack.time)/attack.duration,attack.to-attack.from).offset
 	return Vector2.ZERO
 func draw_enemy_attacks() -> void:
 	for attack in enemy_attacks:
 		var frame = Presentation.enemy_attack((elapsed-attack.time)/attack.duration,attack.to-attack.from)
 		if frame.opacity <= 0: continue
-		var actor = engine.state.enemies.filter(func(e): return Vector2(e.x,e.y) == attack.from)
-		if actor.is_empty() or not engine.can_see(actor[0]): continue
+		var actor = attack.get("actor")
+		if actor == null or not engine.state.enemies.any(func(e): return is_same(e,actor)) or not engine.can_see(actor): continue
 		var direction = (attack.to-attack.from).normalized(); var center = (attack.to+Vector2(.5,.45))*64-direction*Vector2(.22,.15)*64
 		for y in [-4,0,4]:
 			for i in 4:
@@ -287,20 +303,82 @@ func update_atmosphere() -> void:
 	mist.visible = engine.state.gimmick.id == "fog"; mist.material.set_shader_parameter("viewport_size",size); mist.material.set_shader_parameter("center",center); mist.material.set_shader_parameter("clock",idle_clock)
 func foreground_sprite(texture: Texture2D,cell: Vector2i,p: Vector2,size_px: float = 64.0,source_px: float = 64.0,tint: Color = Color.WHITE) -> void:
 	foreground.draw_texture_rect_region(texture,Rect2(p,Vector2.ONE*size_px),Rect2(Vector2(cell)*source_px,Vector2.ONE*source_px),tint)
-func enemy_sprite(enemy: Dictionary,index: int,p: Vector2) -> void:
+func enemy_sprite(enemy: Dictionary,index: int,p: Vector2,tint: Color = Color.WHITE,flash: bool = false) -> void:
 	var entries = enemy_phases.filter(func(entry): return entry.actor == enemy)
 	if entries.is_empty():
 		var entry = {"actor":enemy,"phase":Atmosphere.enemy_phase(enemy.baseId,enemy.x,enemy.y)}; enemy_phases.append(entry); entries.append(entry)
-	var hurt = effects.any(func(e): return e.kind == "damage" and not e.get("hero",false) and e.x == enemy.x and e.y == enemy.y and elapsed-e.time < .4)
+	var hurt = combat.hurt(enemy) or enemy.hp <= 0
 	var crouch = Atmosphere.enemy_idle(idle_clock*1000,entries[0].phase,hurt or enemy_offset(enemy) != Vector2.ZERO)
+	var texture = enemy_flash if flash else foes
 	var cut = idle_cuts[index] if index < idle_cuts.size() else 54; var source = Vector2(index%5,int(index/5))*64
 	if crouch > 0:
-		draw_texture_rect_region(foes,Rect2(p+Vector2(0,cut),Vector2(64,64-cut)),Rect2(source+Vector2(0,cut),Vector2(64,64-cut)))
-		draw_texture_rect_region(foes,Rect2(p+Vector2(0,crouch),Vector2(64,cut)),Rect2(source,Vector2(64,cut)))
-	else: sprite(foes,Vector2i(index%5,int(index/5)),p)
+		draw_texture_rect_region(texture,Rect2(p+Vector2(0,cut),Vector2(64,64-cut)),Rect2(source+Vector2(0,cut),Vector2(64,64-cut)),tint)
+		draw_texture_rect_region(texture,Rect2(p+Vector2(0,crouch),Vector2(64,cut)),Rect2(source,Vector2(64,cut)),tint)
+	else: sprite(texture,Vector2i(index%5,int(index/5)),p,64,64,tint)
 func shake_offset() -> Vector2:
-	return Vector2(sin(elapsed*83),cos(elapsed*71))*4 if shake_enabled and elapsed-shaken_at < .20 else Vector2.ZERO
+	return combat.shake(shake_enabled)
 func foot_shadow(p: Vector2,opacity: float = 1) -> void:
 	var points = PackedVector2Array()
 	for i in 32: points.append(p+Vector2(32,62)+Vector2(cos(i*TAU/32)*18.56,sin(i*TAU/32)*5.76))
 	draw_colored_polygon(points,Color(.027,.063,.051,.4*opacity))
+
+func receive_damage(hits: Array,roster: Array = []) -> void:
+	var visible_hits = hits.filter(func(e): return e.get("hero",false) or engine.can_see(e))
+	var aim = visible_hits.filter(func(e): return not e.get("hero",false) and e.get("impact","") in ["melee","skill"])
+	if not aim.is_empty() and attack_started != actor_elapsed: attack_at(Vector2(aim[0].x,aim[0].y))
+	for e in visible_hits:
+		if e.get("hero",false) and e.has("source"):
+			var source = e.source; var actors = engine.state.enemies.filter(func(a): return a.x == source.x and a.y == source.y)
+			if actors.is_empty(): continue
+			enemy_attacks = enemy_attacks.filter(func(a): return not is_same(a.get("actor"),actors[0])); enemy_attacks.append({"actor":actors[0],"from":Vector2(source.x,source.y),"to":Vector2(e.x,e.y),"time":actor_elapsed,"duration":minf(.360,.300/speed)})
+	combat.queue(visible_hits,roster,engine.state,speed,attack_duration*1000,minf(360,300/speed))
+	for event in combat.advance(elapsed*1000): show_damage(event)
+func show_damage(event: Dictionary) -> void:
+	for existing in effects:
+		if existing.kind == "damage" and (existing.get("hero",false) if event.hero else not existing.get("hero",false) and existing.x == event.x and existing.y == event.y): existing.stack = mini(3,existing.get("stack",0)+1)
+	var f = event.duplicate(false); f.kind = "damage"; f.time = event.time/1000; f.duration = .85; f.stack = 0; effects.append(f); hit_fired.emit(event)
+func mark_hero_death() -> float:
+	var contact = actor_elapsed
+	for e in combat.events:
+		if e.hero and e.time == null: contact = maxf(contact,e.contact/1000)
+	dead_since = contact
+	return .78+contact-actor_elapsed+Feedback.hit_stop(speed)/1000
+static func white_texture(source: Texture2D) -> Texture2D:
+	var key = source.resource_path
+	if flash_cache.has(key): return flash_cache[key]
+	var image = source.get_image(); image.convert(Image.FORMAT_RGBA8)
+	for y in image.get_height():
+		for x in image.get_width():
+			var color = image.get_pixel(x,y); image.set_pixel(x,y,Color(1,1,1,color.a))
+	var texture = ImageTexture.create_from_image(image); flash_cache[key] = texture; return texture
+func draw_contact_effects() -> void:
+	for e in combat.events:
+		if e.trap or not e.primary: continue
+		if not e.hero and not engine.can_see(e): continue
+		var direction = (e.at-e.from).normalized() if e.from != null else Vector2.ZERO
+		var progress = (combat.actor_time-e.start)/(e.enemyDuration if e.hero else e.heroDuration)
+		if e.physical and e.from != null and progress > .22 and progress < .73 and engine.can_see({"x":e.from.x,"y":e.from.y}):
+			var q = (progress-.22)/.51; var end = -1.3+2.45*q; var color = Color("f8efd2"); color.a = .7*(1-q*.7); foreground.draw_arc((e.from+Vector2(.5,.5))*64,32,maxf(-1.3,end-.72)+direction.angle(),end+direction.angle(),20,color,2,true)
+		if e.time == null: continue
+		var age = combat.time-e.time
+		var center = (visual_position()+Vector2(.5,.5))*64+combat.presentation(null,true).offset if e.hero else (e.at+Vector2(.5,.5))*64+combat.presentation(e.target).offset
+		center -= direction*64*.18
+		var boss_defeat = e.target != null and e.target.get("boss",false) and e.target.hp <= 0
+		var skill_hit = e.get("impact","") == "skill"; var spark_time = 240.0 if boss_defeat else 140.0 if skill_hit else 105.0 if e.speed >= 2 else 4000.0/60
+		if age >= 0 and age < spark_time:
+			var points = PackedVector2Array(); var radius = (14 if boss_defeat else 9 if skill_hit else 6)*(1-age/spark_time*.35)
+			for i in 8:
+				var angle = -PI/2+i*PI/4; points.append(center+Vector2(cos(angle),sin(angle))*radius*(.24 if i%2 else 1.0))
+			var color = Color("ffd477") if boss_defeat else Color("ffe5a4") if skill_hit else Color("fff0c3"); color.a = 1-age/spark_time*.75; foreground.draw_colored_polygon(points,color)
+		if age >= 0 and age < 360:
+			var q = age/360; var color = Color("a28d79") if e.hero else Color("a9b78e") if e.target != null and e.target.get("type","") == "slime" else Color("b1b195"); color.a = .78*(1-q)
+			for i in 6:
+				var n = float((int(e.id)*97+i*67)%997)/997; var angle = -2.7+n*3.35; var velocity = 28+((i*37+int(e.id)*11)%26); foreground.draw_circle(center+Vector2(cos(angle)*velocity*q,sin(angle)*velocity*q+27*q*q),1 if i%3 else 2,color)
+
+func feedback_remaining() -> float:
+	var wait = 0.0
+	for e in combat.events:
+		if e.target == null or engine.state.enemies.any(func(actor): return is_same(actor,e.target)): continue
+		var delay = maxf(0,e.contact-combat.actor_time) if e.time == null else -maxf(0,combat.time-e.time)
+		wait = maxf(wait,(delay+(540 if e.target.get("boss",false) else 350))/1000)
+	return wait+Feedback.hit_stop(speed)/1000 if wait > 0 else 0.0
