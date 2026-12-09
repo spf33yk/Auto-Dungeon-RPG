@@ -67,6 +67,8 @@ func run() -> void:
 		var expected = s.logs.filter(func(entry): return "boss-warning" in entry.type or "boss-skill" in entry.type or "boss-cancel" in entry.type)
 		expected.reverse()
 		check(expected.size() == 2 and game.map_view.notices.messages == expected.map(func(entry): return entry.text),"Boss notices match chronological warning and release/cancel logs: "+id)
+	game.clear_screen(); game.save_now(); check(game.overlay == null,"Synthetic journey remains isolated after changing screens")
+	game.title_screen(); check(not game.presentation_preview,"Returning to title restores ordinary verification saving")
 	game.queue_free(); await process_frame
 	if failures == 0: print("NATIVE_TEMPO_PASS both actors at 1/2/4x, consecutive casts, queue/pause, manual stepping, trap arrival; engine and RNG unchanged")
 	quit(1 if failures else 0)

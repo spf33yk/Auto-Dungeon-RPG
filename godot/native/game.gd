@@ -52,6 +52,7 @@ var shards_header: Label
 var undo: Array = []
 var redo: Array = []
 var resolving: bool = false
+var presentation_preview: bool = false
 var preparation_background: TextureRect
 var hp_bar: ProgressBar
 var display_guard
@@ -158,6 +159,7 @@ func select(parent: Node,labels: Array,selected: int,callback: Callable) -> Opti
 	var o = OptionButton.new(); for label in labels: o.add_item(str(label))
 	o.select(maxi(0,selected)); parent.add_child(o); o.item_selected.connect(callback); return o
 func title_screen() -> void:
+	presentation_preview = false
 	clear_screen(); play_music("opening")
 	var saved = store.restore(); var later = not saved.is_empty() and saved.profile.get("trueEnding",false)
 	var aspect = AspectRatioContainer.new(); aspect.ratio = 16.0/9; aspect.stretch_mode = AspectRatioContainer.STRETCH_FIT; aspect.size_flags_vertical = Control.SIZE_EXPAND_FILL; root.add_child(aspect)
@@ -182,6 +184,7 @@ func title_screen() -> void:
 		button(menu,"検証用：準備画面",verification_prepare).add_theme_font_size_override("font_size",13)
 		button(menu,"検証用：忘却の霧",atmosphere_preview).add_theme_font_size_override("font_size",13)
 func start_new(profile: Dictionary) -> void:
+	presentation_preview = false
 	engine.new_game(int(Time.get_unix_time_from_system())%10000000,profile)
 	forecast = {}; undo.clear(); redo.clear(); collapsed.clear()
 	var lines = engine.data.story.opening[1 if profile.normalClears > 0 else 0]
@@ -208,7 +211,7 @@ func resume_screen() -> void:
 	elif engine.state.phase == "dead": defeated()
 	else: exploration_screen(false)
 func save_now() -> void:
-	if verify and is_instance_valid(map_view) and map_view.get_meta("presentation_preview",false): return
+	if verify and presentation_preview: return
 	if not engine.state.is_empty() and not store.save(engine): notice(store.error)
 func header() -> void:
 	var h = row(root)
@@ -745,7 +748,7 @@ func save_dialog() -> void:
 	button(box,"読み込む",func():
 		var parsed = store.decode(editor.text)
 		if parsed.is_empty(): notice(store.error)
-		else: engine.state = parsed; save_now(); resume_screen())
+		else: engine.state = parsed; presentation_preview = false; save_now(); resume_screen())
 func codex(section: String = "",page: int = 0,selected: int = 0) -> void:
 	if overlay is BookScreen:
 		overlay.navigate(section,page,selected); return
@@ -1014,11 +1017,12 @@ func character_preview() -> void:
 
 func combat_preview(actor: String = "mukuro",scenario: String = "enemy") -> void:
 	if not verify: return
+	presentation_preview = true
 	engine.new_game(808); var s = engine.state; s.phase = "explore"; s.augmentStarted = true; s.player = {"x":5,"y":5}; s.gimmick = {"id":"none"}; s.items.clear(); s.traps.clear(); s.obstacles.clear(); s.enemies.clear()
 	for y in 35:
 		for x in 47: s.grid[y][x] = 1 if x > 0 and y > 0 and x < 46 and y < 34 else 0; s.seen[y][x] = true
 	engine.spawn_enemy(engine.data.monsters[0],{"x":6,"y":5}); engine.spawn_enemy(engine.enemies_by_id["boss-b20"],{"x":8,"y":5}); s.enemies[1].boss = true
-	exploration_screen(false); map_view.set_actor(actor); map_view.set_process(false); map_view.set_meta("presentation_preview",true)
+	exploration_screen(false); map_view.set_actor(actor); map_view.set_process(false)
 	var hits = [{"x":6,"y":5,"hero":false,"damage":7,"impact":"melee","source":{"x":5,"y":5}}]; var roster = s.enemies.duplicate()
 	if scenario == "hero": hits = [{"x":5,"y":5,"hero":true,"damage":4,"impact":"melee","source":{"x":6,"y":5}}]
 	elif scenario == "boss":
@@ -1074,7 +1078,7 @@ func tempo_preview(actor: String = "mukuro") -> void:
 		s.orders.append({"target":"self","conditions":[],"effect":{"kind":"skill","id":id}})
 	s.orders.append({"target":"self","conditions":[],"effect":{"kind":"action","id":"wait"}})
 	engine.events.clear()
-	exploration_screen(false); map_view.set_actor(actor); map_view.set_meta("presentation_preview",true)
+	exploration_screen(false); map_view.set_actor(actor)
 	text(root,"連続発動の検証：周辺偵察 → 静寂の構え。演出中もターンは進み、通知は順番に表示します。",14)
 	var controls = row(root)
 	button(controls,"最初へ",func(): tempo_preview(actor))
