@@ -75,7 +75,8 @@ func _ready() -> void:
 	title_screen()
 	print("GODOT_NATIVE_GAME_READY muted=",verify)
 	if verify and OS.has_feature("web"):
-		if bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('effects') === '1'")): effect_preview()
+		if bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('tempo') === '1'")): tempo_preview()
+		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('effects') === '1'")): effect_preview()
 		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('combat') === '1'")): combat_preview()
 func apply_audio() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"),verify or bool(settings.muted))
@@ -128,7 +129,7 @@ func build_theme() -> void:
 		var arrow_image = Image.create(1,1,false,Image.FORMAT_RGBA8); skin.set_icon(arrow,"VScrollBar",ImageTexture.create_from_image(arrow_image))
 	theme = skin
 func clear_screen() -> void:
-	running = false; animation_paused = false; overlay_was_running = false
+	running = false; animation_paused = false; overlay_was_running = false; resolving = false; accumulator = 0.0
 	for child in get_children():
 		if not voices.has(child) and child != music and child != display_guard: remove_child(child); child.queue_free()
 	var background = ColorRect.new(); background.color = Color("07100e"); background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); background.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(background)
@@ -207,6 +208,7 @@ func resume_screen() -> void:
 	elif engine.state.phase == "dead": defeated()
 	else: exploration_screen(false)
 func save_now() -> void:
+	if verify and is_instance_valid(map_view) and map_view.get_meta("presentation_preview",false): return
 	if not engine.state.is_empty() and not store.save(engine): notice(store.error)
 func header() -> void:
 	var h = row(root)
@@ -544,7 +546,7 @@ func _process(delta: float) -> void:
 	if display_guard != null: display_guard.update_layout()
 	if is_instance_valid(map_view): map_view.pause_effects = animation_paused or overlay != null or (display_guard != null and display_guard.blocked)
 	if display_guard != null and display_guard.blocked: return
-	if not running or engine.state.is_empty() or engine.state.phase != "explore" or overlay != null: return
+	if not running or resolving or engine.state.is_empty() or engine.state.phase != "explore" or overlay != null: return
 	accumulator += delta
 	var interval = MapView.Presentation.turn_seconds(pow(2,int(settings.speed)))
 	if accumulator >= interval:
@@ -568,14 +570,18 @@ func take_turn() -> void:
 		elif detail.kind in ["skill","boss-skill","boss-charge","trap"] and map_view != null:
 			if detail.kind == "skill": visual_casts.append(detail)
 			else: map_view.add_effect(detail)
-			hold = maxf(hold,2.4 if detail.kind == "trap" else 2.8)
 		elif detail.kind == "will": will_pending = true
 		elif detail.kind == "story" and detail.get("text","") != "": pending.append(detail.text)
 	engine.events.clear()
 	if map_view != null:
 		map_view.attack_duration = MapView.Character.attack_seconds(map_view.hero_definition,map_view.speed)
 		map_view.receive_damage(visual_hits,before_roster)
+		var boss_notices = engine.state.logs.filter(func(entry): return entry.turn == engine.state.turn and ("boss-warning" in entry.type or "boss-skill" in entry.type or "boss-cancel" in entry.type))
+		boss_notices.reverse()
+		for entry in boss_notices: map_view.notices.push(entry.text)
 		for cast in visual_casts: map_view.add_skill_effect(cast,before_effect_actors)
+		if not running or engine.state.phase != "explore" or engine.state.augmentOffer != null or engine.state.cardOffer != null or will_pending or not pending.is_empty():
+			hold = maxf(hold,map_view.effects_remaining())
 		if engine.state.phase == "dead": hold = maxf(hold,map_view.mark_hero_death())
 		if engine.state.phase == "cleared": hold = maxf(hold,map_view.feedback_remaining())
 	update_exploration()
@@ -584,8 +590,8 @@ func take_turn() -> void:
 		var screen = map_view
 		var until = screen.elapsed+hold
 		while is_instance_valid(screen) and map_view == screen and screen.elapsed < until: await get_tree().process_frame
-		resolving = false
 		if map_view != screen: return
+		resolving = false
 	if engine.state.phase == "dead": save_now(); defeated(); return
 	if engine.state.augmentOffer != null:
 		save_now(); reward_screen(true,func(): exploration_screen(true)); return
@@ -993,6 +999,7 @@ func resume_after_dialog() -> void:
 	if not engine.state.is_empty() and engine.state.phase == "explore" and is_instance_valid(map_view): running = overlay_was_running; animation_paused = not running
 	overlay_was_running = false
 func single_turn() -> void:
+	if resolving or overlay != null or not is_instance_valid(map_view): return
 	running = false; animation_paused = false
 	await take_turn()
 	if not running: animation_paused = true
@@ -1011,7 +1018,7 @@ func combat_preview(actor: String = "mukuro",scenario: String = "enemy") -> void
 	for y in 35:
 		for x in 47: s.grid[y][x] = 1 if x > 0 and y > 0 and x < 46 and y < 34 else 0; s.seen[y][x] = true
 	engine.spawn_enemy(engine.data.monsters[0],{"x":6,"y":5}); engine.spawn_enemy(engine.enemies_by_id["boss-b20"],{"x":8,"y":5}); s.enemies[1].boss = true
-	exploration_screen(false); map_view.set_actor(actor); map_view.set_process(false)
+	exploration_screen(false); map_view.set_actor(actor); map_view.set_process(false); map_view.set_meta("presentation_preview",true)
 	var hits = [{"x":6,"y":5,"hero":false,"damage":7,"impact":"melee","source":{"x":5,"y":5}}]; var roster = s.enemies.duplicate()
 	if scenario == "hero": hits = [{"x":5,"y":5,"hero":true,"damage":4,"impact":"melee","source":{"x":6,"y":5}}]
 	elif scenario == "boss":
@@ -1056,3 +1063,19 @@ func effect_preview(actor: String = "mukuro",mode: int = 0,id: String = "palm") 
 	button(controls,"次の0.4秒",func(): view.pause_effects = false; view._process(.4); view.pause_effects = true)
 	button(controls,"再生／停止",func(): animation_paused = not animation_paused; view.set_process(not animation_paused))
 	button(controls,"最初へ",func(): effect_preview(actor,mode,id))
+
+func tempo_preview(actor: String = "mukuro") -> void:
+	if not verify: return
+	combat_preview(actor); engine.state.enemies.remove_at(1)
+	var s = engine.state; s.levels.commandSlots = 1; s.mode = "custom"
+	s.orders = []
+	for id in ["scout","focus"]:
+		engine.grant_card("skill:"+id)
+		s.orders.append({"target":"self","conditions":[],"effect":{"kind":"skill","id":id}})
+	s.orders.append({"target":"self","conditions":[],"effect":{"kind":"action","id":"wait"}})
+	engine.events.clear()
+	exploration_screen(false); map_view.set_actor(actor); map_view.set_meta("presentation_preview",true)
+	text(root,"連続発動の検証：周辺偵察 → 静寂の構え。演出中もターンは進み、通知は順番に表示します。",14)
+	var controls = row(root)
+	button(controls,"最初へ",func(): tempo_preview(actor))
+	button(controls,"倅へ" if actor == "mukuro" else "骸へ",func(): tempo_preview("segare" if actor == "mukuro" else "mukuro"))

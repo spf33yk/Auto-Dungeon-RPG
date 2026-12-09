@@ -37,6 +37,7 @@ var boss_fx = preload("res://assets/art/effects/boss-skills-v1/atlas.png")
 var trap_fx = preload("res://assets/art/effects/traps-v1/atlas.png")
 var trap_markers: Texture2D
 var effects: Array = []
+var notices = preload("res://native/field_notice.gd").new()
 var fx_data = V.read_json("res://data/effects.json")
 var atlases: Dictionary = {}
 var previous = Vector2i(-1,-1)
@@ -82,6 +83,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if pause_effects: idle_clock += delta
 	else:
+		notices.advance(delta)
 		var before_actor = actor_elapsed
 		var fired = combat.advance((elapsed+delta)*1000); elapsed = combat.time/1000; actor_elapsed = combat.actor_time/1000
 		idle_clock += actor_elapsed-before_actor
@@ -102,6 +104,7 @@ func add_effect(detail: Dictionary) -> void:
 	f.time = elapsed
 	if detail.kind == "damage": receive_damage([detail],engine.state.enemies); return
 	f.duration = 2.8 if f.kind in ["skill","boss-skill","boss-charge"] else 2.4
+	if f.kind == "trap" and f.get("hero",false) and f.get("destination") == null: f.time += move_duration
 	effects.append(f)
 func sprite(texture: Texture2D,cell: Vector2i,p: Vector2,size_px: float = 64.0,source_px: float = 64.0,tint: Color = Color.WHITE) -> void:
 	draw_texture_rect_region(texture,Rect2(p,Vector2.ONE*size_px),Rect2(Vector2(cell)*source_px,Vector2.ONE*source_px),tint)
@@ -205,12 +208,9 @@ func draw_overlay() -> void:
 		foreground.draw_string(font,anchor,label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(1,.61,.60,opacity) if hero_hit else Color(1,.90,.64,opacity))
 
 	foreground.draw_set_transform(Vector2.ZERO)
-	if not effects.is_empty():
-		for effect in effects:
-			if effect.kind not in ["skill","boss-charge","boss-skill"]: continue
-			var id = effect.get("id",""); var skill_name = engine.cards.get("skill:"+id,{}).get("name",engine.data.bossSkills.get(id,{}).get("name","スキル")); var actor_name = ("倅" if hero_definition.id.begins_with("segare") else "骸") if effect.get("actor","") == "self" else effect.get("actorName","魔物")
-			if id in ["boss-b20","boss-b10","boss-b1"]: actor_name = engine.enemies_by_id[id].name
-			var announcement = actor_name+"が「"+skill_name+"」を"+("構えた" if effect.kind == "boss-charge" else "発動"); var font = get_theme_default_font(); var width = font.get_string_size(announcement,HORIZONTAL_ALIGNMENT_LEFT,-1,23).x; var anchor = Vector2((size.x-width)/2,size.y*.67); foreground.draw_style_box(announcement_style(),Rect2(anchor-Vector2(15,28),Vector2(width+30,44))); foreground.draw_string(font,anchor,announcement,HORIZONTAL_ALIGNMENT_LEFT,-1,23,Color("f5dfab")); break
+	var announcement = notices.current_text()
+	if not announcement.is_empty():
+		var font = get_theme_default_font(); var width = font.get_string_size(announcement,HORIZONTAL_ALIGNMENT_LEFT,-1,23).x; var anchor = Vector2((size.x-width)/2,size.y*.67); foreground.draw_style_box(announcement_style(),Rect2(anchor-Vector2(15,28),Vector2(width+30,44))); foreground.draw_string(font,anchor,announcement,HORIZONTAL_ALIGNMENT_LEFT,-1,23,Color("f5dfab"))
 	if not show_minimap: return
 	var mini_scale = 2.0 if minimap_size == "small" else 4.0 if minimap_size == "large" else 3.0
 	var origin = Vector2(size.x-47*mini_scale-14,110)
@@ -379,6 +379,12 @@ func feedback_remaining() -> float:
 		wait = maxf(wait,(delay+(540 if e.target.get("boss",false) else 350))/1000)
 	return wait+Feedback.hit_stop(speed)/1000 if wait > 0 else 0.0
 
+func effects_remaining() -> float:
+	var remaining = 0.0
+	for effect in effects:
+		if effect.kind != "boss-charge": remaining = maxf(remaining,effect.time+effect.duration-elapsed)
+	return remaining
+
 func enemy_art_index(enemy: Dictionary) -> int:
 	if enemy.get("boss",false): return -1
 	for n in engine.data.monsters.size():
@@ -391,6 +397,9 @@ func idle_crouch(enemy: Dictionary) -> int:
 	return Atmosphere.enemy_idle(idle_clock*1000,entries[0].phase,combat.hurt(enemy) or enemy.hp <= 0 or enemy_offset(enemy) != Vector2.ZERO)
 func add_skill_effect(event: Dictionary,roster: Array = []) -> void:
 	if not fx_data.skills.has(event.id): return
+	if not engine.data.bossSkills.has(event.id):
+		var actor_name = ("倅" if hero_definition.id.begins_with("segare") else "骸") if event.get("actor","") == "self" else event.get("actorName","魔物")
+		notices.push(actor_name+"が「"+engine.cards.get("skill:"+event.id,{}).get("name","スキル")+"」を発動！")
 	var records = Effect.bindings(event,roster,engine.state,fx_data)
 	for target in records:
 		var f = event.duplicate(true); f.kind = "skill"; f.time = elapsed; f.duration = float(fx_data.durationsMs.reduce(func(a,b): return a+b,0))/1000; f.target = target; effects.append(f)
