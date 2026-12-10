@@ -17,11 +17,20 @@ static func adjacent_targets(engine,actor: Dictionary = {}) -> Array:
 	if not actor.is_empty(): return engine.adjacent(actor)
 	# Skill targeting follows enemy registration order, unlike basic attacks.
 	return engine.state.enemies.filter(func(enemy): return engine.distance(enemy,engine.state.player) == 1 and engine.can_see(enemy))
+static func treasure_route(engine) -> Dictionary:
+	var blocked = engine.visible_enemies().map(func(e): return engine.pos(e))
+	for item in engine.state.items:
+		if item.type != "fragment" or not engine.state.seen[item.y][item.x]: continue
+		var next = engine.route(func(p): return engine.pos(p) == engine.pos(item),{},true,blocked)
+		if next != null: return {"item":item,"next":next}
+	return {}
 static func can_run(engine,id: String,actor: Dictionary = {}) -> bool:
 	var s = engine.state
 	var hp = s.hp if actor.is_empty() else actor.hp
 	var maxhp = engine.max_hp() if actor.is_empty() else actor.maxHp
 	if engine.theme().used.has(id): return false
+	var flags = s if actor.is_empty() else actor.get("control",{})
+	if id == "mend" and flags.get("mended",false) or id == "warp" and flags.get("warped",false): return false
 	if not actor.is_empty() and id in ["trap-step","treasure-bet","homeward"]: return false
 	if id in ["warp","homeward","waymark","fortune","treasure-bet"] and (engine.trap_active("snare",actor) or engine.buff("root",actor) > 0): return false
 	if id in ATTACKS and (engine.buff("attackLock",actor) > 0 or adjacent_targets(engine,actor).is_empty()): return false
@@ -31,8 +40,7 @@ static func can_run(engine,id: String,actor: Dictionary = {}) -> bool:
 	if id in ["fortune","waymark"] and steps(engine,actor).is_empty(): return false
 	if id == "homeward" and (not s.seen[s.stairs.y][s.stairs.x] or s.enemies.any(func(e): return e.get("boss",false))): return false
 	if id == "treasure-bet":
-		var targets = s.items.filter(func(i): return i.type == "fragment" and s.seen[i.y][i.x])
-		if targets.is_empty(): return false
+		if treasure_route(engine).is_empty(): return false
 	return true
 static func cast(engine,id: String,actor: Dictionary = {}) -> bool:
 	if not can_run(engine,id,actor): return false
@@ -56,15 +64,13 @@ static func cast(engine,id: String,actor: Dictionary = {}) -> bool:
 	var adjacent = adjacent_targets(engine,actor)
 	var target = adjacent[0] if not adjacent.is_empty() else {}
 	if id == "treasure-bet":
-		var cells = s.items.filter(func(i): return i.type == "fragment" and s.seen[i.y][i.x])
-		var next = engine.route(func(p): return cells.any(func(i): return engine.pos(i) == engine.pos(p)))
-		if next == null: return false
+		var route = treasure_route(engine)
+		if route.is_empty(): return false
+		var next = route.next
 		s.player = next
 		engine.reveal()
-		var item = null
-		for i in cells:
-			if engine.pos(i) == engine.pos(next): item = i; break
-		if item == null: return true
+		var item = route.item
+		if engine.pos(item) != engine.pos(next): return true
 		s.items.erase(item)
 		s.shards += 9 if engine.rng() < 0.5 else 0
 	engine.theme().used.append(id)

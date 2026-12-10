@@ -60,6 +60,7 @@ func _initialize() -> void:
 					e.state.cardOffer.selectedKind = c.action.selectedKind
 					e.state.cardOffer.choices = e.state.cardOffer.categories[c.action.selectedKind].duplicate()
 				e.choose_card(c.action.key)
+		check(store.validate(e.state),"Resumed journey cannot be saved: "+c.name)
 		if c.expected != null:
 			var snapshot = snapshot(e)
 			for key in c.expected:
@@ -67,6 +68,10 @@ func _initialize() -> void:
 			check(matches(snapshot,c.expected),"Resume differs from browser: "+c.name)
 		if not failures.is_empty(): break
 	var e = E.new(); e.new_game(808)
+	var legacy = e.state.duplicate(true)
+	legacy.enemies[0].control = {"themeState":legacy.themeState.duplicate(true)}
+	var compatible = store.decode(JSON.stringify({"format":"mukuro-godot/1","state":legacy},"",true,true))
+	check(not compatible.is_empty() and compatible.enemies[0].control.get("visited") == [],"Earlier native partial control is repaired")
 	e.state = store.decode(store.encode(e))
 	var original = e.state.duplicate(true)
 	check(store.save(e),"Initial test save")

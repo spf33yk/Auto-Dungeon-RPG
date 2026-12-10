@@ -79,6 +79,13 @@ func decode(text: String) -> Dictionary:
 	var state = {}
 	if parsed.get("format","") == "mukuro-godot/1":
 		state = parsed.get("state",{}); source = "Godot版"
+		if state is Dictionary and state.get("enemies") is Array:
+			for enemy in state.enemies:
+				if enemy is Dictionary and enemy.get("control") is Dictionary:
+					var control = enemy.control
+					control.get_or_add("visited",[])
+					for key in ["guardHits","unharmedTurns"]: control.get_or_add(key,0)
+					for key in ["mended","warped"]: control.get_or_add(key,false)
 	elif parsed.get("version") == 16 and not parsed.has("format"):
 		if parsed.get("shortJourney") != true or parsed.get("actorRuleRevision") != 1 or parsed.has("extensions") and (not parsed.extensions is Dictionary or parsed.extensions.get("serviceRevision") != 1):
 			error = "既存版を最新版で開き、保存データを書き出し直してください。"; return {}

@@ -46,17 +46,21 @@ func params(id: String) -> Dictionary:
 	return result
 func theme(actor: Dictionary = {}) -> Dictionary:
 	var owner = state if actor.is_empty() else actor.get_or_add("control",{})
+	if not actor.is_empty():
+		owner.get_or_add("visited",[])
+		for key in ["guardHits","unharmedTurns"]: owner.get_or_add(key,0)
+		for key in ["mended","warped"]: owner.get_or_add(key,false)
 	return owner.get_or_add("themeState",{"rooms":[],"mappedRooms":[],"mappedTiles":[],"used":[],"buffs":{},"normalKills":0,"pity":0,"breaths":0,"firstShield":false,"reserveUsed":false,"reserveHits":0,"immunity":0,"shieldHits":0,"shieldRate":0.0,"trapPass":0,"pioneer":false,"destinyUsed":false,"悟り消費":0})
 func buff(id: String, actor: Dictionary = {}) -> float:
-	var t = theme(actor)
-	var b = t.buffs.get(id,{})
+	var t = theme() if actor.is_empty() else actor.get("control",{}).get("themeState",{})
+	var b = t.get("buffs",{}).get(id,{})
 	var value = float(b.get("value",0)) if not b.is_empty() and (id == "nextPower" or state.steps >= b.get("from",0) and state.steps <= b.until) else 0.0
 	if id == "sight":
-		var extra = t.buffs.get("roomSight",{})
+		var extra = t.get("buffs",{}).get("roomSight",{})
 		if not extra.is_empty() and state.steps <= extra.until: value += extra.value
 	return value
 func set_buff(id: String,value: float,turns: int,actor: Dictionary = {},delay: int = 0) -> void:
-	theme(actor).buffs[id] = {"value":value,"from":state.steps+delay,"until":state.steps+delay+maxi(0,turns-1)}
+	theme(actor).buffs[id] = {"value":value,"from":state.steps+delay,"until":0 if id == "nextPower" else state.steps+delay+maxi(0,turns-1)}
 func trap_active(id: String,actor: Dictionary = {}) -> bool:
 	return (state if actor.is_empty() else actor).get("trapStatus",{}).get(id,-1) >= state.steps
 func max_hp() -> int: return 54+(state.level-1)*3+state.levels.vitality*12
@@ -449,6 +453,7 @@ func enemy_defense(e: Dictionary) -> float:
 func enemy_attack(e: Dictionary) -> float:
 	return (e.attack+buff("attack",e)-buff("attackDown",e))*(0.7 if trap_active("weaken",e) else 1.0)
 func mitigate(damage: float,actor: Dictionary = {}) -> int:
+	if not actor.is_empty() and not actor.has("control"): return int(ceil(damage))
 	var t = theme(actor)
 	if buff("vulnerable",actor) > 0: damage *= 1.25
 	if t.immunity > 0:
@@ -468,7 +473,9 @@ func mitigate(damage: float,actor: Dictionary = {}) -> int:
 		if c.key == "firstShield": c.target[c.key] = true
 		else: c.target[c.key] -= 1
 	if actor.is_empty() and has_aug("blood-pact") and float(state.hp)/max_hp() <= 0.3: damage *= 1.2
-	return int(ceil(damage*(1-rate)))
+	var result = int(ceil(damage*(1-rate)))
+	if not actor.is_empty() and result > 0: owner.unharmedTurns = 0
+	return result
 func heal(ratio: float,actor: Dictionary = {}) -> int:
 	var maxhp = max_hp() if actor.is_empty() else actor.maxHp
 	var hp = state.hp if actor.is_empty() else actor.hp
@@ -941,11 +948,22 @@ func choose_plan() -> Dictionary:
 	if next != null: return {"next":next,"intent":"基本行動：視界の先を調べる"}
 	next = seek(func(p): return pos(p) == pos(state.stairs))
 	return {"next":next,"exit":true,"intent":"基本行動：探索を終え、階段へ"} if next != null else {"wait":true,"intent":"進路を確認している"}
+func remember_controlled(enemy: Dictionary) -> void:
+	var control = enemy.get_or_add("control",{})
+	for key in ["guardHits","unharmedTurns"]: control.get_or_add(key,0)
+	for key in ["mended","warped"]: control.get_or_add(key,false)
+	var visited = control.get_or_add("visited",[])
+	register(visited,enemy.y*47+enemy.x)
+	var t = theme(enemy)
+	for i in state.rooms.size():
+		if inside(enemy,state.rooms[i]): register(t.rooms,i)
 func tick() -> bool:
 	if state.phase != "explore" or state.augmentOffer != null or state.cardOffer != null: return false
 	state.turn += 1
 	state.steps += 1
 	state.unharmedTurns += 1
+	for enemy in state.enemies:
+		if enemy.has("control"): enemy.control.unharmedTurns = enemy.control.get("unharmedTurns",0)+1
 	state.damageEvents = []
 	if state.retreatCooldown > 0: state.retreatCooldown -= 1
 	reveal()
@@ -966,8 +984,11 @@ func tick() -> bool:
 	if plan.has("control"):
 		var command = plan.control
 		controlled = command.actor
+		remember_controlled(controlled)
 		if command.has("skill"): Skills.cast(self,command.skill,controlled)
 		elif command.has("next") and not trap_active("snare",controlled): controlled.x = command.next.x; controlled.y = command.next.y
+		remember_controlled(controlled)
+		if state.hp <= 0: return true
 	elif plan.has("enemy"): attack_enemy(plan.enemy)
 	else:
 		if plan.has("skill"): Skills.cast(self,plan.skill)
