@@ -25,6 +25,8 @@ var overlay_was_running: bool = false
 var accumulator: float = 0.0
 var tab: int = 0
 var kind: String = "skill"
+var gear_slot: String = "weapon"
+var gear_sort: int = 0
 var title_menu: Control
 var selected_row: int = 0
 var selected_placed: Dictionary = {}
@@ -76,7 +78,8 @@ func _ready() -> void:
 	title_screen()
 	print("GODOT_NATIVE_GAME_READY muted=",verify)
 	if verify and OS.has_feature("web"):
-		if bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('tempo') === '1'")): tempo_preview()
+		if bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('equipment') === '1'")): equipment_preview()
+		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('tempo') === '1'")): tempo_preview()
 		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('effects') === '1'")): effect_preview()
 		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('combat') === '1'")): combat_preview()
 func apply_audio() -> void:
@@ -423,20 +426,11 @@ func rule_editor(parent: Node,index: int,rule: Dictionary) -> void:
 func edit_rule(index: int,rule: Dictionary) -> void:
 	if engine.valid_rule(rule): mark_edit(); engine.set_rule(index,rule)
 	prepare_screen()
-func equipment_screen(body: Node) -> void:
-	var equipment = panel(body); var st = engine.stats(); text(equipment,"装備／ステータス",22)
-	var attributes = GridContainer.new(); attributes.columns = 3; attributes.add_theme_constant_override("h_separation",25); equipment.add_child(attributes)
-	for entry in [["hp","HP",str(engine.state.hp)+" / "+str(st.maxHp)],["attack","攻撃",str(st.attack)],["defense","防御",str(st.defense)]]:
-		var metric = row(attributes); metric.size_flags_horizontal = Control.SIZE_EXPAND_FILL; small_icon(metric,"ability-"+entry[0]+".png",32); text(metric,entry[1]+"  "+entry[2],18).autowrap_mode = TextServer.AUTOWRAP_OFF
-	for slot in ["weapon","armor"]:
-		var equipped = row(equipment); small_icon(equipped,"ability-"+("attack" if slot == "weapon" else "defense")+".png",56)
-		var description = column(equipped); description.size_flags_horizontal = Control.SIZE_EXPAND_FILL; text(description,"装備中の"+("武器" if slot == "weapon" else "防具"),15); text(description,engine.gear_name(engine.state.gear[slot]),19)
-	button(equipment,"強い装備に更新",func(): engine.equip_best(); forecast = {}; prepare_screen())
-	text(equipment,"所持装備",20); var list = scroll(equipment)
-	for i in engine.state.inventory.size():
-		var item = engine.state.inventory[i]; var slot = engine.gear_defs[item.baseId].slot; var stats = engine.gear_stats(item); var current = engine.gear_stats(engine.state.gear[slot]); var attribute = "attack" if slot == "weapon" else "defense"; var change = stats[attribute]-current[attribute]
-		var b = button(list,engine.gear_name(item)+"    "+("攻撃" if slot == "weapon" else "防御")+" "+str(stats[attribute])+"（%+d）" % change,func(): engine.equip(i); forecast = {}; prepare_screen()); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.add_theme_font_size_override("font_size",15); b.custom_minimum_size.y = 48
-	var augments = panel(body); text(augments,"所持オーグメント",22); var entries = scroll(augments)
+func equipment_screen(body: Node,read_only: bool = false) -> void:
+	var equipment = panel(body)
+	var view = preload("res://native/equipment_view.gd").new(); view.game = self; view.read_only = read_only; view.slot = gear_slot; view.sort_mode = gear_sort; equipment.add_child(view)
+	view.equipment_changed.connect(func(): forecast = {}; prepare_screen())
+	var augments = panel(body); augments.get_parent().custom_minimum_size.x = 300; text(augments,"所持オーグメント",22); var entries = scroll(augments)
 	if engine.state.augments.is_empty(): text(entries,"まだ所持していません。",16)
 	for id in engine.state.augments: augment_chip(entries,id)
 func extensions_screen(body: Node) -> void:
@@ -711,7 +705,8 @@ func update_map_settings() -> void:
 	if map_view != null:
 		map_view.zoom = settings.zoom; map_view.brightness = settings.get("brightness",50); map_view.minimap_size = settings.get("minimap","medium"); map_view.shake_enabled = settings.get("shake",true)
 func status_dialog() -> void:
-	var box = modal("この旅の状態"); var body = row(box); equipment_screen(body)
+	var box = modal("この旅の状態"); box.get_parent().custom_minimum_size = Vector2(minf(1120,get_viewport_rect().size.x-64),minf(640,get_viewport_rect().size.y-64)); var body = row(box); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; equipment_screen(body,true)
+	overlay.set_meta("status_view",true)
 func orders_dialog() -> void:
 	var box = modal("探索指示")
 	overlay.set_meta("live_orders",true)
@@ -730,7 +725,7 @@ func orders_dialog() -> void:
 		live_order_row(list,rule,i+1,"固定%d  自分は%s" % [i+1,labels[i]],width-72,collapsed.get("fixed-"+str(i),true),true)
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and is_instance_valid(overlay) and overlay.get_meta("live_orders",false):
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and is_instance_valid(overlay) and (overlay.get_meta("live_orders",false) or overlay.get_meta("status_view",false)):
 		close_modal(); get_viewport().set_input_as_handled()
 
 func live_order_row(parent: Node,rule: Dictionary,priority: int,sentence: String,available: float,folded: bool,fixed: bool = false) -> void:
@@ -1129,3 +1124,12 @@ func tempo_preview(actor: String = "mukuro") -> void:
 	var controls = row(root)
 	button(controls,"最初へ",func(): tempo_preview(actor))
 	button(controls,"倅へ" if actor == "mukuro" else "骸へ",func(): tempo_preview("segare" if actor == "mukuro" else "mukuro"))
+
+func equipment_preview() -> void:
+	if not verify: return
+	presentation_preview = true; engine.new_game(808); engine.state.phase = "prepare"; engine.state.augmentStarted = true; engine.state.nativeTutorialShown = true
+	engine.state.inventory.clear()
+	for slot in ["weapon","armor"]:
+		var definitions = engine.data.equipment.filter(func(item): return item.slot == slot)
+		for i in mini(4,definitions.size()): engine.state.inventory.append(engine.make_gear(definitions[i].id,i%3))
+	tab = 1; gear_slot = "weapon"; gear_sort = 0; prepare_screen()
