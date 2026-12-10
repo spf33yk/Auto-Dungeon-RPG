@@ -339,18 +339,7 @@ func orders_screen(body: Node) -> void:
 		var control = row(box)
 		button(control,"無効" if rule.get("disabled",false) else "有効",func(): var r = rule.duplicate(true); r.disabled = not rule.get("disabled",false); edit_rule(i,r))
 		button(control,"▶ 展開" if collapsed.get(i,false) else "▼ 折りたたむ",func(): collapsed[i] = not collapsed.get(i,false); prepare_screen()).custom_minimum_size = Vector2(125,30)
-		var theme_name = "—"; var theme_key = ""
-		if rule.effect.kind == "skill":
-			var theme_id = engine.cards["skill:"+rule.effect.id].themeId; theme_key = theme_id
-			for t in engine.data.themes:
-				if t.id == theme_id: theme_name = t.name
-		var plaque = PanelContainer.new(); control.add_child(plaque); plaque.custom_minimum_size = Vector2(80,28)
-		var plaque_style = StyleBoxTexture.new(); plaque_style.texture = load(ART+"theme-plaque.svg"); plaque_style.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE;
-		for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]: plaque_style.set_texture_margin(side,5); plaque_style.set_content_margin(side,4)
-		plaque.add_theme_stylebox_override("panel",plaque_style)
-		var theme_content = row(plaque); theme_content.alignment = BoxContainer.ALIGNMENT_CENTER
-		if theme_key != "": small_icon(theme_content,"../build-themes-v2/theme-"+theme_key+".webp",18)
-		var theme_label = text(theme_content,theme_name,13); theme_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		live_theme_plaque(control,rule)
 		var summary = button(control,"優先度 %d  %s" % [i+1,rule_sentence(rule)],func(): selected_row = i); summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL; summary.custom_minimum_size.x = 160; summary.alignment = HORIZONTAL_ALIGNMENT_LEFT; summary.add_theme_font_size_override("font_size",14); summary.clip_text = true
 		style_summary(summary)
 		if touch_controls: button(control,"⋯",func(): rule_menu(i)).tooltip_text = "行の移動・削除"
@@ -724,8 +713,65 @@ func update_map_settings() -> void:
 func status_dialog() -> void:
 	var box = modal("この旅の状態"); var body = row(box); equipment_screen(body)
 func orders_dialog() -> void:
-	var box = modal("探索指示"); var list = scroll(box); list.get_parent().custom_minimum_size.y = 350
-	for i in engine.state.orders.size(): text(list,"優先度 %d  %s" % [i+1,rule_sentence(engine.state.orders[i])],18)
+	var box = modal("探索指示")
+	overlay.set_meta("live_orders",true)
+	var width = minf(1120,get_viewport_rect().size.x-64)
+	box.get_parent().custom_minimum_size = Vector2(width,minf(640,get_viewport_rect().size.y-64))
+	text(box,"探索中は閲覧のみ。変更は準備中に行えます。",15)
+	var list = scroll(box); list.name = "LiveOrders"
+	for i in engine.state.orders.size():
+		var rule = engine.state.orders[i]
+		live_order_row(list,rule,i+1,"優先度 %d  %s" % [i+1,rule_sentence(rule)],width-72,collapsed.get(i,false))
+	list.add_child(HSeparator.new()); text(list,"固定指示",21)
+	var labels = ["隣接する敵を攻撃する","階段を探して上る"]
+	if engine.state.profile.normalClears > 0: labels.append("宝箱を取得する")
+	for i in labels.size():
+		var rule = {"target":"self","conditions":[],"effect":{"kind":"action","id":"fixed","name":labels[i]}}
+		live_order_row(list,rule,i+1,"固定%d  自分は%s" % [i+1,labels[i]],width-72,collapsed.get("fixed-"+str(i),true),true)
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and is_instance_valid(overlay) and overlay.get_meta("live_orders",false):
+		close_modal(); get_viewport().set_input_as_handled()
+
+func live_order_row(parent: Node,rule: Dictionary,priority: int,sentence: String,available: float,folded: bool,fixed: bool = false) -> void:
+	var block = column(parent); var controls = row(block)
+	var status = text(controls,"有効（固定）" if fixed else "無効" if rule.get("disabled",false) else "有効",14); status.custom_minimum_size.x = 84; status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var fold = button(controls,"▶ 展開" if folded else "▼ 折りたたむ",func(): pass); fold.custom_minimum_size = Vector2(125,30)
+	fold.add_theme_font_size_override("font_size",14)
+	live_theme_plaque(controls,rule)
+	var summary = PanelContainer.new(); summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL; summary.add_theme_stylebox_override("panel",texture_style("field.png",10)); controls.add_child(summary)
+	text(summary,sentence,14)
+	var tray = TrayView.new(); tray.interactive = false; tray.priority = priority; tray.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; tray.visible = not folded; block.add_child(tray)
+	fold.pressed.connect(func(): tray.visible = not tray.visible; fold.text = "▼ 折りたたむ" if tray.visible else "▶ 展開")
+	if rule.get("disabled",false): status.modulate = Color("9b978d"); tray.modulate = Color(.62,.62,.62)
+	var count = rule.conditions.size()+2
+	var card_width = minf(194,(available-95+8*(count+1))/count)
+	var pad = Control.new(); pad.custom_minimum_size.x = 55; tray.add_child(pad)
+	var target = card_control(tray,engine.cards["target:"+rule.target]); target.custom_minimum_size.x = card_width; ignore_pointer(target)
+	for ci in rule.conditions.size():
+		var condition = rule.conditions[ci]; var definition = engine.cards["condition:"+condition.id]
+		var card = card_control(tray,definition); card.custom_minimum_size.x = card_width; card.alternative = ci > 0 and condition.get("or",false)
+		if condition.id in ["hp-below","hp-above"]:
+			card.label_text = ("自分" if condition.get("subject",rule.target) == "self" else "敵")+" HP "+str(condition.value)+("%以下" if condition.id == "hp-below" else "%以上")
+		elif definition.has("param"):
+			card.label_text = definition.name.replace("指定%",str(condition.value)+"%").replace("指定距離",str(condition.value)+"マス").replace("指定ターン",str(condition.value)+"ターン").replace("指定数",str(condition.value))
+		ignore_pointer(card)
+	var definition = {"kind":"action","id":"fixed","name":rule.effect.name,"rarity":"NORMAL"} if fixed else engine.cards[rule.effect.kind+":"+rule.effect.id]
+	var effect = card_control(tray,definition); effect.custom_minimum_size.x = card_width; ignore_pointer(effect)
+	var end = Control.new(); end.custom_minimum_size.x = 40; tray.add_child(end)
+
+func live_theme_plaque(parent: Node,rule: Dictionary) -> void:
+	var key = engine.cards["skill:"+rule.effect.id].themeId if rule.effect.kind == "skill" else ""
+	var plaque = PanelContainer.new(); plaque.custom_minimum_size = Vector2(80,28); parent.add_child(plaque)
+	var style = StyleBoxTexture.new(); style.texture = load(ART+"theme-plaque.svg"); style.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]: style.set_texture_margin(side,5); style.set_content_margin(side,4)
+	plaque.add_theme_stylebox_override("panel",style)
+	var content = row(plaque); content.alignment = BoxContainer.ALIGNMENT_CENTER
+	if key != "": small_icon(content,"../build-themes-v2/theme-"+key+".webp",18)
+	var name_text = "—"
+	for item in engine.data.themes:
+		if item.id == key: name_text = item.name
+	text(content,name_text,13).autowrap_mode = TextServer.AUTOWRAP_OFF
 func debug_tools() -> void:
 	var box = modal("デバッグモード"); var list = scroll(box); list.get_parent().custom_minimum_size.y = 380
 	text(list,"操作はGodot版の現在の旅に反映されます。",16)
