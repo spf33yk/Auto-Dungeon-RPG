@@ -57,6 +57,14 @@ func run() -> void:
 	transition._process(7.1); check(transition.burned and not transition.black.visible,"TRUE END burn starts at 7 seconds")
 	transition._process(3.6); check(not transition.flame.visible and not transition.outgoing.visible,"TRUE END overlay clears")
 	transition._process(2.1); await process_frame; check(game.title_menu.visible and game.title_menu.modulate.a == 1,"TRUE END menu revealed")
+	game.show_story(["開始字幕の表示確認"],func(): pass); await process_frame; await process_frame
+	var hint_found = false
+	for child in game.get_children():
+		if child is Label and child.text == "クリック・タップ・Enterで進む":
+			hint_found = true
+			check(child.size.x >= game.size.x*.9 and child.autowrap_mode == TextServer.AUTOWRAP_OFF,"Story advance hint stays on one centered line")
+			check(child.get_global_rect().end.y <= game.size.y and child.size.y <= 30,"Story advance hint stays inside viewport")
+	check(hint_found,"Story advance hint exists")
 	game.queue_free(); await process_frame
 	if failures == 0: print("NATIVE_APPEARANCE_PASS all tabs, 5 settings, 121 cover frames, 5 codices, 5 letter pages, rewards, full map, clear")
 	quit(1 if failures > 0 else 0)

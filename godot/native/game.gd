@@ -210,6 +210,7 @@ func resume_screen() -> void:
 	forecast = {}
 	if engine.state.augmentOffer != null: reward_screen(true,resume_screen)
 	elif engine.state.cardOffer != null: reward_screen(false,resume_screen)
+	elif engine.state.get("exchangeOffer") != null: prepare_screen(); exchange()
 	elif engine.state.phase == "awakening": initial_augment()
 	elif engine.state.phase in ["prepare","cleared"]: prepare_screen() if engine.state.phase == "prepare" else clear_floor()
 	elif engine.state.phase == "ending": ending()
@@ -629,7 +630,12 @@ func show_story(lines,after: Callable,index: int = 0) -> void:
 	advance.pressed.connect(func():
 		if not subtitle.is_complete(): subtitle.finish()
 		else: show_story(lines,after,index+1))
-	var hint = text(self,"クリック・タップ・Enterで進む",13); hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); hint.position.y = get_viewport_rect().size.y-35
+	var hint = text(self,"クリック・タップ・Enterで進む",13)
+	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	hint.offset_top = -34; hint.offset_bottom = -8
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func modal(title_text: String) -> VBoxContainer:
 	if overlay == null: overlay_was_running = running
@@ -777,15 +783,35 @@ func debug_tools() -> void:
 func records() -> void:
 	var box = modal("この旅の記録"); var list = scroll(box)
 	for entry in engine.state.logs: text(list,"%d  %s" % [entry.turn,entry.text],16)
-func save_dialog() -> void:
-	var box = modal("Godot版の保存データ")
-	text(box,"出力した文字列を保管すると、別の環境でも旅を再開できます。",17)
+func save_dialog(content: String = "") -> void:
+	var box = modal("保存データの出力／読み込み")
+	text(box,"Godot版の出力、または既存ブラウザ版の最新版で書き出したv16のJSONを貼り付けてください。読み込み前に内容を確認します。",17)
 	var editor = TextEdit.new(); editor.size_flags_vertical = Control.SIZE_EXPAND_FILL; editor.custom_minimum_size.y = 260; editor.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY; box.add_child(editor)
-	if not engine.state.is_empty(): editor.text = store.encode(engine)
+	if content != "": editor.text = content
+	elif not engine.state.is_empty() and not presentation_preview: editor.text = store.encode(engine)
+	var feedback = text(box,"",16); feedback.hide()
 	button(box,"読み込む",func():
 		var parsed = store.decode(editor.text)
-		if parsed.is_empty(): notice(store.error)
-		else: engine.state = parsed; presentation_preview = false; save_now(); resume_screen())
+		if parsed.is_empty(): feedback.text = store.error; feedback.show()
+		else: import_review(parsed,editor.text))
+	button(box,"読み込み前の旅に戻す",func():
+		var parsed = store.import_backup()
+		if parsed.is_empty(): notice("復元できる読み込み前の旅がありません。" if store.error == "" else store.error)
+		else: import_review(parsed,"",true),not FileAccess.file_exists(store.filename()+".before-import"))
+func import_review(proposed: Dictionary,content: String,restoring: bool = false) -> void:
+	var source_name = store.source
+	var box = modal("読み込み前の旅を復元" if restoring else "保存データの読み込み確認")
+	var phases = {"awakening":"旅の開始","prepare":"準備中","explore":"探索中（休止して再開）","cleared":"探索クリア","dead":"敗北","ending":"エンディング"}
+	text(box,"%s\nB%d・Lv.%d・%s\nHP %d・記憶の欠片 %d\n所持カード %d種・初周クリア %d回" % [source_name,31-proposed.floor,proposed.level,phases[proposed.phase],proposed.hp,proposed.shards,proposed.ownedCards.size(),proposed.profile.normalClears],19)
+	text(box,"現在のGodot版の旅を置き換えます。既存ブラウザ版の保存には触れません。" if restoring else "現在のGodot版の旅は、読み込み前の旅として1件退避します。既存ブラウザ版の保存には触れません。",17)
+	var actions = row(box); var completed = [false]
+	button(actions,"キャンセル",func(): save_dialog(content))
+	button(actions,"復元する" if restoring else "この旅を読み込む",func():
+		if completed[0]: return
+		completed[0] = true
+		if not store.apply_import(engine,proposed,not restoring,presentation_preview): notice(store.error); return
+		presentation_preview = false; forecast = {}; running = false
+		close_modal(); resume_screen())
 func codex(section: String = "",page: int = 0,selected: int = 0) -> void:
 	if overlay is BookScreen:
 		overlay.navigate(section,page,selected); return

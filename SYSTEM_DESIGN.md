@@ -272,3 +272,8 @@ Godotのcombat_feedback.gdは表示専用のtime／actor_time／hold_untilと、
 effect_presentation.gdが既存skill-effects.js・trap-effects.js・boss-techniques-view.jsの表示計算を担う。skills.gdはキャスト前の地点・発生済みダメージの開始位置を保持し、終了時に実際の対象を重複なく列挙する。engine.gdは転移罠の開始／到着地点とボス技の命中対象／空振り床を表示イベントへ渡す。追加メタデータはengine.eventsだけへ載せ、state・保存・乱数を変更しない。game.gdはtick前の敵個体と座標を保持し、map_viewは生存中の身体中心または記録地点へ解決する。描画コマと不透明度は素材登録から取得する。export-godot-effects.mjsの既存JS描画参照をeffects.gdへ渡し、effect_map.gdで72通りの画面生成と4倍速・休止・消滅・状態不変を検査する。?verify=1&effects=1は通常保存から隔離した無音の演出検証画面。
 
 Godotのfield_notice.gdは素材コマと独立した3.2秒の通知FIFOを保持する。map_viewは発動ごとに1件だけ追加し、複数命中の重複通知を作らない。game.gdは同ターンのボス通知ログを古い順で渡し、通常tickはFXや通知の有無で待機しない。手動送りと画面遷移だけeffects_remainingで演出完了を待ち、画面を離れた待機処理が次の画面のresolvingを変更しない。骸の通常罠は移動完了から再生し、敵と転移は即時開始する。tempo.gdで両主人公・3速度の連続発動とエンジン状態不変、通知・休止・手動連打・Clearを検査する。verifyの仮マップは旅単位のpresentation_previewで自動／手動保存から除外し、画面遷移後も隔離する。タイトル・新規の旅・JSON読み込みで通常の検証保存へ戻す。
+
+
+Godotのstorage.gdは現行ブラウザ版v16の生stateとmukuro-godot/1の両方を受け付ける。JSON解析後にsave_guard.gdで深さ・節点数・安全な数値、型・候補・持続効果・敵操作・構え・引継ぎを事前検査し、既存の定義／座標／指示検査へ渡す。ブラウザ版の省略可能な拡張とskillUsesを補い、敵control.stateをcontrol.themeStateへ変換する。既存版のlocalStorageは参照しない。game.gdは確認画面を経てapply_importを呼び、filename.before-importへ現在の旅を退避、原子的な保存成功後だけengine.stateを交換する。復元時は退避を保持する。verifyは別ファイルで、仮プレビューの旅を退避対象にしない。支払済みexchangeOfferはresume_screenから候補を再表示する。export-godot-save-import.mjsは制作時のみの現行JS参照で、460の正規保存地点をsave_import.gdへ渡し、保存地点と次操作、失敗時不変・退避復元を検査する。save_import_ui.gdは実ノードで確認・キャンセル・休止再開・復元を検査する。
+
+game.gdのshow_storyは進行案内LabelをBOTTOM_WIDEへ固定し、上下offsetと中央揃え・折返しOFFを明示する。appearance.gdで案内の全幅・1行・画面内の下端を確認する。
