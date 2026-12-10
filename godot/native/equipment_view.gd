@@ -24,12 +24,7 @@ func _ready() -> void:
 	sort.tooltip_text = "所持品の順序を変えず、一覧の表示順だけを変えます。"
 	best_button = game.button(controls,"強い装備に更新",equip_best,not editable())
 	best_button.add_theme_font_size_override("font_size",14)
-	inventory_tree = Tree.new(); inventory_tree.name = "EquipmentInventory"; inventory_tree.columns = 3; inventory_tree.hide_root = true; inventory_tree.column_titles_visible = true; inventory_tree.select_mode = Tree.SELECT_ROW; inventory_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL; inventory_tree.custom_minimum_size.y = 140; add_child(inventory_tree)
-	inventory_tree.set_column_title(0,"所持装備"); inventory_tree.set_column_title(1,"能力"); inventory_tree.set_column_title(2,"差分")
-	for column in [1,2]: inventory_tree.set_column_expand(column,false); inventory_tree.set_column_custom_minimum_width(column,100)
-	inventory_tree.add_theme_font_size_override("font_size",15); inventory_tree.add_theme_stylebox_override("panel",StyleBoxEmpty.new()); inventory_tree.add_theme_color_override("font_color",game.GOLD); inventory_tree.add_theme_color_override("font_selected_color",Color("fff0c2"))
-	var selected = StyleBoxFlat.new(); selected.bg_color = Color("273531"); selected.border_color = game.GOLD; selected.set_border_width_all(1)
-	inventory_tree.add_theme_stylebox_override("selected",selected); inventory_tree.add_theme_stylebox_override("selected_focus",selected)
+	inventory_tree = game.selection_tree(self,["所持装備","能力","差分"],[100,100]); inventory_tree.name = "EquipmentInventory"
 	inventory_tree.item_selected.connect(func(): game.sound("ui-focus"); update_comparison()); inventory_tree.item_activated.connect(equip_selected)
 	comparison = game.text(self,"",15); comparison.custom_minimum_size.y = 76
 	var actions = game.row(self)

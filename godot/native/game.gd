@@ -27,6 +27,7 @@ var tab: int = 0
 var kind: String = "skill"
 var gear_slot: String = "weapon"
 var gear_sort: int = 0
+var extension_selected: String = "upgrade:scout"
 var title_menu: Control
 var selected_row: int = 0
 var selected_placed: Dictionary = {}
@@ -78,7 +79,8 @@ func _ready() -> void:
 	title_screen()
 	print("GODOT_NATIVE_GAME_READY muted=",verify)
 	if verify and OS.has_feature("web"):
-		if bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('equipment') === '1'")): equipment_preview()
+		if bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('extensions') === '1'")): extension_preview(bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('start') === '1'")))
+		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('equipment') === '1'")): equipment_preview()
 		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('tempo') === '1'")): tempo_preview()
 		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('effects') === '1'")): effect_preview()
 		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('combat') === '1'")): combat_preview()
@@ -434,24 +436,18 @@ func equipment_screen(body: Node,read_only: bool = false) -> void:
 	if engine.state.augments.is_empty(): text(entries,"まだ所持していません。",16)
 	for id in engine.state.augments: augment_chip(entries,id)
 func extensions_screen(body: Node) -> void:
-	var left = panel(body); text(left,"記憶の欠片  所持数 %d" % engine.state.shards,21); var list = scroll(left)
-	var right = panel(body); right.get_parent().custom_minimum_size.x = 285; right.get_parent().size_flags_horizontal = Control.SIZE_FILL
-	var heading = text(right,"拡張機能",23); var detail = text(right,"項目にマウスを合わせると、効果と費用を確認できます。",18)
-	var can_buy = engine.state.floor != 6
-	text(list,"成長・指示の拡張",19)
-	for upgrade in engine.data.upgrades:
-		var cost = upgrade.cost+engine.state.levels[upgrade.id]*upgrade.get("costStep",4); var full = engine.state.levels[upgrade.id] >= upgrade.max
-		var b = button(list,upgrade.name+"   "+("最大" if full else "記憶の欠片 %d個" % cost),func(): engine.upgrade(upgrade.id); forecast = {}; prepare_screen(),not can_buy or engine.state.shards < cost or full); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.clip_text = true; b.custom_minimum_size.y = 58; b.add_theme_font_size_override("font_size",17)
-		b.mouse_entered.connect(func(): heading.text = upgrade.name; detail.text = str(upgrade.get("detail",""))+"\n\n現在 Lv.%d / %d\n記憶の欠片 %d個" % [engine.state.levels[upgrade.id],upgrade.max,cost])
-	text(list,"条件の解放・リロール・消耗品",19)
-	for entry in engine.data.extensions:
-		var owned = entry.id == "condition-or" and engine.state.extensions.unlocked.has(entry.id)
-		var b = button(list,entry.name+"   "+("解放済み" if owned else "記憶の欠片 %d個" % entry.cost),func():
-			if entry.id == "exchange": exchange()
-			else: engine.extension(entry.id); prepare_screen(),not can_buy or owned or engine.state.shards < entry.cost)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.custom_minimum_size.y = 58; b.add_theme_font_size_override("font_size",17)
-		b.mouse_entered.connect(func(): heading.text = entry.name; detail.text = entry.detail+"\n\n記憶の欠片 %d個" % entry.cost)
-	if not can_buy: text(right,"B25では購入できません。次の階から利用できます。",15)
+	var view = preload("res://native/extension_view.gd").new(); view.game = self; view.selected_key = extension_selected; body.add_child(view)
+	view.purchased.connect(func(): forecast = {}; prepare_screen())
+	view.exchange_requested.connect(exchange)
+func selection_tree(parent: Node,titles: Array,tail_widths: Array) -> Tree:
+	var tree = Tree.new(); tree.columns = titles.size(); tree.hide_root = true; tree.column_titles_visible = true; tree.select_mode = Tree.SELECT_ROW; tree.size_flags_vertical = Control.SIZE_EXPAND_FILL; tree.custom_minimum_size.y = 140; parent.add_child(tree)
+	for index in titles.size(): tree.set_column_title(index,titles[index])
+	for index in tail_widths.size():
+		var column = titles.size()-tail_widths.size()+index; tree.set_column_expand(column,false); tree.set_column_custom_minimum_width(column,tail_widths[index])
+	tree.add_theme_font_size_override("font_size",15); tree.add_theme_stylebox_override("panel",StyleBoxEmpty.new()); tree.add_theme_color_override("font_color",GOLD); tree.add_theme_color_override("font_selected_color",Color("fff0c2"))
+	var selected = StyleBoxFlat.new(); selected.bg_color = Color("273531"); selected.border_color = GOLD; selected.set_border_width_all(1)
+	tree.add_theme_stylebox_override("selected",selected); tree.add_theme_stylebox_override("selected_focus",selected)
+	return tree
 func augment_description(id: String) -> String:
 	return engine.data.augmentDescriptions[id][engine.stars(id)]
 func reward_screen(augment: bool,after: Callable) -> void:
@@ -1133,3 +1129,8 @@ func equipment_preview() -> void:
 		var definitions = engine.data.equipment.filter(func(item): return item.slot == slot)
 		for i in mini(4,definitions.size()): engine.state.inventory.append(engine.make_gear(definitions[i].id,i%3))
 	tab = 1; gear_slot = "weapon"; gear_sort = 0; prepare_screen()
+
+func extension_preview(at_start: bool = false) -> void:
+	if not verify: return
+	presentation_preview = true; engine.new_game(808); engine.state.floor = 6 if at_start else 7; engine.make_floor(); engine.state.phase = "prepare"; engine.state.augmentStarted = true; engine.state.nativeTutorialShown = true; engine.state.shards = 60
+	tab = 2; extension_selected = "upgrade:scout"; prepare_screen()
