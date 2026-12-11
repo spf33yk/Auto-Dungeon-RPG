@@ -78,13 +78,18 @@ func render_pages() -> void:
 			return a[sort_value] > b[sort_value] if sort_value != "acquired" else acquired.find(a.id) < acquired.find(b.id))
 	elif section == "augments":
 		var filters = game.row(left); label(filters,"順序",17).custom_minimum_size.x = 50; book_select(filters,["テーマ順","レアリティ順"],1 if filter_value == "rarity" else 0,func(n): filter_value = "rarity" if n == 1 else "all"; page = 0; selected = 0; render_pages())
-		entries = entries.duplicate(); entries.sort_custom(func(a,b): return ["NORMAL","EPIC","LEGENDARY"].find(a.rarity) < ["NORMAL","EPIC","LEGENDARY"].find(b.rarity) if filter_value == "rarity" else str(a.themeId) < str(b.themeId))
+		var themes = game.engine.data.themes.map(func(t): return t.id)
+		entries = entries.duplicate(); entries.sort_custom(func(a,b):
+			var rank_a = ["NORMAL","EPIC","LEGENDARY"].find(a.rarity) if filter_value == "rarity" else themes.find(a.themeId)
+			var rank_b = ["NORMAL","EPIC","LEGENDARY"].find(b.rarity) if filter_value == "rarity" else themes.find(b.themeId)
+			return game.engine.data.augments.find(a) < game.engine.data.augments.find(b) if rank_a == rank_b else rank_a < rank_b)
 	var known = game.engine.state.profile.get(section,[])
 	var start = page*10; selected = clampi(selected,start,mini(entries.size()-1,start+9))
 	var list = game.scroll(left); list.add_theme_constant_override("separation",3)
 	for i in range(start,mini(entries.size(),start+10)):
 		var item = entries[i]; var id = item.get("key",item.id); var revealed = section in ["cards","augments"] or known.has(id)
 		var b = paper_button(list,(item.name if revealed else "？ 未登録")+("    選択中" if i == selected else ""),func(): navigate(section,page,i),i == selected); b.custom_minimum_size.y = 35; b.add_theme_font_size_override("font_size",19)
+		b.set_meta("codex_id",id)
 	var paging = game.row(left); paging.alignment = BoxContainer.ALIGNMENT_CENTER
 	paper_button(paging,"◀",func(): navigate(section,page-1,(page-1)*10),false,page == 0)
 	var page_label = label(paging,"%d / %d" % [page+1,maxi(1,int(ceil(entries.size()/10.0)))],19); page_label.custom_minimum_size.x = 90; page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; page_label.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -94,20 +99,26 @@ func render_pages() -> void:
 	var item = entries[selected]; var id = item.get("key",item.id)
 	if not section in ["cards","augments"] and not known.has(id): label(right,"未登録\n\n旅で見つけると、名前と詳しい情報が記録されます。",24); return
 	if section == "augments":
-		var art = Augment.new(); art.definition = item; art.description = game.augment_description(item.id); art.stars = game.engine.stars(item.id); art.size_flags_vertical = Control.SIZE_EXPAND_FILL; right.add_child(art); return
+		var art = Augment.new(); art.definition = item; art.description = game.augment_description(item.id); art.stars = game.engine.stars(item.id); art.status = "所持中" if game.engine.state.augments.has(item.id) else "過去に取得" if known.has(item.id) else "未取得"; art.size_flags_vertical = Control.SIZE_EXPAND_FILL; right.add_child(art); return
+	right = game.scroll(right)
+	right.get_parent().name = "CodexDetailScroll"
 	if section == "monsters": monster_art(right,item)
 	elif section == "equipment":
 		var icon = TextureRect.new(); icon.texture = load("res://assets/art/ui/antique-gold-v1/ability-"+("attack" if item.slot == "weapon" else "defense")+".png"); icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; icon.custom_minimum_size.y = 120; right.add_child(icon)
 	elif section == "cards":
-		var card = Card.new(); card.definition = item; card.custom_minimum_size = Vector2(400,150); right.add_child(card)
+		var card = Card.new(); card.definition = item; right.add_child(card); card.custom_minimum_size = Vector2(400,150)
 	label(right,item.name,28).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if section in ["monsters","equipment"]:
-		label(right,str(item.get("zone","武器" if item.get("slot","") == "weapon" else "防具")),18)
+		var zone = item.get("zone",-1)
+		label(right,str(game.engine.data.zones[zone].name) if zone is int and zone >= 0 and zone < game.engine.data.zones.size() else "武器" if item.get("slot","") == "weapon" else "防具",18)
 		var stats = GridContainer.new(); stats.columns = 2; stats.add_theme_constant_override("h_separation",45); stats.add_theme_constant_override("v_separation",20); right.add_child(stats)
 		for key in ["hp","attack","defense","period"]:
 			if item.has(key): label(stats,{"hp":"HP","attack":"攻撃","defense":"防御","period":"行動間隔"}[key]+"  "+str(item[key])+("ターン" if key == "period" else ""),22)
 		label(right,"\n基礎能力の記録です。長期滞在の増援は強化されます。" if section == "monsters" else "\n入手した装備の基礎能力。取得記録は周回後も保持します。",18)
-	else: label(right,str(item.get("detail","")),22)
+	else:
+		label(right,{"target":"ターゲット","condition":"条件","action":"アクション","skill":"スキル"}[item.kind]+" · "+("所持中" if game.engine.state.ownedCards.has(id) else "過去に取得／現在未所持" if known.has(id) else "未取得"),18)
+		label(right,str(item.get("detail","")),22)
+		label(right,"入手："+("旧セーブから引き継ぎ" if id == "action:letter" else "旅の開始時" if game.engine.data.initialCards.has(id) else "宝箱"),18)
 func monster_art(parent: Node,item: Dictionary) -> void:
 	var boss = ["boss-b20","boss-b10","boss-b1"].find(item.id); var atlas = AtlasTexture.new()
 	atlas.atlas = load("res://assets/art/enemies/bosses-v1/atlas-128.png" if boss >= 0 else "res://assets/art/enemies/v2/atlas-64.png")

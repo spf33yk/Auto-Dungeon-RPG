@@ -61,6 +61,7 @@ var hp_bar: ProgressBar
 var display_guard
 var touch_controls: bool = false
 var exp_bar: ProgressBar
+var reward_skills_open: bool = false
 func _ready() -> void:
 	verify = "--verify" in OS.get_cmdline_user_args()
 	if OS.has_feature("web"): verify = verify or bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('verify') === '1'"))
@@ -80,6 +81,7 @@ func _ready() -> void:
 	print("GODOT_NATIVE_GAME_READY muted=",verify)
 	if verify and OS.has_feature("web"):
 		if bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('extensions') === '1'")): extension_preview(bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('start') === '1'")))
+		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('rewards') === '1'")): reward_preview(bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('augment') === '1'")))
 		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('equipment') === '1'")): equipment_preview()
 		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('tempo') === '1'")): tempo_preview()
 		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('effects') === '1'")): effect_preview()
@@ -452,46 +454,20 @@ func selection_tree(parent: Node,titles: Array,tail_widths: Array) -> Tree:
 func augment_description(id: String) -> String:
 	return engine.data.augmentDescriptions[id][engine.stars(id)]
 func reward_screen(augment: bool,after: Callable) -> void:
-	clear_screen(); var box = modal("旅に宿す記憶を選ぶ" if augment else "持ち帰る記憶を選ぶ"); box.get_parent().custom_minimum_size.x = minf(1110,get_viewport_rect().size.x-60)
-	box.get_child(0).get_child(1).hide()
-	var offer = engine.state.augmentOffer if augment else engine.state.cardOffer
-	var choosing_kind = not augment and offer.has("categories") and not offer.has("selectedKind")
-	if choosing_kind:
-		var categories = row(box)
-		for id in ["action","condition","skill"]:
-			if not offer.categories.has(id): continue
-			var b = button(categories,{"action":"アクション","condition":"条件","skill":"スキル"}[id],func(): offer.choices = offer.categories[id]; offer.selectedKind = id; reward_screen(false,after)); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; b.custom_minimum_size.y = 72; b.icon = load(ART+"kind-"+id+".png"); b.expand_icon = true; b.add_theme_constant_override("icon_max_width",28)
-	if not augment:
-		text(box,"所持オーグメント",15)
-		for id in engine.state.augments: augment_chip(box,id)
-	if not choosing_kind:
-		var candidates = row(box)
-		for id in offer.choices:
-			var choice = Button.new(); choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL; choice.custom_minimum_size = Vector2(280,440 if augment else 290); candidates.add_child(choice)
-			for state_name in ["normal","hover","pressed","focus"]:
-				var style = StyleBoxEmpty.new() if augment else texture_style("reward.png",12); choice.add_theme_stylebox_override(state_name,style)
-			var content = VBoxContainer.new(); content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); content.offset_left = 14; content.offset_right = -14; content.offset_top = 14; content.offset_bottom = -14; content.add_theme_constant_override("separation",10); choice.add_child(content)
-			if augment:
-				var art = AugmentView.new(); art.definition = engine.augments[id]; art.description = augment_description(id); art.stars = engine.stars(id); art.size_flags_vertical = Control.SIZE_EXPAND_FILL; content.add_child(art)
-			else:
-				var card = card_control(content,engine.cards[id]); card.custom_minimum_size = Vector2(250,105)
-				text(content,{"action":"アクション","condition":"条件","skill":"スキル"}.get(engine.cards[id].kind,"")+" · "+engine.cards[id].rarity,14)
-				text(content,str(engine.cards[id].get("detail","")),16); text(content,"所持済み：記憶の欠片 +5" if engine.state.ownedCards.has(id) else "このカードを選ぶ",14)
-			ignore_pointer(content)
-			choice.mouse_entered.connect(func(): content.modulate = Color(1.12,1.12,1.12)); choice.mouse_exited.connect(func(): content.modulate = Color.WHITE)
-			choice.pressed.connect(func():
-				sound("reward-select")
-				var acquire = func():
-					if augment: engine.choose_augment(id)
-					else: engine.choose_card(id)
-					save_now()
-					if not augment and engine.state.cardOffer != null: reward_screen(false,after)
-					else: after.call()
-				if augment: confirm_augment(id,acquire,after)
-				else: acquire.call())
-		var controls = row(box); controls.alignment = BoxContainer.ALIGNMENT_CENTER
-		var remaining = engine.state.extensions.augmentRerolls if augment else engine.state.extensions.cardRerolls
-		button(controls,"リロール（残り%d回）" % remaining,func(): sound("reroll"); engine.reroll_offer(augment); reward_screen(augment,after),remaining <= 0)
+	preload("res://native/reward_view.gd").build(self,augment,after)
+func reward_preview(augment: bool = false) -> void:
+	if not verify: return
+	presentation_preview = true; engine.new_game(808); engine.state.augmentStarted = true
+	for c in engine.data.cards:
+		if c.kind == "skill": engine.grant_card(c.key)
+	if augment:
+		engine.state.augmentOffer = {"source":"start","choices":["map-reader","leech","ripen"]}
+		reward_skills_open = true
+	else:
+		engine.state.phase = "explore"; engine.state.augments = engine.augments.keys()
+		var choices = engine.data.cards.filter(func(c): return c.kind == "action" and c.key != "action:letter" and not engine.data.initialCards.has(c.key)).slice(0,8).map(func(c): return c.key)
+		engine.state.cardOffer = {"categories":{"action":choices.duplicate()},"selectedKind":"action","choices":choices,"remaining":1}
+	reward_screen(augment,func(): reward_preview(augment))
 func start_exploration() -> void:
 	if forecast.get("chance",100) <= 30 or forecast.get("reserve",100) <= 30:
 		confirm("クリア見込みまたは回復余力が30%以下です。装備の更新と探索指示の更新を確認してください。探索を始めますか？",func(): engine.begin(); exploration_screen(true))
