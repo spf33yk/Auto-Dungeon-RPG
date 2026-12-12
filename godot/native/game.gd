@@ -47,8 +47,12 @@ var sound_paths = {}
 var pending: Array = []
 var forecast: Dictionary = {}
 var category_styles: Dictionary = {}
+var forecast_baseline = preload("res://native/forecast_baseline.gd").new()
 var forecasting: bool = false
 var forecast_label: Label
+var forecast_button: Button
+var forecast_values: Array = []
+var forecast_deltas: Array = []
 var hp_header: Label
 var stats_header: Label
 var shards_header: Label
@@ -137,6 +141,7 @@ func build_theme() -> void:
 		var arrow_image = Image.create(1,1,false,Image.FORMAT_RGBA8); skin.set_icon(arrow,"VScrollBar",ImageTexture.create_from_image(arrow_image))
 	theme = skin
 func clear_screen() -> void:
+	forecast_button = null; forecast_values = []; forecast_deltas = []
 	running = false; animation_paused = false; overlay_was_running = false; resolving = false; accumulator = 0.0
 	for child in get_children():
 		if not voices.has(child) and child != music and child != display_guard: remove_child(child); child.queue_free()
@@ -166,6 +171,7 @@ func select(parent: Node,labels: Array,selected: int,callback: Callable) -> Opti
 	var o = OptionButton.new(); for label in labels: o.add_item(str(label))
 	o.select(maxi(0,selected)); parent.add_child(o); o.item_selected.connect(callback); return o
 func title_screen() -> void:
+	forecast_baseline.reset(); forecast = {}
 	presentation_preview = false
 	clear_screen(); play_music("opening")
 	var saved = store.restore(); var later = not saved.is_empty() and saved.profile.get("trueEnding",false)
@@ -193,7 +199,7 @@ func title_screen() -> void:
 func start_new(profile: Dictionary) -> void:
 	presentation_preview = false
 	engine.new_game(int(Time.get_unix_time_from_system())%10000000,profile)
-	forecast = {}; undo.clear(); redo.clear(); collapsed.clear()
+	forecast_baseline.reset(); forecast = {}; undo.clear(); redo.clear(); collapsed.clear()
 	var lines = engine.data.story.opening[1 if profile.normalClears > 0 else 0]
 	var finish_intro = func():
 		if profile.normalClears > 0:
@@ -209,7 +215,7 @@ func initial_augment() -> void:
 	if engine.state.augmentOffer != null: reward_screen(true,func(): engine.state.phase = "prepare"; prepare_screen())
 	else: engine.state.phase = "prepare"; prepare_screen()
 func resume_screen() -> void:
-	forecast = {}
+	forecast_baseline.reset(); forecast = {}
 	if engine.state.augmentOffer != null: reward_screen(true,resume_screen)
 	elif engine.state.cardOffer != null: reward_screen(false,resume_screen)
 	elif engine.state.get("exchangeOffer") != null: prepare_screen(); exchange()
@@ -250,6 +256,8 @@ func next_floor_text() -> String:
 	var skill = engine.data.bossSkills.get(b.get("id",""),{}) if s.profile.normalClears > 0 else {}
 	return "次のフロア  %s %s\n異変  %s\n出現する魔物  %s\n発動スキル  %s\nスキル内容  %s" % [engine.floor_label(),engine.data.zones[engine.zone_index()].name,"なし" if s.gimmick.id == "none" else s.gimmick.name,"、".join(names),skill.get("name","なし"),skill.get("detail","なし")]
 func prepare_screen() -> void:
+	forecast_baseline.capture(engine.state)
+	forecast_values = []; forecast_deltas = []
 	selected_placed = {}; selected_card_view = null
 	clear_screen(); play_music("boss" if not engine.boss_for(engine.state.floor).is_empty() else "dungeon"); header()
 
@@ -270,15 +278,14 @@ func prepare_screen() -> void:
 	contents.add_child(HSeparator.new())
 	var footer = row(contents); footer.alignment = BoxContainer.ALIGNMENT_CENTER
 	var hint = text(footer,next_floor_text(),13); hint.custom_minimum_size.x = 325; hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var forecast_button = button(footer,"探索の予測",predict,forecasting); forecast_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER; forecast_button.add_theme_font_size_override("font_size",14)
+	forecast_button = button(footer,"探索の予測",predict,forecasting); forecast_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER; forecast_button.add_theme_font_size_override("font_size",14)
 	var metrics = row(footer); metrics.size_flags_vertical = Control.SIZE_SHRINK_CENTER; metrics.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for i in 3:
 		var metric = column(metrics); metric.size_flags_horizontal = Control.SIZE_EXPAND_FILL; metric.custom_minimum_size.x = 145
 		text(metric,[engine.floor_label()+"のClear見込み","想定ターン数（中央値）","回復余力・終了時HP平均"][i],11)
-		var value = text(metric,"計算中…" if forecasting else [str(forecast.get("chance","—"))+"%","約"+str(forecast.get("turns","—")),str(forecast.get("reserve","—"))+"%"][i],17)
-		if i == 0: forecast_label = value
-		if (i == 0 and forecast.get("chance",100) <= 30) or (i == 2 and forecast.get("reserve",100) <= 30): value.modulate = Color("f48473")
-		text(metric,"準備開始時比 変化なし",10)
+		var value = text(metric,"",17); value.name = "ForecastValue"+str(i); forecast_values.append(value)
+		var delta = text(metric,"",10); delta.name = "ForecastDelta"+str(i); forecast_deltas.append(delta)
+	refresh_forecast_display()
 	var abandon = button(footer,"あきらめる",func(): confirm("現在の旅を終えB25から再出発します。2周目では初周クリア時のカードと指示の拡張を復元します。",func(): start_new(engine.state.profile))); abandon.add_theme_font_size_override("font_size",13); abandon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var start = button(footer,"探索を始める",start_exploration); start.add_theme_font_size_override("font_size",23); start.custom_minimum_size = Vector2(190,46); start.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
@@ -289,6 +296,18 @@ func prepare_screen() -> void:
 		var help = modal("探索指示の準備")
 		text(help,"編集する行を選び、カードリストからクリックまたはドラッグしてカードを配置します。\nHP条件カード内の『自分／敵』で、行動する相手とは別にHPの判定対象を選べます。\n予測で装備と指示を確認し、『探索を始める』で自動探索に進みます。",20)
 		button(help,"準備を続ける",close_modal)
+func refresh_forecast_display() -> void:
+	if is_instance_valid(forecast_button): forecast_button.disabled = forecasting
+	var comparison = forecast_baseline.compare(forecast)
+	for i in forecast_values.size():
+		if not is_instance_valid(forecast_values[i]): continue
+		var value = forecast_values[i]
+		value.text = "計算中…" if forecasting else [str(forecast.get("chance","—"))+"%","約"+str(forecast.get("turns","—")),str(forecast.get("reserve","—"))+"%"][i]
+		value.modulate = Color("f48473") if not forecasting and ((i == 0 and forecast.get("chance",100) <= 30) or (i == 2 and forecast.get("reserve",100) <= 30)) else GOLD
+		var delta = forecast_deltas[i]; delta.visible = not forecasting and not comparison.is_empty()
+		if delta.visible:
+			delta.text = "準備開始時比 "+comparison[i].text
+			delta.modulate = Color("a8d4ad") if comparison[i].direction > 0 else Color("f48473") if comparison[i].direction < 0 else GOLD
 func forecast_text() -> String:
 	if forecasting: return "予測を計算しています…"
 	if forecast.is_empty(): return "指示と装備を整えて予測を確認できます。"
@@ -797,12 +816,25 @@ func codex(section: String = "",page: int = 0,selected: int = 0) -> void:
 	var book = BookScreen.new(); book.game = self; overlay = book; add_child(book)
 	if section != "": book.navigate(section,page,selected)
 func predict() -> void:
-	if forecasting: return
+	if forecasting or engine.state.phase != "prepare": return
+	forecast_baseline.capture(engine.state)
 	forecasting = true
-	if forecast_label != null: forecast_label.text = "予測を計算しています…"
 	var original = engine.state.duplicate(true)
+	var generation = forecast_baseline.generation
+	refresh_forecast_display()
+	if forecast_baseline.result.is_empty():
+		var baseline_result = await simulate_forecast(forecast_baseline.input,generation)
+		if generation == forecast_baseline.generation and not baseline_result.is_empty(): forecast_baseline.result = baseline_result
+	var current_result = {}
+	if generation == forecast_baseline.generation and engine.state == original and engine.state.phase == "prepare":
+		current_result = forecast_baseline.result.duplicate(true) if original == forecast_baseline.input else await simulate_forecast(original,generation)
+	forecasting = false
+	if generation == forecast_baseline.generation and engine.state == original: forecast = current_result
+	if engine.state.get("phase") == "prepare": refresh_forecast_display()
+func simulate_forecast(original: Dictionary,generation: int) -> Dictionary:
 	var wins = 0; var turn_counts = []; var reserves = []
 	for index in 10:
+		if generation != forecast_baseline.generation or engine.state.get("phase") != "prepare": return {}
 		var simulation = Core.new(); simulation.state = original.duplicate(true)
 		simulation.state.rngState = (int(original.rngState)+index*7919)&0xffffffff
 		simulation.state.phase = "explore"
@@ -812,16 +844,15 @@ func predict() -> void:
 			if simulation.state.augmentOffer != null: simulation.choose_augment(simulation.state.augmentOffer.choices[0])
 			if simulation.state.phase != "explore": break
 			simulation.tick(); simulation.events.clear()
-			if i%100 == 0: await get_tree().process_frame
+			if i%100 == 0:
+				await get_tree().process_frame
+				if generation != forecast_baseline.generation or engine.state.get("phase") != "prepare": return {}
 		if simulation.state.phase == "cleared": wins += 1
 		turn_counts.append(simulation.state.steps-initial_steps)
 		reserves.append(100.0*simulation.state.hp/simulation.max_hp())
 		await get_tree().process_frame
 	turn_counts.sort()
-	forecasting = false
-	if engine.state != original: return
-	forecast = {"chance":wins*10,"turns":turn_counts[5],"reserve":int(reserves.reduce(func(a,b): return a+b,0.0)/10)}
-	if engine.state.phase == "prepare": prepare_screen()
+	return {"chance":wins*10,"turns":turn_counts[5],"reserve":int(reserves.reduce(func(a,b): return a+b,0.0)/10)}
 func card_control(parent: Node,definition: Dictionary):
 	var card = CardView.new(); card.definition = definition; card.custom_minimum_size = Vector2(150,86); parent.add_child(card)
 	return card
