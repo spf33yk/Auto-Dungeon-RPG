@@ -46,10 +46,14 @@ var sound_times: Dictionary = {}
 var sound_paths = {}
 var pending: Array = []
 var forecast: Dictionary = {}
+var forecast_input: Dictionary = {}
 var category_styles: Dictionary = {}
 var forecast_baseline = preload("res://native/forecast_baseline.gd").new()
 var forecasting: bool = false
 var forecast_label: Label
+var forecast_samples: int = 10
+var forecast_progress: int = 0
+var forecast_selector: OptionButton
 var forecast_button: Button
 var forecast_values: Array = []
 var forecast_deltas: Array = []
@@ -85,6 +89,7 @@ func _ready() -> void:
 	print("GODOT_NATIVE_GAME_READY muted=",verify)
 	if verify and OS.has_feature("web"):
 		if bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('extensions') === '1'")): extension_preview(bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('start') === '1'")))
+		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('forecast') === '1'")): forecast_preview(bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('critical') === '1'")))
 		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('rewards') === '1'")): reward_preview(bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('augment') === '1'")))
 		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('equipment') === '1'")): equipment_preview()
 		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('tempo') === '1'")): tempo_preview()
@@ -141,7 +146,7 @@ func build_theme() -> void:
 		var arrow_image = Image.create(1,1,false,Image.FORMAT_RGBA8); skin.set_icon(arrow,"VScrollBar",ImageTexture.create_from_image(arrow_image))
 	theme = skin
 func clear_screen() -> void:
-	forecast_button = null; forecast_values = []; forecast_deltas = []
+	forecast_selector = null; forecast_button = null; forecast_values = []; forecast_deltas = []
 	running = false; animation_paused = false; overlay_was_running = false; resolving = false; accumulator = 0.0
 	for child in get_children():
 		if not voices.has(child) and child != music and child != display_guard: remove_child(child); child.queue_free()
@@ -278,7 +283,10 @@ func prepare_screen() -> void:
 	contents.add_child(HSeparator.new())
 	var footer = row(contents); footer.alignment = BoxContainer.ALIGNMENT_CENTER
 	var hint = text(footer,next_floor_text(),13); hint.custom_minimum_size.x = 325; hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	forecast_button = button(footer,"探索の予測",predict,forecasting); forecast_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER; forecast_button.add_theme_font_size_override("font_size",14)
+	var prediction_controls = column(footer); prediction_controls.size_flags_vertical = Control.SIZE_SHRINK_CENTER; prediction_controls.add_theme_constant_override("separation",3)
+	forecast_button = button(prediction_controls,"探索の予測",predict,forecasting); forecast_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER; forecast_button.add_theme_font_size_override("font_size",14)
+	forecast_selector = select(prediction_controls,["10試行","20試行","30試行"],[10,20,30].find(forecast_samples),change_forecast_samples); forecast_selector.name = "ForecastSamples"; forecast_selector.add_theme_font_size_override("font_size",13)
+	forecast_selector.tooltip_text = "試行数を増やすと計算に時間がかかります。各試行は1200ターンまで。"
 	var metrics = row(footer); metrics.size_flags_vertical = Control.SIZE_SHRINK_CENTER; metrics.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for i in 3:
 		var metric = column(metrics); metric.size_flags_horizontal = Control.SIZE_EXPAND_FILL; metric.custom_minimum_size.x = 145
@@ -297,12 +305,13 @@ func prepare_screen() -> void:
 		text(help,"編集する行を選び、カードリストからクリックまたはドラッグしてカードを配置します。\nHP条件カード内の『自分／敵』で、行動する相手とは別にHPの判定対象を選べます。\n予測で装備と指示を確認し、『探索を始める』で自動探索に進みます。",20)
 		button(help,"準備を続ける",close_modal)
 func refresh_forecast_display() -> void:
+	if not forecast.is_empty() and forecast_input != engine.state: forecast = {}
 	if is_instance_valid(forecast_button): forecast_button.disabled = forecasting
 	var comparison = forecast_baseline.compare(forecast)
 	for i in forecast_values.size():
 		if not is_instance_valid(forecast_values[i]): continue
 		var value = forecast_values[i]
-		value.text = "計算中…" if forecasting else [str(forecast.get("chance","—"))+"%","約"+str(forecast.get("turns","—")),str(forecast.get("reserve","—"))+"%"][i]
+		value.text = ("計算中 %d/%d" % [forecast_progress,forecast_samples]) if forecasting else [str(forecast.get("chance","—"))+"%",("到達なし" if forecast.get("turns") == null else "約"+str(forecast.turns)) if not forecast.is_empty() else "—",str(forecast.get("reserve","—"))+"%"][i]
 		value.modulate = Color("f48473") if not forecasting and ((i == 0 and forecast.get("chance",100) <= 30) or (i == 2 and forecast.get("reserve",100) <= 30)) else GOLD
 		var delta = forecast_deltas[i]; delta.visible = not forecasting and not comparison.is_empty()
 		if delta.visible:
@@ -311,7 +320,7 @@ func refresh_forecast_display() -> void:
 func forecast_text() -> String:
 	if forecasting: return "予測を計算しています…"
 	if forecast.is_empty(): return "指示と装備を整えて予測を確認できます。"
-	return "Clear見込み %d%%\n想定ターン 約%d ／ 回復余力 %d%%" % [forecast.chance,forecast.turns,forecast.reserve]
+	return "Clear見込み %d%%\n想定ターン %s ／ 回復余力 %d%%" % [forecast.chance,"到達なし" if forecast.turns == null else "約"+str(forecast.turns),forecast.reserve]
 func mark_edit() -> void:
 	undo.append(engine.state.orders.duplicate(true)); if undo.size() > 30: undo.pop_front()
 	redo.clear(); forecast = {}
@@ -815,44 +824,41 @@ func codex(section: String = "",page: int = 0,selected: int = 0) -> void:
 	if overlay != null: overlay.queue_free()
 	var book = BookScreen.new(); book.game = self; overlay = book; add_child(book)
 	if section != "": book.navigate(section,page,selected)
+func change_forecast_samples(index: int) -> void:
+	if index < 0 or index >= 3: return
+	forecast_samples = [10,20,30][index]; forecast = {}
+	if is_instance_valid(forecast_selector): forecast_selector.select(index)
+	forecast_baseline.result = forecast_baseline.results.get(forecast_samples,{})
+	refresh_forecast_display()
+	if not forecasting: predict()
+func forecast_yield() -> void:
+	await get_tree().process_frame
 func predict() -> void:
 	if forecasting or engine.state.phase != "prepare": return
 	forecast_baseline.capture(engine.state)
-	forecasting = true
+	forecasting = true; forecast_progress = 0
 	var original = engine.state.duplicate(true)
-	var generation = forecast_baseline.generation
+	var generation = forecast_baseline.generation; var samples = forecast_samples
+	var cancelled = func(): return generation != forecast_baseline.generation or engine.state.get("phase") != "prepare" or forecast_samples != samples
+	var progress = func(done,_total):
+		if not cancelled.call(): forecast_progress = done; refresh_forecast_display()
 	refresh_forecast_display()
+	forecast_baseline.result = forecast_baseline.results.get(samples,{})
 	if forecast_baseline.result.is_empty():
-		var baseline_result = await simulate_forecast(forecast_baseline.input,generation)
-		if generation == forecast_baseline.generation and not baseline_result.is_empty(): forecast_baseline.result = baseline_result
+		var baseline_result = await preload("res://native/exploration_forecast.gd").simulate(forecast_baseline.input,samples,cancelled,forecast_yield,progress)
+		if not cancelled.call() and not baseline_result.is_empty():
+			forecast_baseline.result = baseline_result; forecast_baseline.results[samples] = baseline_result
 	var current_result = {}
-	if generation == forecast_baseline.generation and engine.state == original and engine.state.phase == "prepare":
-		current_result = forecast_baseline.result.duplicate(true) if original == forecast_baseline.input else await simulate_forecast(original,generation)
+	if not cancelled.call() and engine.state == original:
+		if original == forecast_baseline.input: current_result = forecast_baseline.result.duplicate(true)
+		else:
+			var current_cancelled = func(): return cancelled.call() or engine.state != original
+			current_result = await preload("res://native/exploration_forecast.gd").simulate(original,samples,current_cancelled,forecast_yield,progress)
 	forecasting = false
-	if generation == forecast_baseline.generation and engine.state == original: forecast = current_result
+	if not cancelled.call() and engine.state == original:
+		forecast = current_result; forecast_input = original
 	if engine.state.get("phase") == "prepare": refresh_forecast_display()
-func simulate_forecast(original: Dictionary,generation: int) -> Dictionary:
-	var wins = 0; var turn_counts = []; var reserves = []
-	for index in 10:
-		if generation != forecast_baseline.generation or engine.state.get("phase") != "prepare": return {}
-		var simulation = Core.new(); simulation.state = original.duplicate(true)
-		simulation.state.rngState = (int(original.rngState)+index*7919)&0xffffffff
-		simulation.state.phase = "explore"
-		var initial_steps = simulation.state.steps
-		for i in 1500:
-			if simulation.state.cardOffer != null: simulation.choose_card(simulation.state.cardOffer.choices[0])
-			if simulation.state.augmentOffer != null: simulation.choose_augment(simulation.state.augmentOffer.choices[0])
-			if simulation.state.phase != "explore": break
-			simulation.tick(); simulation.events.clear()
-			if i%100 == 0:
-				await get_tree().process_frame
-				if generation != forecast_baseline.generation or engine.state.get("phase") != "prepare": return {}
-		if simulation.state.phase == "cleared": wins += 1
-		turn_counts.append(simulation.state.steps-initial_steps)
-		reserves.append(100.0*simulation.state.hp/simulation.max_hp())
-		await get_tree().process_frame
-	turn_counts.sort()
-	return {"chance":wins*10,"turns":turn_counts[5],"reserve":int(reserves.reduce(func(a,b): return a+b,0.0)/10)}
+	if generation == forecast_baseline.generation and forecast_samples != samples: predict.call_deferred()
 func card_control(parent: Node,definition: Dictionary):
 	var card = CardView.new(); card.definition = definition; card.custom_minimum_size = Vector2(150,86); parent.add_child(card)
 	return card
@@ -1154,6 +1160,14 @@ func tempo_preview(actor: String = "mukuro") -> void:
 	button(controls,"最初へ",func(): tempo_preview(actor))
 	button(controls,"倅へ" if actor == "mukuro" else "骸へ",func(): tempo_preview("segare" if actor == "mukuro" else "mukuro"))
 
+func forecast_preview(critical: bool = false) -> void:
+	if not verify: return
+	presentation_preview = true; engine.new_game(808); engine.begin()
+	engine.choose_augment(engine.state.augmentOffer.choices[0])
+	engine.state.phase = "prepare"; engine.state.nativeTutorialShown = true
+	if critical: engine.state.hp = 1
+	forecast_baseline.reset(); forecast = {}; tab = 0; prepare_screen()
+	predict.call_deferred()
 func equipment_preview() -> void:
 	if not verify: return
 	presentation_preview = true; engine.new_game(808); engine.state.phase = "prepare"; engine.state.augmentStarted = true; engine.state.nativeTutorialShown = true

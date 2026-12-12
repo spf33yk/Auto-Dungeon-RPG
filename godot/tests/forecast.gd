@@ -16,6 +16,11 @@ func run() -> void:
 	check(delta[1] == {"text":"18ターン短縮","direction":1},"Shorter turns are better")
 	check(delta[2] == {"text":"-15pt","direction":-1},"Reserve decrease is worse")
 	check(baseline.compare(baseline.result).all(func(d): return d.text == "変化なし" and d.direction == 0),"Unchanged results")
+	check(baseline.compare({"chance":0,"turns":null,"reserve":0})[1] == {"text":"到達なしへ","direction":-1},"Losing reachability")
+	baseline.result.turns = null
+	check(baseline.compare({"chance":100,"turns":40,"reserve":100})[1] == {"text":"到達できる見込みへ","direction":1},"Gaining reachability")
+	check(baseline.compare({"chance":0,"turns":null,"reserve":0})[1].text == "変化なし","No invented turns when neither clears")
+	baseline.result.turns = 100
 	game.mark_edit(); game.engine.state.orders[0].conditions[0].value = 20; game.prepare_screen()
 	check(baseline.input == initial and baseline.result.chance == 50,"Editing preserves frozen baseline")
 	game.engine.state.hp = 1; game.tab = 1; game.prepare_screen()
@@ -36,14 +41,33 @@ func run() -> void:
 	game.mark_edit(); game.engine.state.hp = 1; game.prepare_screen(); await game.predict()
 	check(baseline.result == frozen_result and game.forecast.reserve <= frozen_result.reserve,"Recalculation compares edited state against entry")
 	check(game.engine.state.hp == 1,"Forecast does not heal real hero")
+	check(game.forecast.turns == null and game.forecast_values[1].text == "到達なし","Failed trials do not invent a turn estimate")
+	check(game.forecast_values[0].modulate == Color("f48473"),"Low success chance stays red")
 	var shown_deltas = game.forecast_baseline.compare(game.forecast)
 	for i in 3:
 		check(game.forecast_deltas[i].text == "準備開始時比 "+shown_deltas[i].text,"Displayed comparison matches actual results")
+	# HP or other state changes outside order/gear callbacks must also invalidate.
+	game.engine.state.hp = 2; game.prepare_screen()
+	check(game.forecast.is_empty(),"Full input comparison rejects stale display after direct state changes")
+	game.engine.state.hp = 1; game.prepare_screen(); await game.predict()
 	game.predict(); await process_frame; game.options()
 	var options = game.overlay
 	while game.forecasting: await process_frame
 	check(game.overlay == options and is_instance_valid(options),"Forecast completion preserves open modal")
 	game.close_modal()
+	# Selector remains usable during work; old sample counts cannot publish results.
+	game.change_forecast_samples(2); await process_frame
+	game.change_forecast_samples(1)
+	for frame in 2600:
+		if not game.forecasting and game.forecast.get("samples") == 20: break
+		await process_frame
+	check(game.forecast.get("samples") == 20 and baseline.result.samples == 20,"Changing sample count replaces in-flight work")
+	check(baseline.results.has(10) and baseline.results.has(20),"Baseline caches each sample count separately")
+	check(game.forecast_selector.get_item_text(game.forecast_selector.selected) == "20試行","Selector reflects requested count")
+	var result_20 = baseline.result.duplicate(true)
+	game.change_forecast_samples(0)
+	while game.forecasting: await process_frame
+	check(baseline.result == frozen_result and baseline.results[20] == result_20,"Returning to ten trials reuses original baseline")
 	# Interrupt a running simulation with an edit, then with a title transition.
 	game.mark_edit(); game.engine.state.hp = 2; game.prepare_screen()
 	game.predict(); await process_frame
