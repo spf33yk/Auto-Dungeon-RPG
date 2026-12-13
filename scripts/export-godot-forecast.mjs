@@ -7,7 +7,7 @@ import {newGame,beginExploration,chooseAugment} from '../engine.js';
 const unpack=file=>JSON.parse(gunzipSync(Buffer.from(JSON.parse(fs.readFileSync(file,'utf8')).data,'base64')));
 const copy=x=>structuredClone(x),cases=[];
 const inputCases=unpack('godot/tests/save-import-reference.json');
-const metrics=r=>({samples:r.samples,chance:r.clearRate,turns:r.turns,reserve:r.remainingHp,incomplete:r.incomplete});
+const metrics=r=>({samples:r.samples,chance:r.clearRate,turns:r.turns,reserve:r.remainingHp,incomplete:r.incomplete,chests:r.chests,...(r.rows?{rows:r.rows.map(({name,...row})=>row)}:{})});
 for(const [name,samples] of [['direct/0/7/prepare',10],['direct/0/7/prepare',20],['direct/0/7/prepare',30],['direct/0/11/prepare',10],['direct/0/21/prepare',10],['direct/0/30/prepare',10],['control/1/11/prepare',10],['control/1/21/prepare',10],['control/1/30/prepare',10]]){
  const state=copy(inputCases.find(c=>c.name===name).state);prepareAuditRun(state,name.split('/')[0]);
  const before=JSON.stringify(state),expected=metrics(await forecastExploration(state,{samples,yieldTask:async()=>{}}));
@@ -22,6 +22,14 @@ cases.push({name:'synthetic/1200-turn-cap',samples:10,state:trapped,synthetic:tr
 const mixed=newGame(1001);beginExploration(mixed);chooseAugment(mixed,mixed.augmentOffer.choices[0]);
 mixed.phase='prepare';mixed.hp=30;mixed.augments=['critical'];
 for(const samples of[10,20,30])cases.push({name:'synthetic/mixed-clear-and-defeat',samples,state:copy(mixed),synthetic:true,expected:metrics(await forecastExploration(mixed,{samples,yieldTask:async()=>{}}))});
+const reasons=copy(mixed),rule=(kind,id,target='self')=>({id:'cards',cards:true,target,conditions:[],effect:{kind,id}});
+reasons.orders=[rule('action','stairs'),{...rule('action','wait'),disabled:true},rule('skill','first-aid'),rule('action','wait','enemy'),rule('action','stairs')];
+reasons.themeState.used=['first-aid'];reasons.skillUses=['first-aid'];reasons.seen=reasons.grid.map(r=>r.map(Boolean));
+reasons.enemies=[{...reasons.enemies[0],x:reasons.player.x+1,y:reasons.player.y,aggro:true}];reasons.grid[reasons.player.y][reasons.player.x+1]=1;
+for(const snared of[false,true]){
+ const state=copy(reasons);if(snared){state.hp=1;state.trapStatus.snare=5000;}
+ cases.push({name:'synthetic/reasons-'+(snared?'intercepted':'combined'),samples:10,state,synthetic:true,expected:metrics(await forecastExploration(state,{samples:10,yieldTask:async()=>{}}))});
+}
 const summaries=[
  [{phase:'dead',turns:2,hpRatio:0},{phase:'cleared',turns:101,hpRatio:.5},{phase:'cleared',turns:9,hpRatio:.75},{phase:'explore',turns:1200,hpRatio:.125}],
  [{phase:'dead',turns:12,hpRatio:0},{phase:'explore',turns:1200,hpRatio:.25}],

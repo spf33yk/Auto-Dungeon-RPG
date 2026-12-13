@@ -16,11 +16,11 @@ func run() -> void:
 		if input.is_empty(): continue
 		var before = input.duplicate(true)
 		var actual = await Forecast.simulate(input,c.samples)
-		check(actual == c.expected,c.name+" / "+str(c.samples)+" actual="+JSON.stringify(actual)+" expected="+JSON.stringify(c.expected))
+		check(Values.normalize(actual) == c.expected,c.name+" / "+str(c.samples)+" actual="+JSON.stringify(actual)+" expected="+JSON.stringify(c.expected))
 		check(input == before,"Forecast input/RNG unchanged "+c.name)
 		print("FORECAST_PARITY ",c.name," ",c.samples)
 	for c in reference.summaries:
-		check(Forecast.summarize(c.runs) == c.expected,"JS summary: rounding, clear-only median, incomplete, zero clears")
+		check(Values.normalize(Forecast.summarize(c.runs)) == c.expected,"JS summary: rounding, clear-only median, incomplete, zero clears")
 	check((await Forecast.simulate(reference.cases[0].state,10,func(): return true)).is_empty(),"Cancellation never returns partial statistics")
 	print("NATIVE_FORECAST_PARITY_PASS failures=",failures)
 	quit(1 if failures else 0)

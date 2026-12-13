@@ -11,6 +11,10 @@ var gear_defs: Dictionary = {}
 var enemies_by_id: Dictionary = {}
 var state: Dictionary = {}
 var events: Array = []
+# Optional read-only prediction observers; never serialized.
+var rule_check: Callable
+var rule_action: Callable
+var chest_pickup: Callable
 func _init() -> void:
 	data = Values.read_json("res://data/definitions.json")
 	for c in data.cards: cards[c.key] = c
@@ -626,7 +630,9 @@ func pickup() -> void:
 			story_notice(data.story.willPickup)
 			event("will")
 			event("sound",{"id":"letter"})
-		"chest": open_chest(item.get("cardId","skill:first-aid"))
+		"chest":
+			if chest_pickup.is_valid(): chest_pickup.call()
+			open_chest(item.get("cardId","skill:first-aid"))
 		"reward":
 			if augments.has(item.rewardId):
 				if has_aug(item.rewardId): state.shards += 5
@@ -831,7 +837,7 @@ func danger(p: Dictionary,foes: Array) -> float:
 	var value = 0.0
 	for e in foes: value += (20 if distance(p,e) == 1 else 0)+6.0/(1+distance(p,e))
 	return value
-func plan_enemy(rule: Dictionary,enemy: Dictionary) -> Dictionary:
+func plan_enemy(rule: Dictionary,enemy: Dictionary,preview: bool = false) -> Dictionary:
 	if enemy.get("boss",false) or buff("sleep",enemy) > 0 or state.turn%enemy.period != 0: return {}
 	var id = rule.effect.id
 	if rule.effect.kind == "skill": return {"actor":enemy,"skill":id} if Skills.can_run(self,id,enemy) else {}
@@ -843,9 +849,9 @@ func plan_enemy(rule: Dictionary,enemy: Dictionary) -> Dictionary:
 		var cells = Skills.steps(self,enemy).filter(func(p): return distance(p,state.player) > distance(enemy,state.player))
 		cells.sort_custom(func(a,b): return distance(a,state.player) > distance(b,state.player))
 		return {"actor":enemy,"next":cells[0]} if not cells.is_empty() else {}
-	var visited = enemy.get_or_add("control",{}).get_or_add("visited",[])
+	var visited = enemy.get("control",{}).get("visited",[]).duplicate() if preview else enemy.get_or_add("control",{}).get_or_add("visited",[])
 	register(visited,enemy.y*47+enemy.x)
-	var entered = theme(enemy).rooms
+	var entered = enemy.get("control",{}).get("themeState",{}).get("rooms",[]).duplicate() if preview else theme(enemy).rooms
 	for i in range(state.rooms.size()):
 		if inside(enemy,state.rooms[i]): register(entered,i)
 	var next = route(func(p):
@@ -854,7 +860,8 @@ func plan_enemy(rule: Dictionary,enemy: Dictionary) -> Dictionary:
 			if not entered.has(i) and inside(p,state.rooms[i]): return true
 		return false,enemy,false,blocked)
 	return {"actor":enemy,"next":next} if next != null else {}
-func choose_plan() -> Dictionary:
+func choose_plan(observer: Callable = Callable()) -> Dictionary:
+	var route_cache = {}
 	if buff("sleep") > 0: return {"wait":true,"intent":"深い眠りで行動できない"}
 	var foes = visible_enemies()
 	var blocked = foes.map(func(e): return pos(e))
@@ -872,6 +879,7 @@ func choose_plan() -> Dictionary:
 		for i in range(rules.size()):
 			var rule = rules[i]
 			var fixed = i == state.orders.size()
+			if fixed and not action.is_empty(): break
 			if bypass and not fixed or rule.get("disabled",false) or not valid_rule(rule): continue
 			if fixed and state.profile.normalClears > 0 and not bypass:
 				var chest_step = seek(func(p): return state.items.any(func(item): return item.type == "chest" and state.seen[item.y][item.x] and pos(p) == pos(item)),blocked)
@@ -882,12 +890,19 @@ func choose_plan() -> Dictionary:
 			if rule.target == "enemy":
 				targets.sort_custom(func(a,b): return distance(a,state.player) < distance(b,state.player) if distance(a,state.player) != distance(b,state.player) else a.y < b.y if a.y != b.y else a.x < b.x)
 				targets = targets.slice(0,1)
+			var candidates_empty = targets.is_empty()
 			targets = targets.filter(func(p): return fixed or conditions_match(rule,p,{} if rule.target == "self" else p))
+			if observer.is_valid() and not fixed:
+				if candidates_empty: observer.call(i,"noTarget")
+				if not targets.is_empty(): observer.call(i,"matched")
 			if targets.is_empty() or rule.effect.id == "avoid-traps" or (rule.effect.id == "wait" and state.steps < state.directiveSafety.waitUntil): continue
 			var next_action = {}
 			var id = rule.effect.id
+			if observer.is_valid() and not fixed and rule.effect.kind == "skill":
+				var flags = state if rule.target == "self" else targets[0].get("control",{})
+				if theme().used.has(id) or id == "mend" and flags.get("mended",false) or id == "warp" and flags.get("warped",false): observer.call(i,"used")
 			if rule.target == "enemy":
-				var command = plan_enemy(rule,targets[0])
+				var command = plan_enemy(rule,targets[0],observer.is_valid())
 				if not command.is_empty(): next_action = {"control":command}
 			elif rule.effect.kind == "skill":
 				if Skills.can_run(self,id): next_action = {"skill":id,"exit":id == "homeward"}
@@ -923,13 +938,21 @@ func choose_plan() -> Dictionary:
 				if next == null: next = seek(func(p): return in_range.call(p) and not state.visited[p.y][p.x],blocked)
 				if next != null: next_action = {"next":next}
 			else:
-				var next = seek(func(p): return targets.any(func(target): return pos(target) == pos(p)),blocked)
+				var cache_key = str(targets.map(func(target): return [target.x,target.y]))
+				var next
+				if observer.is_valid() and route_cache.has(cache_key): next = route_cache[cache_key]
+				else:
+					next = seek(func(p): return targets.any(func(target): return pos(target) == pos(p)),blocked)
+					if observer.is_valid(): route_cache[cache_key] = next
 				if next != null: next_action = {"next":next,"exit":id == "stairs"}
 			if not next_action.is_empty():
+				if not action.is_empty():
+					if observer.is_valid(): observer.call(i,"candidate")
+					continue
 				action = next_action
 				action.intent = ("固定指示：" if fixed else "カード指示：")+cards[rule.effect.kind+":"+id].name
 				action.ruleIndex = null if fixed else i
-				break
+				if not observer.is_valid(): break
 	var escape = action.has("skill") or action.has("control") or action.has("wait") or action.get("flee",false)
 	var nearby = adjacent()
 	if not escape and buff("attackLock") <= 0 and not nearby.is_empty(): return {"enemy":nearby[0],"intent":"隣接する"+nearby[0].name+"と交戦"}
@@ -977,7 +1000,14 @@ func tick() -> bool:
 	if state.steps >= 1000 and not state.directiveSafety.timeoutNotified:
 		state.directiveSafety.timeoutNotified = true
 		log_line("この階で1000ターン経過。以後は指示より階段への進行を優先します。ボスがいれば通常戦闘を続けます。","story")
+	if rule_check.is_valid():
+		var live_state = state
+		state = live_state.duplicate(true)
+		choose_plan(rule_check)
+		state = live_state
 	var plan = choose_plan()
+	var rule_index = plan.get("ruleIndex")
+	if rule_action.is_valid() and rule_index != null and (plan.has("control") or plan.has("enemy") or plan.has("wait") or plan.has("skill") or plan.has("next") and not trap_active("snare") and buff("root") <= 0): rule_action.call(rule_index)
 	state.intent = plan.get("intent","")
 	state.executingRule = plan.get("ruleIndex",null)
 	var controlled = {}

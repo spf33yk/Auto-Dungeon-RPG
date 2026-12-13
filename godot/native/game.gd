@@ -89,7 +89,7 @@ func _ready() -> void:
 	print("GODOT_NATIVE_GAME_READY muted=",verify)
 	if verify and OS.has_feature("web"):
 		if bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('extensions') === '1'")): extension_preview(bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('start') === '1'")))
-		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('forecast') === '1'")): forecast_preview(bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('critical') === '1'")))
+		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('forecast') === '1'")): forecast_preview(bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('critical') === '1'")),bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('details') === '1'")))
 		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('rewards') === '1'")): reward_preview(bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('augment') === '1'")))
 		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('equipment') === '1'")): equipment_preview()
 		elif bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('tempo') === '1'")): tempo_preview()
@@ -284,7 +284,7 @@ func prepare_screen() -> void:
 	var footer = row(contents); footer.alignment = BoxContainer.ALIGNMENT_CENTER
 	var hint = text(footer,next_floor_text(),13); hint.custom_minimum_size.x = 325; hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var prediction_controls = column(footer); prediction_controls.size_flags_vertical = Control.SIZE_SHRINK_CENTER; prediction_controls.add_theme_constant_override("separation",3)
-	forecast_button = button(prediction_controls,"探索の予測",predict,forecasting); forecast_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER; forecast_button.add_theme_font_size_override("font_size",14)
+	forecast_button = button(prediction_controls,"探索の予測",show_forecast); forecast_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER; forecast_button.add_theme_font_size_override("font_size",14)
 	forecast_selector = select(prediction_controls,["10試行","20試行","30試行"],[10,20,30].find(forecast_samples),change_forecast_samples); forecast_selector.name = "ForecastSamples"; forecast_selector.add_theme_font_size_override("font_size",13)
 	forecast_selector.tooltip_text = "試行数を増やすと計算に時間がかかります。各試行は1200ターンまで。"
 	var metrics = row(footer); metrics.size_flags_vertical = Control.SIZE_SHRINK_CENTER; metrics.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -306,7 +306,9 @@ func prepare_screen() -> void:
 		button(help,"準備を続ける",close_modal)
 func refresh_forecast_display() -> void:
 	if not forecast.is_empty() and forecast_input != engine.state: forecast = {}
-	if is_instance_valid(forecast_button): forecast_button.disabled = forecasting
+	if overlay != null and is_instance_valid(overlay):
+		var details = overlay.find_child("ForecastDetails",true,false)
+		if details != null: details.refresh()
 	var comparison = forecast_baseline.compare(forecast)
 	for i in forecast_values.size():
 		if not is_instance_valid(forecast_values[i]): continue
@@ -371,13 +373,13 @@ func orders_screen(body: Node) -> void:
 	var rows = scroll(commands)
 	for i in engine.state.orders.size():
 		var rule = engine.state.orders[i]
-		var box = column(rows)
+		var box = column(rows); box.name = "PreparationRule"+str(i)
 		var control = row(box)
 		button(control,"無効" if rule.get("disabled",false) else "有効",func(): var r = rule.duplicate(true); r.disabled = not rule.get("disabled",false); edit_rule(i,r))
 		button(control,"▶ 展開" if collapsed.get(i,false) else "▼ 折りたたむ",func(): collapsed[i] = not collapsed.get(i,false); prepare_screen()).custom_minimum_size = Vector2(125,30)
 		live_theme_plaque(control,rule)
 		var summary = button(control,"優先度 %d  %s" % [i+1,rule_sentence(rule)],func(): selected_row = i); summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL; summary.custom_minimum_size.x = 160; summary.alignment = HORIZONTAL_ALIGNMENT_LEFT; summary.add_theme_font_size_override("font_size",14); summary.clip_text = true
-		style_summary(summary)
+		style_summary(summary); summary.name = "RuleSummary"+str(i)
 		if touch_controls: button(control,"⋯",func(): rule_menu(i)).tooltip_text = "行の移動・削除"
 		summary.gui_input.connect(func(event):
 			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT: rule_menu(i))
@@ -824,6 +826,19 @@ func codex(section: String = "",page: int = 0,selected: int = 0) -> void:
 	if overlay != null: overlay.queue_free()
 	var book = BookScreen.new(); book.game = self; overlay = book; add_child(book)
 	if section != "": book.navigate(section,page,selected)
+func show_forecast() -> void:
+	refresh_forecast_display()
+	preload("res://native/forecast_view.gd").open(self)
+	if forecast.is_empty() and not forecasting: predict()
+func reveal_forecast_order(index: int) -> void:
+	if index < 0 or index >= engine.state.orders.size(): return
+	close_modal(); selected_row = index; collapsed[index] = false; tab = 0; prepare_screen()
+	await get_tree().process_frame; await get_tree().process_frame
+	var box = root.find_child("PreparationRule"+str(index),true,false)
+	if box != null and box.get_parent().get_parent() is ScrollContainer:
+		box.get_parent().get_parent().ensure_control_visible(box)
+	var summary = root.find_child("RuleSummary"+str(index),true,false)
+	if summary != null: summary.grab_focus()
 func change_forecast_samples(index: int) -> void:
 	if index < 0 or index >= 3: return
 	forecast_samples = [10,20,30][index]; forecast = {}
@@ -1160,12 +1175,17 @@ func tempo_preview(actor: String = "mukuro") -> void:
 	button(controls,"最初へ",func(): tempo_preview(actor))
 	button(controls,"倅へ" if actor == "mukuro" else "骸へ",func(): tempo_preview("segare" if actor == "mukuro" else "mukuro"))
 
-func forecast_preview(critical: bool = false) -> void:
+func forecast_preview(critical: bool = false,details: bool = false) -> void:
 	if not verify: return
 	presentation_preview = true; engine.new_game(808); engine.begin()
 	engine.choose_augment(engine.state.augmentOffer.choices[0])
 	engine.state.phase = "prepare"; engine.state.nativeTutorialShown = true
 	if critical: engine.state.hp = 1
+	if details:
+		for key in ["condition:hp-below","action:chests"]: engine.grant_card(key)
+		engine.state.levels.commandSlots = 4
+		engine.state.orders = [Core.make_rule("self",[{"id":"hp-below","value":50,"subject":"self"}],"skill","first-aid"),Core.make_rule(),Core.make_rule("self",[],"action","chests"),Core.make_rule(),Core.make_rule(),Core.make_rule()]
+		engine.state.orders[3].disabled = true
 	forecast_baseline.reset(); forecast = {}; tab = 0; prepare_screen()
 	predict.call_deferred()
 func equipment_preview() -> void:
