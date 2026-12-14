@@ -47,12 +47,12 @@ func navigate(next: String = "",next_page: int = 0,next_selected: int = 0) -> vo
 func page_column(x: float) -> VBoxContainer:
 	var col = VBoxContainer.new(); col.position = Vector2(x,64); col.size = Vector2(430,650); col.add_theme_constant_override("separation",6); pages.add_child(col); return col
 func paper_button(parent: Node,value: String,callback: Callable,chosen: bool = false,disabled: bool = false) -> Button:
-	var b = game.button(parent,value,callback,disabled); b.custom_minimum_size.y = 39; b.add_theme_font_size_override("font_size",20); b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var b = game.button(parent,value,callback,disabled); b.add_theme_constant_override("outline_size",0); b.custom_minimum_size.y = 39; b.add_theme_font_size_override("font_size",20); b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	for state_name in ["normal","hover","pressed","focus","disabled"]:
 		var box = StyleBoxFlat.new(); box.bg_color = Color("583824") if chosen or state_name in ["hover","pressed","focus"] else Color(.34,.23,.12,.06); box.border_color = Color(.42,.29,.15,.35); box.set_border_width_all(1); box.set_content_margin_all(7); b.add_theme_stylebox_override(state_name,box)
 	b.add_theme_color_override("font_color",Color("fff0ce") if chosen else Color("352316")); b.add_theme_color_override("font_hover_color",Color("fff0ce")); b.add_theme_color_override("font_focus_color",Color("fff0ce")); b.add_theme_color_override("font_pressed_color",Color("fff0ce")); return b
 func label(parent: Node,value: String,font_size: int = 22) -> Label:
-	var l = game.text(parent,value,font_size); l.add_theme_color_override("font_color",Color("352316")); return l
+	var l = game.text(parent,value,font_size); l.add_theme_constant_override("outline_size",0); l.add_theme_color_override("font_color",Color("352316")); return l
 func render_pages() -> void:
 	for c in pages.get_children(): pages.remove_child(c); c.queue_free()
 	var left = page_column(100); var right = page_column(670)

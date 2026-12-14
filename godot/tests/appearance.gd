@@ -24,6 +24,15 @@ func run() -> void:
 		game.tab = tab; game.prepare_screen(); await process_frame; await process_frame; check_screen(game,game.size)
 	for category in 5:
 		game.options(category); await process_frame; await process_frame; check_screen(game.overlay,game.size); game.close_modal()
+	for open_list in [game.records,game.presets,game.exchange]:
+		open_list.call(); await process_frame; await process_frame
+		var sc = game.overlay.find_children("*","ScrollContainer",true,false)[0]
+		check(sc.size.y >= 260,"List has usable height: "+str(open_list))
+		check_screen(game.overlay,game.size); game.close_modal()
+	game.settings.contrast = true; game.build_theme()
+	check(game.theme.get_color("font_color","Label") == Color.WHITE,"High contrast applied")
+	game.reset_settings(0)
+	check(game.theme.get_color("font_color","Label") == game.GOLD,"Display reset restores gold")
 	game.codex(); await process_frame
 	var book = game.overlay; book.motion.playing = false; check(book.motion.frames.size() == 121,"All registered opening frames loaded")
 	for i in book.turn.poses.size(): check(not Geometry2D.triangulate_polygon(book.turn.outline_points(book.turn.registered_pose(i))).is_empty(),"Page pose triangulates: "+str(i))
@@ -40,6 +49,15 @@ func run() -> void:
 	game.engine.state.cardOffer = {"categories":{"action":["action:stairs"]},"choices":["action:stairs"]}; game.reward_screen(false,func(): pass); await process_frame; await process_frame; check_screen(game.overlay,game.size)
 	game.engine.state.cardOffer.selectedKind = "action"; game.reward_screen(false,func(): pass); await process_frame; await process_frame; check_screen(game.overlay,game.size)
 	game.engine.state.cardOffer = null; game.engine.state.augmentOffer = null; game.engine.state.phase = "explore"; game.exploration_screen(false); await process_frame; check(game.map_view.size == game.size,"Map fills viewport"); check(game.map_view.get_index() == game.root.get_parent().get_index()-1,"Map is above solid backdrop and below HUD"); check_screen(game,game.size)
+	var controls = game.field_controls
+	check(controls.get_node("Pause").text == "探索を再開","Paused label")
+	game.engine.state.hp = 1; game.engine.state.potionStock = 1; game.update_exploration()
+	controls.get_node("Potion").pressed.emit()
+	check(game.engine.state.hp == 11 and controls.get_node("Potion").disabled and "（0）" in controls.get_node("Potion").text,"Potion count updates immediately")
+	controls.get_node("Rate3").pressed.emit()
+	check(game.settings.speed == 3 and controls.get_node("Rate3").button_pressed,"Half speed selected")
+	game.toggle_pause(); check(controls.get_node("Pause").text == "ひとやすみ","Running label")
+	game.toggle_pause()
 	var view = game.map_view; var before_render = JSON.stringify(game.engine.state)
 	view.pause_effects = true; view._process(.05)
 	check(view.lighting.get_index() < view.mist.get_index() and view.mist.get_index() < view.foreground.get_index(),"World light and mist precede readable foreground")
@@ -58,6 +76,12 @@ func run() -> void:
 	transition._process(3.6); check(not transition.flame.visible and not transition.outgoing.visible,"TRUE END overlay clears")
 	transition._process(2.1); await process_frame; check(game.title_menu.visible and game.title_menu.modulate.a == 1,"TRUE END menu revealed")
 	game.show_story(["開始字幕の表示確認"],func(): pass); await process_frame; await process_frame
+	var caption = game.find_children("*","Label",true,false).filter(func(l): return l.get_script() == game.Subtitle)[0]
+	var final_text = caption.text
+	caption._process(.1)
+	check(caption.text == final_text and caption.visible_characters >= 2,"Subtitle reveals characters without reflow")
+	caption.finish()
+	check(caption.visible_characters == -1 and caption.is_complete(),"Subtitle completes with last character")
 	var hint_found = false
 	for child in game.get_children():
 		if child is Label and child.text == "クリック・タップ・Enterで進む":

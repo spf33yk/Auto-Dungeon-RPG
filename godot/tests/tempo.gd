@@ -12,6 +12,10 @@ func run() -> void:
 	notices.advance(3.2); check(notices.current_text().is_empty(),"Notification queue expires independently")
 	var game = load("res://scenes/game.tscn").instantiate(); root.add_child(game); await process_frame; game.set_process(false)
 	for actor in ["mukuro","segare"]:
+		game.tempo_preview(actor); await process_frame; game.map_view.set_process(false)
+		game.settings.speed = 3; game.running = true; game.animation_paused = false
+		game._process(.839); check(game.engine.state.steps == 0,"Half speed waits 840 ms")
+		game._process(.002); check(game.engine.state.steps == 1 and game.map_view.speed == .5,"Half speed starts motion")
 		for speed in 3:
 			game.tempo_preview(actor); await process_frame; game.map_view.set_process(false)
 			game.settings.speed = speed; game.running = true; game.animation_paused = false
@@ -36,7 +40,11 @@ func run() -> void:
 	game.save_now(); check(game.overlay == null,"Synthetic preview is excluded from all saves")
 	game.single_turn(); check(game.resolving and game.engine.state.steps == 1,"Single turn waits for its visual completion")
 	game.single_turn(); check(game.engine.state.steps == 1 and not game.animation_paused,"Repeated single-turn click cannot freeze or double-step")
-	game.map_view.pause_effects = false; game.map_view._process(3); await process_frame
+	game.records(); game._process(.01)
+	check(game.map_view.pause_effects,"Record dialog freezes pending visual")
+	game.close_modal(); game._process(.01)
+	check(not game.map_view.pause_effects and not game.running,"Closing dialog resumes only pending visual")
+	game.map_view._process(3); await process_frame
 	check(not game.resolving and game.animation_paused,"Single turn returns to rest after effect")
 	game.tempo_preview(); await process_frame; game.map_view.set_process(false)
 	var view = game.map_view
@@ -70,5 +78,5 @@ func run() -> void:
 	game.clear_screen(); game.save_now(); check(game.overlay == null,"Synthetic journey remains isolated after changing screens")
 	game.title_screen(); check(not game.presentation_preview,"Returning to title restores ordinary verification saving")
 	game.queue_free(); await process_frame
-	if failures == 0: print("NATIVE_TEMPO_PASS both actors at 1/2/4x, consecutive casts, queue/pause, manual stepping, trap arrival; engine and RNG unchanged")
+	if failures == 0: print("NATIVE_TEMPO_PASS both actors at 0.5/1/2/4x, consecutive casts, queue/pause, manual stepping, trap arrival; engine and RNG unchanged")
 	quit(1 if failures else 0)

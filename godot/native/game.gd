@@ -17,6 +17,9 @@ const GOLD = Color("e2c887")
 var engine = Core.new()
 var store = Store.new()
 var settings = Store.settings()
+var field_controls: HBoxContainer
+var settings_help: Label
+const SPEEDS = [1.0,2.0,4.0,0.5]
 var root: VBoxContainer
 var overlay: Control
 var running: bool = false
@@ -82,6 +85,7 @@ func _ready() -> void:
 	store.verification = verify
 	apply_audio()
 	build_theme()
+	settings.speed = clampi(int(settings.speed),0,SPEEDS.size()-1)
 	touch_controls = DisplayServer.is_touchscreen_available()
 	if OS.has_feature("web"): touch_controls = touch_controls or bool(JavaScriptBridge.eval("matchMedia('(any-pointer: coarse)').matches || (new URLSearchParams(location.search).get('verify') === '1' && new URLSearchParams(location.search).get('touch') === '1')"))
 	display_guard = preload("res://native/display_guard.gd").new(); display_guard.game = self; add_child(display_guard)
@@ -114,8 +118,11 @@ func build_theme() -> void:
 	skin.default_font = font
 	skin.default_font_size = 18
 	for control in ["Label","Button","OptionButton","CheckButton","CheckBox","RichTextLabel","SpinBox"]:
-		skin.set_color("font_color",control,GOLD)
+		skin.set_color("font_color",control,Color.WHITE if settings.contrast else GOLD)
 		skin.set_color("font_hover_color",control,Color("fff1cb"))
+		if settings.contrast:
+			skin.set_color("font_outline_color",control,Color.BLACK)
+			skin.set_constant("outline_size",control,2)
 	for control in ["Button","OptionButton"]:
 		for state_name in ["normal","hover","pressed","focus","disabled"]:
 			var box = StyleBoxTexture.new()
@@ -146,6 +153,7 @@ func build_theme() -> void:
 		var arrow_image = Image.create(1,1,false,Image.FORMAT_RGBA8); skin.set_icon(arrow,"VScrollBar",ImageTexture.create_from_image(arrow_image))
 	theme = skin
 func clear_screen() -> void:
+	field_controls = null
 	forecast_selector = null; forecast_button = null; forecast_values = []; forecast_deltas = []
 	running = false; animation_paused = false; overlay_was_running = false; resolving = false; accumulator = 0.0
 	for child in get_children():
@@ -159,7 +167,7 @@ func clear_screen() -> void:
 func text(parent: Node,value: String,font_size: int = 18) -> Label:
 	var label = Label.new(); label.text = value; label.add_theme_font_size_override("font_size",font_size); label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; parent.add_child(label); return label
 func button(parent: Node,value: String,callback: Callable,disabled: bool = false) -> Button:
-	var b = Button.new(); b.text = value; b.custom_minimum_size.y = 36; b.disabled = disabled; parent.add_child(b)
+	var b = Button.new(); b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; b.text = value; b.custom_minimum_size.y = 36; b.disabled = disabled; parent.add_child(b)
 	b.pressed.connect(func(): sound(); callback.call())
 	b.mouse_entered.connect(func(): if not b.disabled: sound("ui-focus"))
 	return b
@@ -190,9 +198,9 @@ func title_screen() -> void:
 	var begin = button(menu,"NewGame",func():
 		if later: notice("倅の旅路の本編は未実装です。"); return
 		var profile = saved.profile if not saved.is_empty() else engine.profile_default()
-		if not saved.is_empty() and not saved.phase in ["ending","dead"]: confirm("現在の旅を終え、新しい旅を始めますか？",func(): start_new(profile))
+		if not saved.is_empty() and not saved.phase in ["ending","dead"]: confirm("現在の旅は上書きされます。図鑑と通常エンド・TRUE ENDの達成記録は引き継ぎます。",func(): start_new(profile),"新しい旅を始めますか？","新しい旅を始める")
 		else: start_new(profile))
-	button(menu,"LoadGame",func(): confirm("保存された旅を再開しますか？",func(): engine.state = saved; resume_screen()),saved.is_empty())
+	button(menu,"LoadGame",func(): confirm(("%s ・ Lv.%d ・ 保存された旅の続きから" % ["地上 1F" if saved.phase == "ending" else "B%d" % (31-saved.floor),saved.level]),func(): engine.state = saved; resume_screen(),"保存された旅を再開しますか？","旅を再開する"),saved.is_empty())
 	button(menu,"Option",options)
 	for b in menu.get_children():
 		b.add_theme_font_size_override("font_size",26); b.custom_minimum_size.y = 44
@@ -254,12 +262,23 @@ func header() -> void:
 			var chip = button(collection,"",func(): notice(engine.augments[id].name+"\n"+augment_description(id))); chip.custom_minimum_size = Vector2(49,54); chip.tooltip_text = engine.augments[id].name+"\n"+augment_description(id)
 			var icon = small_icon(chip,"../build-themes-v2/"+id+".webp",32); icon.position = Vector2(8,2); icon.size = Vector2(32,32); icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var stars = text(chip,"★".repeat(engine.stars(id))+"☆".repeat(3-engine.stars(id)),11); stars.position = Vector2(4,34); stars.size = Vector2(42,16); stars.autowrap_mode = TextServer.AUTOWRAP_OFF; stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
-func next_floor_text() -> String:
-	var s = engine.state
-	var b = engine.boss_for(s.floor)
-	var names = [b.name] if not b.is_empty() else [engine.floor_enemy(engine.zone_index(),0).name,engine.floor_enemy(engine.zone_index(),1).name]
-	var skill = engine.data.bossSkills.get(b.get("id",""),{}) if s.profile.normalClears > 0 else {}
-	return "次のフロア  %s %s\n異変  %s\n出現する魔物  %s\n発動スキル  %s\nスキル内容  %s" % [engine.floor_label(),engine.data.zones[engine.zone_index()].name,"なし" if s.gimmick.id == "none" else s.gimmick.name,"、".join(names),skill.get("name","なし"),skill.get("detail","なし")]
+func floor_summary(parent: Node,engine_view,font_size: int) -> GridContainer:
+	var s = engine_view.state
+	var b = engine_view.boss_for(s.floor)
+	var names = [b.name] if not b.is_empty() else [engine_view.floor_enemy(engine_view.zone_index(),0).name,engine_view.floor_enemy(engine_view.zone_index(),1).name]
+	var skill = engine_view.data.bossSkills.get(b.get("id",""),{}) if s.profile.normalClears > 0 else {}
+	var grid = GridContainer.new(); grid.columns = 2; grid.name = "FloorSummary"
+	grid.add_theme_constant_override("h_separation",10); grid.add_theme_constant_override("v_separation",1)
+	parent.add_child(grid)
+	var fields = ["次のフロア","異変","出現する魔物","発動スキル","スキル内容"]
+	var values = [engine_view.floor_label()+" "+engine_view.data.zones[engine_view.zone_index()].name,"なし" if s.gimmick.id == "none" else s.gimmick.name,"、".join(names),skill.get("name","なし"),skill.get("detail","なし")]
+	for i in fields.size():
+		var key = text(grid,fields[i],font_size)
+		key.autowrap_mode = TextServer.AUTOWRAP_OFF; key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		var value = text(grid,values[i],font_size)
+		value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		value.add_theme_color_override("font_color",Color("fff0cf"))
+	return grid
 func prepare_screen() -> void:
 	forecast_baseline.capture(engine.state)
 	forecast_values = []; forecast_deltas = []
@@ -282,7 +301,7 @@ func prepare_screen() -> void:
 	else: extensions_screen(body)
 	contents.add_child(HSeparator.new())
 	var footer = row(contents); footer.alignment = BoxContainer.ALIGNMENT_CENTER
-	var hint = text(footer,next_floor_text(),13); hint.custom_minimum_size.x = 325; hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var hint = floor_summary(footer,engine,13); hint.custom_minimum_size.x = 325; hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var prediction_controls = column(footer); prediction_controls.size_flags_vertical = Control.SIZE_SHRINK_CENTER; prediction_controls.add_theme_constant_override("separation",3)
 	forecast_button = button(prediction_controls,"探索の予測",show_forecast); forecast_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER; forecast_button.add_theme_font_size_override("font_size",14)
 	forecast_selector = select(prediction_controls,["10試行","20試行","30試行"],[10,20,30].find(forecast_samples),change_forecast_samples); forecast_selector.name = "ForecastSamples"; forecast_selector.add_theme_font_size_override("font_size",13)
@@ -294,7 +313,7 @@ func prepare_screen() -> void:
 		var value = text(metric,"",17); value.name = "ForecastValue"+str(i); forecast_values.append(value)
 		var delta = text(metric,"",10); delta.name = "ForecastDelta"+str(i); forecast_deltas.append(delta)
 	refresh_forecast_display()
-	var abandon = button(footer,"あきらめる",func(): confirm("現在の旅を終えB25から再出発します。2周目では初周クリア時のカードと指示の拡張を復元します。",func(): start_new(engine.state.profile))); abandon.add_theme_font_size_override("font_size",13); abandon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var abandon = button(footer,"あきらめる",abandon_dialog); abandon.add_theme_font_size_override("font_size",13); abandon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var start = button(footer,"探索を始める",start_exploration); start.add_theme_font_size_override("font_size",23); start.custom_minimum_size = Vector2(190,46); start.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 	save_now()
@@ -512,21 +531,54 @@ func exploration_screen(auto: bool = true) -> void:
 	log_view = RichTextLabel.new(); log_view.custom_minimum_size.y = 96; log_view.bbcode_enabled = true; log_view.scroll_active = false; log_view.add_theme_font_size_override("normal_font_size",16); log_view.scroll_following = false; root.add_child(log_view)
 	hud = text(root,"",19); hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var controls = row(root); controls.alignment = BoxContainer.ALIGNMENT_CENTER
-	for speed in 3:
-		button(controls,["×1","×2","×4"][speed],func(): settings.speed = speed; persist_settings()).custom_minimum_size = Vector2(48,34)
-	button(controls,"ひとやすみ／探索を再開",func(): running = not running; animation_paused = not running)
-	button(controls,"1ターン",single_turn)
-	button(controls,"回復ポーション（%d）" % engine.state.potionStock,func(): engine.use_potion(not running); update_exploration())
+	field_controls = controls
+	for speed in [3,0,1,2]:
+		var rate = button(controls,str(SPEEDS[speed]).trim_suffix(".0")+"×",func():
+			settings.speed = speed; persist_settings(); refresh_field_controls())
+		rate.name = "Rate%d" % speed
+		rate.custom_minimum_size.x = 80
+		rate.toggle_mode = true
+		rate.add_theme_color_override("font_pressed_color",Color("fff2b5"))
+	button(controls,"",toggle_pause).name = "Pause"
+	button(controls,"1ターン",single_turn).name = "Step"
+	button(controls,"",drink_potion).name = "Potion"
 	button(controls,"探索指示",orders_dialog)
+	button(controls,"あきらめる",abandon_dialog).name = "Abandon"
+	for b in controls.get_children(): b.add_theme_font_size_override("font_size",16)
 	running = auto; animation_paused = not auto; update_exploration()
+func abandon_dialog() -> void:
+	confirm("現在の旅を終えB25から再出発します。2周目では初周クリア時のカードと指示の拡張を復元します。",func(): start_new(engine.state.profile),"旅をあきらめますか？","B25から再出発")
+func toggle_pause() -> void:
+	if resolving: return
+	running = not running; animation_paused = not running
+	refresh_field_controls()
+func drink_potion() -> void:
+	if resolving or not engine.use_potion(not running): return
+	sound(engine.events.pop_back().id); update_exploration(); save_now()
+func refresh_field_controls() -> void:
+	if not is_instance_valid(field_controls): return
+	var s = engine.state
+	for i in SPEEDS.size():
+		var b = field_controls.get_node("Rate%d" % i)
+		b.set_pressed_no_signal(i == int(settings.speed))
+		b.text = ("◆ " if b.button_pressed else "")+str(SPEEDS[i]).trim_suffix(".0")+"×"
+	var pause = field_controls.get_node("Pause")
+	pause.text = "ひとやすみ" if running else "探索を再開"
+	for key in ["Pause","Step","Abandon"]: field_controls.get_node(key).disabled = resolving
+	var potion = field_controls.get_node("Potion")
+	potion.text = "回復ポーション（%d）" % s.potionStock
+	potion.disabled = running or resolving or s.potionStock <= 0 or s.hp >= engine.max_hp() or s.hp <= 0
+	potion.tooltip_text = "休止中にHPを10回復します"
 func update_exploration() -> void:
+	refresh_field_controls()
 	if is_instance_valid(stats_header): stats_header.text = "Lv.%d  %d / %d" % [engine.state.level,engine.state.experience,5+engine.state.level*5]
 	if is_instance_valid(hp_header): hp_header.text = "HP %d / %d" % [engine.state.hp,engine.max_hp()]
 	if is_instance_valid(hp_bar): hp_bar.max_value = engine.max_hp(); hp_bar.value = engine.state.hp
 	if is_instance_valid(exp_bar): exp_bar.max_value = 5+engine.state.level*5; exp_bar.value = engine.state.experience
 	if is_instance_valid(shards_header): shards_header.text = "記憶の欠片 %d" % engine.state.shards
 	if hud != null:
-		hud.text = "%dターン  %s" % [engine.state.steps,engine.state.get("intent","")]
+		var st = engine.stats()
+		hud.text = "ATK %s　DEF %s　視界範囲 %dマス　TURN %03d　%s" % [str(st.attack).trim_suffix(".0"),str(st.defense).trim_suffix(".0"),engine.radius(),engine.state.steps,engine.state.get("intent","")]
 	if log_view != null:
 		var lines = []
 		for entry in engine.state.logs.slice(0,4): lines.append(str(entry.text))
@@ -537,7 +589,7 @@ func _process(delta: float) -> void:
 	if display_guard != null and display_guard.blocked: return
 	if not running or resolving or engine.state.is_empty() or engine.state.phase != "explore" or overlay != null: return
 	accumulator += delta
-	var interval = MapView.Presentation.turn_seconds(pow(2,int(settings.speed)))
+	var interval = MapView.Presentation.turn_seconds(SPEEDS[int(settings.speed)])
 	if accumulator >= interval:
 		accumulator = 0.0; take_turn()
 func take_turn() -> void:
@@ -548,7 +600,7 @@ func take_turn() -> void:
 	var before_position = Vector2(engine.state.player.x,engine.state.player.y)
 	engine.tick(); play_music(exploration_music())
 	if map_view != null:
-		map_view.speed = pow(2,int(settings.speed)); map_view.move_duration = MapView.Presentation.move_seconds(map_view.speed); map_view.begin_motion(before_position)
+		map_view.speed = SPEEDS[int(settings.speed)]; map_view.move_duration = MapView.Presentation.move_seconds(map_view.speed); map_view.begin_motion(before_position)
 	var hold = .78 if engine.state.phase == "dead" else maxf(map_view.move_duration,.3) if not running and map_view != null else 0.0
 	var visual_hits = engine.state.damageEvents.duplicate()
 	var visual_casts = []
@@ -575,12 +627,12 @@ func take_turn() -> void:
 		if engine.state.phase == "cleared": hold = maxf(hold,map_view.feedback_remaining())
 	update_exploration()
 	if hold > 0:
-		resolving = true
+		resolving = true; refresh_field_controls()
 		var screen = map_view
 		var until = screen.elapsed+hold
 		while is_instance_valid(screen) and map_view == screen and screen.elapsed < until: await get_tree().process_frame
 		if map_view != screen: return
-		resolving = false
+		resolving = false; refresh_field_controls()
 	if engine.state.phase == "dead": save_now(); defeated(); return
 	if engine.state.augmentOffer != null:
 		save_now(); reward_screen(true,func(): exploration_screen(true)); return
@@ -599,7 +651,7 @@ func clear_floor() -> void:
 	var copy = Core.new(); copy.state = engine.state.duplicate(true); copy.ascend()
 	if copy.state.phase == "ending": text(box,"地上への道が開かれた。",23)
 	else:
-		var original = engine; engine = copy; text(box,next_floor_text(),18); engine = original
+		floor_summary(box,copy,18)
 	button(box,"地上へ" if engine.state.floor == 30 else "次の階の準備へ",func():
 		engine.ascend(); forecast = {}; save_now()
 		if engine.state.phase == "ending": ending()
@@ -621,6 +673,10 @@ func ending() -> void:
 			save_now(); title_screen()
 			if id == "will":
 				title_menu.hide(); var transition = EndTransition.new(); transition.game = self; add_child(transition)))
+func setup_reading_input(area: Button) -> void:
+	for state_name in ["normal","hover","pressed","focus","hover_pressed"]:
+		area.add_theme_stylebox_override(state_name,StyleBoxEmpty.new())
+	area.grab_focus()
 func show_story(lines,after: Callable,index: int = 0) -> void:
 	if not lines is Array: lines = [str(lines)]
 	if index >= lines.size(): after.call(); return
@@ -632,6 +688,7 @@ func show_story(lines,after: Callable,index: int = 0) -> void:
 	var plate = TextureRect.new(); plate.texture = load("res://assets/art/"+background_path); plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; plate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); plate.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(plate); move_child(plate,root.get_parent().get_index())
 	var shade = ColorRect.new(); shade.color = Color(0,0,0,.45); shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); shade.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(shade)
 	var advance = Button.new(); advance.flat = true; advance.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(advance)
+	setup_reading_input(advance)
 	var subtitle = Subtitle.new(); subtitle.full_text = str(lines[index]); subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; subtitle.add_theme_font_size_override("font_size",26); subtitle.add_theme_color_override("font_color",Color("eee3cc")); subtitle.add_theme_color_override("font_shadow_color",Color.BLACK); subtitle.add_theme_constant_override("shadow_offset_x",2); subtitle.add_theme_constant_override("shadow_offset_y",2); subtitle.anchor_left = .08; subtitle.anchor_right = .92; subtitle.anchor_top = .75 if ending_scene else .38; subtitle.anchor_bottom = .94 if ending_scene else .65; add_child(subtitle)
 	advance.pressed.connect(func():
 		if not subtitle.is_complete(): subtitle.finish()
@@ -659,11 +716,19 @@ func close_modal() -> void:
 	if overlay != null: remove_child(overlay); overlay.queue_free(); overlay = null; resume_after_dialog()
 func notice(message: String) -> void:
 	var box = modal("お知らせ"); text(box,message,22); button(box,"閉じる",close_modal)
-func confirm(message: String,action: Callable) -> void:
-	var box = modal("確認"); text(box,message,22)
-	var choices = row(box); button(choices,"キャンセル",close_modal); button(choices,"進む",func(): close_modal(); action.call())
+func confirm(message: String,action: Callable,title: String = "確認",accept: String = "進む") -> void:
+	var box = modal(title)
+	box.get_parent().custom_minimum_size.x = minf(620,size.x-64)
+	box.add_theme_constant_override("separation",16)
+	text(box,message,18)
+	var choices = row(box)
+	var cancel = button(choices,"キャンセル",close_modal)
+	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button(choices,accept,func(): close_modal(); action.call()).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cancel.grab_focus()
+	overlay.set_meta("cancelable",true)
 func options(category: int = 0) -> void:
-	var box = modal("オプション"); box.get_parent().custom_minimum_size = Vector2(minf(1040,get_viewport_rect().size.x-50),minf(570,get_viewport_rect().size.y-50))
+	var box = modal("オプション"); overlay.set_meta("cancelable",true); box.get_parent().custom_minimum_size = Vector2(minf(1040,get_viewport_rect().size.x-50),minf(570,get_viewport_rect().size.y-50))
 	var content = row(box); content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var nav = column(content); nav.custom_minimum_size.x = 190
 	for i in 5: button(nav,["画面","音声","遊び方","セーブ","終了"][i],func(): options(i)).alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -679,7 +744,9 @@ func options(category: int = 0) -> void:
 		button(settings_row(settings_panel,"全画面表示"),"横向きで全画面表示",func(): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN))
 	elif category == 1:
 		settings_check(settings_panel,"BGM","musicEnabled"); settings_slider(settings_panel,"BGMの音量","musicVolume",0,100,1)
-		var mute = CheckBox.new(); mute.text = "効果音：ON"; mute.button_pressed = not settings.muted; settings_panel.add_child(mute); mute.toggled.connect(func(v): settings.muted = not v; apply_audio(); persist_settings())
+		var mute = CheckBox.new(); mute.button_pressed = not settings.muted
+		settings_row(settings_panel,"効果音").add_child(mute)
+		mute.toggled.connect(func(v): settings.muted = not v; apply_audio(); persist_settings())
 		settings_slider(settings_panel,"効果音の音量","sfxVolume",0,100,1)
 	elif category == 2:
 		settings_check(settings_panel,"チュートリアルを表示","tutorial")
@@ -695,20 +762,46 @@ func options(category: int = 0) -> void:
 	else:
 		if engine.state.is_empty(): text(settings_panel,"旅の途中で利用できます。",16)
 		else: button(settings_panel,"タイトルへ戻る",func(): save_now(); title_screen())
-	var footer = row(box); text(footer,"設定はこの端末に保存されます。",14).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button(footer,"このカテゴリを初期化",func(): reset_settings(category); options(category)); button(footer,"戻る",close_modal)
+	var footer = row(box)
+	settings_help = text(footer,["探索画面の明るさを調整します。50%が標準です。","BGMと効果音は個別に調整できます。","準備画面の案内を表示するか選べます。","旅の途中で自動的に保存されます。","旅を保存してタイトルへ戻ります。"][category],14)
+	settings_help.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	settings_help.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if category < 3: button(footer,"このカテゴリを初期化",func(): reset_settings(category); options(category))
+	button(footer,"戻る",close_modal)
 func settings_row(parent: Node,title_text: String) -> HBoxContainer:
-	var r = row(parent); r.custom_minimum_size.y = 38; var l = text(r,title_text,15); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; return r
+	var r = row(parent); r.custom_minimum_size.y = 38
+	var l = text(r,title_text,15); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var hints = {
+		"探索画面の明るさ":"探索画面の明るさを調整します。50%が標準です。",
+		"カメラのズーム":"倍率を下げると広い範囲を見渡せます。視界の能力値は変わりません。",
+		"ミニマップの大きさ":"探索中の右上の地図の大きさを変更します。",
+		"戦闘時に画面を揺らす":"攻撃時の画面の揺れを切り替えます。",
+		"メニューの高コントラスト":"メニューの文字を白くし、暗い縁を付けます。",
+		"オープニング映像を自動スキップ":"新しい旅を始めるときに冒頭の映像を省略します。",
+		"全画面表示":"全画面表示とウィンドウ表示を切り替えます。"
+	}
+	if hints.has(title_text):
+		var explain = func():
+			if is_instance_valid(settings_help): settings_help.text = hints[title_text]
+		r.mouse_entered.connect(explain)
+		r.child_entered_tree.connect(func(control):
+			if control is Control:
+				control.focus_entered.connect(explain)
+				control.mouse_entered.connect(explain))
+	return r
 func settings_check(parent: Node,title_text: String,key: String) -> void:
 	var r = settings_row(parent,title_text); var check = CheckBox.new(); check.button_pressed = settings.get(key,false); r.add_child(check)
 	check.toggled.connect(func(v): settings[key] = v; apply_audio(); persist_settings(); update_map_settings(); if key == "contrast": build_theme())
 func settings_slider(parent: Node,title_text: String,key: String,minimum: float,maximum: float,step: float) -> void:
-	var r = settings_row(parent,title_text); var slider = HSlider.new(); slider.custom_minimum_size.x = 190; slider.min_value = minimum; slider.max_value = maximum; slider.step = step; slider.value = settings.get(key,50); r.add_child(slider)
-	var value = text(r,str(int(slider.value))+"%",15); value.custom_minimum_size.x = 55
+	var r = settings_row(parent,title_text); var slider = HSlider.new(); slider.custom_minimum_size = Vector2(190,24); slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER; slider.min_value = minimum; slider.max_value = maximum; slider.step = step; slider.value = settings.get(key,50); r.add_child(slider)
+	var value = text(r,str(int(slider.value))+"%",15); value.custom_minimum_size.x = 55; value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	slider.value_changed.connect(func(v): settings[key] = v; value.text = str(int(v))+"%"; apply_audio(); persist_settings(); update_map_settings())
 func reset_settings(category: int) -> void:
 	var defaults = {"brightness":50,"zoom":1.0,"minimap":"medium","shake":true,"contrast":false,"skipOpening":false} if category == 0 else {"musicEnabled":true,"musicVolume":5,"muted":false,"sfxVolume":30} if category == 1 else {"tutorial":true} if category == 2 else {}
-	settings.merge(defaults,true); apply_audio(); update_map_settings(); persist_settings()
+	settings.merge(defaults,true)
+	if category == 0: build_theme()
+	apply_audio(); update_map_settings(); persist_settings()
 func update_map_settings() -> void:
 	if map_view != null:
 		map_view.zoom = settings.zoom; map_view.brightness = settings.get("brightness",50); map_view.minimap_size = settings.get("minimap","medium"); map_view.shake_enabled = settings.get("shake",true)
@@ -733,7 +826,7 @@ func orders_dialog() -> void:
 		live_order_row(list,rule,i+1,"固定%d  自分は%s" % [i+1,labels[i]],width-72,collapsed.get("fixed-"+str(i),true),true)
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and is_instance_valid(overlay) and (overlay.get_meta("live_orders",false) or overlay.get_meta("status_view",false)):
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and is_instance_valid(overlay) and (overlay.get_meta("cancelable",false) or overlay.get_meta("live_orders",false) or overlay.get_meta("status_view",false)):
 		close_modal(); get_viewport().set_input_as_handled()
 
 func live_order_row(parent: Node,rule: Dictionary,priority: int,sentence: String,available: float,folded: bool,fixed: bool = false) -> void:
@@ -788,7 +881,15 @@ func debug_tools() -> void:
 
 func records() -> void:
 	var box = modal("この旅の記録"); var list = scroll(box)
-	for entry in engine.state.logs: text(list,"%d  %s" % [entry.turn,entry.text],16)
+	list.get_parent().custom_minimum_size.y = minf(390,size.y-310)
+	overlay.set_meta("cancelable",true)
+	if engine.state.logs.is_empty(): text(list,"まだ記録がありません。",16)
+	for entry in engine.state.logs:
+		var line = row(list)
+		var stamp = text(line,"TURN %03d" % entry.turn,14)
+		stamp.custom_minimum_size.x = 98; stamp.autowrap_mode = TextServer.AUTOWRAP_OFF
+		var detail = text(line,entry.text,16); detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		detail.add_theme_color_override("font_color",Color("ffb29c") if entry.type == "bad" else Color("f2e6cd"))
 func save_dialog(content: String = "") -> void:
 	var box = modal("保存データの出力／読み込み")
 	text(box,"Godot版の出力、または既存ブラウザ版の最新版で書き出したv16のJSONを貼り付けてください。読み込み前に内容を確認します。",17)
@@ -902,6 +1003,7 @@ func presets() -> void:
 		entries.append({"name":name_text,"orders":engine.state.orders.duplicate(true)})
 		FileAccess.open(file,FileAccess.WRITE).store_string(JSON.stringify(entries)); presets())
 	var list = scroll(box)
+	list.get_parent().custom_minimum_size.y = minf(390,size.y-310)
 	for entry in entries:
 		button(list,entry.name,func():
 			var active = entry.orders.filter(func(r): return not r.get("disabled",false)).size()
@@ -927,6 +1029,7 @@ func exchange() -> void:
 		for c in rule.conditions: placed.append("condition:"+c.id)
 	var chosen = []
 	var list = scroll(box)
+	list.get_parent().custom_minimum_size.y = minf(390,size.y-310)
 	for key in engine.state.ownedCards:
 		if engine.data.initialCards.has(key) or key == "action:letter" or placed.has(key): continue
 		var choice = CheckBox.new(); choice.text = engine.cards[key].name; list.add_child(choice)
@@ -1033,11 +1136,15 @@ func letter_document(after: Callable,index: int = 0) -> void:
 	running = false
 	if overlay != null: remove_child(overlay); overlay.queue_free()
 	overlay = ColorRect.new(); overlay.color = Color(0,0,0,.86); overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(overlay)
+	var heading = text(overlay,"古びた遺書を手に入れた",25)
+	heading.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE); heading.offset_top = 22
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var center = CenterContainer.new(); center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); overlay.add_child(center)
 	var paper = AspectRatioContainer.new(); paper.ratio = .66; paper.custom_minimum_size = Vector2(minf(430,get_viewport_rect().size.y*.60),minf(650,get_viewport_rect().size.y-70)); center.add_child(paper)
 	var image = TextureRect.new(); image.texture = load("res://assets/art/ui/will-document-v1/parchment.png"); image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; paper.add_child(image)
 	var page = Button.new(); page.flat = true; page.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); image.add_child(page)
-	var caption = Subtitle.new(); caption.full_text = lines[index]; caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; caption.add_theme_color_override("font_color",Color("3e2b1d")); caption.add_theme_font_size_override("font_size",20); caption.anchor_left = .13; caption.anchor_right = .87; caption.anchor_top = .20; caption.anchor_bottom = .82; caption.mouse_filter = Control.MOUSE_FILTER_IGNORE; image.add_child(caption)
+	setup_reading_input(page)
+	var caption = Subtitle.new(); caption.full_text = lines[index]; caption.add_theme_constant_override("outline_size",0); caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; caption.add_theme_color_override("font_color",Color("3e2b1d")); caption.add_theme_font_size_override("font_size",20); caption.anchor_left = .13; caption.anchor_right = .87; caption.anchor_top = .20; caption.anchor_bottom = .82; caption.mouse_filter = Control.MOUSE_FILTER_IGNORE; image.add_child(caption)
 	page.pressed.connect(func():
 		if caption.is_complete(): letter_document(after,index+1)
 		else: caption.finish())
@@ -1090,8 +1197,11 @@ func exploration_music() -> String:
 	return "dungeon"
 
 func resume_after_dialog() -> void:
-	if not engine.state.is_empty() and engine.state.phase == "explore" and is_instance_valid(map_view): running = overlay_was_running; animation_paused = not running
+	if is_instance_valid(map_view) and not engine.state.is_empty():
+		running = overlay_was_running and engine.state.phase == "explore"
+		animation_paused = not running and not resolving
 	overlay_was_running = false
+	refresh_field_controls()
 func single_turn() -> void:
 	if resolving or overlay != null or not is_instance_valid(map_view): return
 	running = false; animation_paused = false
