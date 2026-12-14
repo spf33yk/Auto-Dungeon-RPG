@@ -18,6 +18,9 @@ func check_screen(node: Node,viewport_size: Vector2) -> void:
 func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	var game = load("res://scenes/game.tscn").instantiate(); root.add_child(game); await process_frame
+	check(root.content_scale_size == Vector2i(1920,1080),"Full HD base resolution")
+	check(root.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_KEEP,"Preserve 16:9")
+	check(is_equal_approx(game.size.y,800.0) and absf(game.size.x/game.size.y-16.0/9.0)<.001,"Readable 16:9 layout")
 	check(game.verify and not game.music.playing,"Verification is silent")
 	game.verification_prepare(); await process_frame; await process_frame
 	for tab in 3:
