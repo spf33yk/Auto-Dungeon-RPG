@@ -11,6 +11,7 @@ import {buildThemes,themedSkills} from '../build-themes.js';
 import {bossSkills,fieldEvents} from '../field-events.js';
 import {EXTENSIONS} from '../extensions.js';
 import {TRAPS} from '../traps.js';
+import {thoughtText} from '../thought-view.js';
 import * as story from '../story-text.js';
 import {normalEndingLines} from '../normal-ending.js';
 import {awakeningLines} from '../awakening.js';
@@ -30,6 +31,10 @@ const augmentDescriptions=Object.fromEntries(augments.map(a=>[a.id,[0,1,3,6].map
 })]));
 const data={zones:d.zones,monsters:d.monsters,equipment:d.equipment,upgrades:d.skills,rewards:d.rewardDefinitions,enemyDropTables:d.enemyDropTables,cards:cardCatalog,initialCards:INITIAL_CARDS,augments,growth:AUGMENT_GROWTH,themes:buildThemes,skills:themedSkills,bossSkills,fieldEvents,extensions:EXTENSIONS,traps:TRAPS,story:{opening:[awakeningLines(0),awakeningLines(1)],ending:{first:normalEndingLines(0,'first'),will:normalEndingLines(1,'will'),missed:normalEndingLines(1,'missed')},fragments:[0,1].map(n=>Object.fromEntries([8,14,19,25].map(f=>[f,story.storyFragment(f,n)]))),boss:[0,1].map(n=>Object.fromEntries([11,21,30].map(f=>[f,story.bossMemory(f,n)]))),willPickup:story.WILL_PICKUP_LINE,willUnlock:story.WILL_UNLOCK_LINE},augmentDescriptions};
 write('godot/data/definitions.json',data);
+const intents=['','固定指示：古びた遺書の宝箱を取得','固定指示：宝箱を取得','進路の敵に向き合う','封じられた宝箱。まだ思い出せない','階段は封印中。中ボスを倒す必要がある','階段を封じる門番の気配','基本行動：見つけた階段へ向かう','基本行動：探索を終え、階段へ',
+ ...cardCatalog.filter(c=>['skill','action'].includes(c.kind)).map(c=>'カード指示：'+c.name),
+ ...d.monsters.map(m=>'隣接する'+m.name+'と交戦')];
+write('godot/data/field-thoughts.json',{opening:[0,1].map(story.openingThought),lines:Object.fromEntries(intents.map(i=>[i,thoughtText(i)]))});
 write('godot/data/effects.json',SKILL_EFFECT_FORMAT);
 const cases=[];
 for(const seed of [1,808,20261203])for(const floor of [1,6,11,16,25]){

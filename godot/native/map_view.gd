@@ -213,8 +213,7 @@ func draw_overlay() -> void:
 		var font = get_theme_default_font(); var width = font.get_string_size(announcement,HORIZONTAL_ALIGNMENT_LEFT,-1,23).x; var anchor = Vector2((size.x-width)/2,size.y*.67); foreground.draw_style_box(announcement_style(),Rect2(anchor-Vector2(15,28),Vector2(width+30,44))); foreground.draw_string(font,anchor,announcement,HORIZONTAL_ALIGNMENT_LEFT,-1,23,Color("f5dfab"))
 	if not show_minimap: return
 	var mini_scale = 2.0 if minimap_size == "small" else 4.0 if minimap_size == "large" else 3.0
-	var origin = Vector2(size.x-47*mini_scale-14,110)
-	foreground.draw_rect(Rect2(origin-Vector2.ONE*5,Vector2(47,35)*mini_scale+Vector2.ONE*10),Color(0.02,0.04,0.03,0.85))
+	var origin = Vector2(size.x-47*mini_scale-16,80 if s.gimmick.id == "none" else 156)
 	if minimap_step != s.steps: minimap_cache = Presentation.minimap_tiles(s); minimap_step = s.steps
 	var tiles = minimap_cache; var known = {}
 	for tile in tiles:

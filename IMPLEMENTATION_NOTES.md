@@ -1,5 +1,9 @@
 # 現行の検証と課題
 
+## 探索HUDの既存版比較
+
+2026-12-14。994da0aと本節を含む差分。既存版のindex.html、screens.css、antique-ui.css、app.js、思考・物語テキスト、仕様書を参照。Godot 4.7.2、Dummy音声・--verifyで探索、休止のフルHD画像を確認。検証ログ3件とポーション2個を加え、5秒後の消去・再表示、色分け、同幅ゲージ、回想、思考、休止中の操作を検査。live_orders、tempo、presentation、combat_map、appearance、touch、inline_editor、game、forecast_detailsとデータ再生成照合に合格。Godot固有の1ターンと探索指示は休止中に保持。既存ブラウザ版・企画・難易度・保存形式は変更なし。ローカルの描画検証を優先し、公開版の実操作・実機タッチ・全画素一致は未確認。
+
 ## Godot全体の描画解像度確認
 
 2026-12-14。公開配信情報は3aa44c8。修正05d81fdをGodot 4.7.2・Dummy音声・--verifyで検査。起動時の表示領域1920×1061、全画面指定起動1920×1080。タイトル・準備・探索の描画画像は1920×1080。準備は1920×1080、1280×720、960×540、1280×800で内部解像度を維持。appearance、presentation、touch、inline_editor、game、forecast_details、rewards_uiとWeb書き出し成功。起動後の全画面切替計測は完了せず、直接全画面起動で確認。ローカル描画検証を優先し、修正後の公開画面と低性能端末での負荷は未確認。既存ブラウザ版、企画、保存形式、元動画は変更なし。

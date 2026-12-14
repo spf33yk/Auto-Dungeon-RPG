@@ -55,6 +55,16 @@ var collapsed: Dictionary = {}
 var map_view
 var hud: Label
 var log_view: RichTextLabel
+var log_timeout: Timer
+var log_count := -1
+var log_held := false
+var field_copy = Core.Values.read_json("res://data/field-thoughts.json")
+var field_memory: Label
+var field_thought: Label
+var field_stock: Label
+var field_level: Label
+var rest_panel: Control
+var rest_actions: HBoxContainer
 var verify: bool = false
 var music: AudioStreamPlayer
 var music_scene: String = ""
@@ -269,18 +279,60 @@ func resume_screen() -> void:
 func save_now() -> void:
 	if verify and presentation_preview: return
 	if not engine.state.is_empty() and not store.save(engine): notice(store.error)
-func header() -> void:
+func field_heading(parent: Control,caption: String) -> Label:
+	parent.custom_minimum_size.x = 247
+	parent.add_theme_constant_override("separation",5)
+	var line = row(parent)
+	var title = text(line,caption,18)
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_color_override("font_color",Color.WHITE)
+	return title
+
+func header(field: bool = false) -> void:
 	var h = row(root)
 	var s = engine.state
 	var st = engine.stats()
 	var name_label = text(h,engine.data.zones[engine.zone_index()].name+"・"+engine.floor_label(),23); name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL; name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	if field:
+		name_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		h.add_theme_constant_override("separation",15)
+		name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var experience = str(s.experience)+" / "+str(5+s.level*5)
 	var xp_column = column(h); xp_column.custom_minimum_size.x = 160
-	stats_header = text(xp_column,"Lv.%d  %s" % [s.level,experience],18); stats_header.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var xp_parent = xp_column
+	if field:
+		field_level = field_heading(xp_column,"Lv.%d" % s.level)
+		xp_parent = field_level.get_parent()
+	stats_header = text(xp_parent,"Lv.%d  %s" % [s.level,experience],18); stats_header.autowrap_mode = TextServer.AUTOWRAP_OFF
 	exp_bar = meter(xp_column,s.experience,5+s.level*5,Color("c9aa59"))
 	var hp_column = column(h); hp_column.custom_minimum_size.x = 200
-	hp_header = text(hp_column,"HP %d / %d" % [s.hp,st.maxHp],18); hp_header.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var hp_parent = field_heading(hp_column,"HP").get_parent() if field else hp_column
+	hp_header = text(hp_parent,"HP %d / %d" % [s.hp,st.maxHp],18); hp_header.autowrap_mode = TextServer.AUTOWRAP_OFF
 	hp_bar = meter(hp_column,s.hp,st.maxHp,Color("a1b88a"))
+	if field:
+		for label in [name_label,stats_header,hp_header]:
+			label.add_theme_color_override("font_color",Color.WHITE)
+			label.add_theme_color_override("font_shadow_color",Color.BLACK)
+			label.add_theme_constant_override("shadow_offset_y",2)
+		var stock = row(h)
+		stock.name = "Stock"
+		stock.add_theme_constant_override("separation",1)
+		var icon = TextureRect.new()
+		var atlas = AtlasTexture.new()
+		atlas.atlas = map_view.props
+		atlas.region = Rect2(0,0,64,64)
+		icon.texture = atlas
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size.x = 36
+		stock.add_child(icon)
+		field_stock = text(stock,"",19)
+		field_stock.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		field_stock.autowrap_mode = TextServer.AUTOWRAP_OFF
+		var spacer = Control.new()
+		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(spacer)
 	header_icon(h,"図鑑","M12 6C9 4 5 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-2-1-6-1-9 1Zm0 0v14",codex)
 	header_icon(h,"旅の記録","M6 3h12v18H6zM9 7h6M9 11h6M9 15h4",records)
 	header_icon(h,"オプション","m9 3 1-1h4l1 3 3 1 3 3-1 3 1 3-3 3-3 1-1 3h-4l-1-3-3-1-3-3 1-3-1-3 3-3 3-1z",options)
@@ -559,26 +611,91 @@ func exploration_screen(auto: bool = true) -> void:
 	map_view = MapView.new(); map_view.engine = engine; map_view.zoom = settings.zoom; map_view.brightness = settings.get("brightness",50); map_view.minimap_size = settings.get("minimap","medium"); map_view.shake_enabled = settings.get("shake",true); map_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(map_view); move_child(map_view,root.get_parent().get_index())
 	map_view.hit_fired.connect(func(event):
 		if event.hero and not event.trap: sound("hurt"))
-	header()
+	header(true)
+	if engine.state.gimmick.id != "none":
+		var alert = text(root,"異変："+engine.state.gimmick.name,17)
+		alert.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var space = Control.new(); space.size_flags_vertical = Control.SIZE_EXPAND_FILL; root.add_child(space)
-	log_view = RichTextLabel.new(); log_view.custom_minimum_size.y = 96; log_view.bbcode_enabled = true; log_view.scroll_active = false; log_view.add_theme_font_size_override("normal_font_size",16); log_view.scroll_following = false; root.add_child(log_view)
-	hud = text(root,"",19); hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var controls = row(root); controls.alignment = BoxContainer.ALIGNMENT_CENTER
+	log_count = -1
+	log_held = false
+	log_view = RichTextLabel.new()
+	log_view.name = "FieldLog"
+	log_view.size_flags_horizontal = Control.SIZE_SHRINK_END
+	log_view.custom_minimum_size = Vector2(690,84)
+	log_view.add_theme_font_size_override("normal_font_size",17)
+	log_view.add_theme_constant_override("line_separation",3)
+	log_view.add_theme_color_override("font_shadow_color",Color.BLACK)
+	log_view.get_v_scroll_bar().modulate.a = 0
+	root.add_child(log_view)
+	log_timeout = Timer.new()
+	log_timeout.one_shot = true
+	log_timeout.wait_time = 5
+	log_view.add_child(log_timeout)
+	log_timeout.timeout.connect(func(): if not log_held: log_view.modulate.a = 0)
+	log_view.mouse_entered.connect(func(): hold_field_log(true))
+	log_view.mouse_exited.connect(func(): hold_field_log(false))
+	log_view.gui_input.connect(func(event):
+		if event is InputEventScreenTouch: hold_field_log(event.pressed))
+	var footer = row(root)
+	footer.add_theme_constant_override("separation",16)
+	var words = column(footer)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation",3)
+	field_memory = text(words,"",17)
+	field_memory.add_theme_color_override("font_color",Color("e0d5bd"))
+	field_thought = text(words,"",19)
+	field_thought.add_theme_color_override("font_color",Color.WHITE)
+	hud = text(footer,"",16)
+	hud.autowrap_mode = TextServer.AUTOWRAP_OFF
+	hud.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	for label in [field_memory,field_thought,hud]:
+		label.add_theme_color_override("font_shadow_color",Color.BLACK)
+		label.add_theme_constant_override("shadow_offset_y",2)
+	hud.add_theme_color_override("font_color",Color.WHITE)
+	var controls = row(footer)
+	controls.add_theme_constant_override("separation",3)
+	controls.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	field_controls = controls
 	for speed in [3,0,1,2]:
 		var rate = button(controls,str(SPEEDS[speed]).trim_suffix(".0")+"×",func():
 			settings.speed = speed; persist_settings(); refresh_field_controls())
 		rate.name = "Rate%d" % speed
-		rate.custom_minimum_size.x = 80
+		rate.custom_minimum_size = Vector2(55,40)
 		rate.toggle_mode = true
 		rate.add_theme_color_override("font_pressed_color",Color("fff2b5"))
 	button(controls,"",toggle_pause).name = "Pause"
-	button(controls,"1ターン",single_turn).name = "Step"
-	button(controls,"",drink_potion).name = "Potion"
-	button(controls,"探索指示",orders_dialog)
+	create_rest_panel()
 	button(controls,"あきらめる",abandon_dialog).name = "Abandon"
 	for b in controls.get_children(): b.add_theme_font_size_override("font_size",16)
 	running = auto; animation_paused = not auto; update_exploration()
+func hold_field_log(held: bool) -> void:
+	log_held = held
+	log_view.modulate.a = 1
+	if held: log_timeout.stop()
+	else: log_timeout.start()
+
+func create_rest_panel() -> void:
+	rest_panel = CenterContainer.new()
+	rest_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rest_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(rest_panel)
+	var panel_bg = PanelContainer.new()
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color("161a1cef")
+	style.border_color = Color("90774c")
+	style.set_border_width_all(1)
+	style.set_content_margin_all(20)
+	panel_bg.add_theme_stylebox_override("panel",style)
+	rest_panel.add_child(panel_bg)
+	var body = column(panel_bg)
+	text(body,"ひとやすみ",24).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	text(body,"少し骨を休めよう。下の「探索を再開」で旅を続けられます。",17).autowrap_mode = TextServer.AUTOWRAP_OFF
+	rest_actions = row(body)
+	rest_actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	button(rest_actions,"",drink_potion).name = "Potion"
+	button(rest_actions,"1ターン",single_turn).name = "Step"
+	button(rest_actions,"探索指示",orders_dialog)
+
 func abandon_dialog() -> void:
 	confirm("現在の旅を終えB25から再出発します。2周目では初周クリア時のカードと指示の拡張を復元します。",func(): start_new(engine.state.profile),"旅をあきらめますか？","B25から再出発")
 func toggle_pause() -> void:
@@ -594,28 +711,44 @@ func refresh_field_controls() -> void:
 	for i in SPEEDS.size():
 		var b = field_controls.get_node("Rate%d" % i)
 		b.set_pressed_no_signal(i == int(settings.speed))
-		b.text = ("◆ " if b.button_pressed else "")+str(SPEEDS[i]).trim_suffix(".0")+"×"
+		b.modulate = Color(1.4,1.4,1.4) if b.button_pressed else Color.WHITE
+		b.text = str(SPEEDS[i]).trim_suffix(".0")+"×"
 	var pause = field_controls.get_node("Pause")
 	pause.text = "ひとやすみ" if running else "探索を再開"
-	for key in ["Pause","Step","Abandon"]: field_controls.get_node(key).disabled = resolving
-	var potion = field_controls.get_node("Potion")
+	rest_panel.visible = not running and not resolving and overlay == null and s.phase == "explore"
+	rest_actions.get_node("Step").disabled = resolving
+	for key in ["Pause","Abandon"]: field_controls.get_node(key).disabled = resolving
+	var potion = rest_actions.get_node("Potion")
+	potion.visible = s.potionStock > 0
 	potion.text = "回復ポーション（%d）" % s.potionStock
 	potion.disabled = running or resolving or s.potionStock <= 0 or s.hp >= engine.max_hp() or s.hp <= 0
 	potion.tooltip_text = "休止中にHPを10回復します"
 func update_exploration() -> void:
 	refresh_field_controls()
-	if is_instance_valid(stats_header): stats_header.text = "Lv.%d  %d / %d" % [engine.state.level,engine.state.experience,5+engine.state.level*5]
-	if is_instance_valid(hp_header): hp_header.text = "HP %d / %d" % [engine.state.hp,engine.max_hp()]
+	if is_instance_valid(field_level): field_level.text = "Lv.%d" % engine.state.level
+	if is_instance_valid(stats_header): stats_header.text = "%d / %d" % [engine.state.experience,5+engine.state.level*5]
+	if is_instance_valid(hp_header): hp_header.text = "%d / %d" % [engine.state.hp,engine.max_hp()]
 	if is_instance_valid(hp_bar): hp_bar.max_value = engine.max_hp(); hp_bar.value = engine.state.hp
 	if is_instance_valid(exp_bar): exp_bar.max_value = 5+engine.state.level*5; exp_bar.value = engine.state.experience
 	if is_instance_valid(shards_header): shards_header.text = "記憶の欠片 %d" % engine.state.shards
 	if hud != null:
 		var st = engine.stats()
-		hud.text = "ATK %s　DEF %s　視界範囲 %dマス　TURN %03d　%s" % [str(st.attack).trim_suffix(".0"),str(st.defense).trim_suffix(".0"),engine.radius(),engine.state.steps,engine.state.get("intent","")]
-	if log_view != null:
-		var lines = []
-		for entry in engine.state.logs.slice(0,4): lines.append(str(entry.text))
-		log_view.text = "\n".join(lines)
+		var s = engine.state
+		hud.text = "ATK %s   DEF %s   視界範囲 %dマス   TURN %03d" % [str(st.attack).trim_suffix(".0"),str(st.defense).trim_suffix(".0"),engine.radius(),s.turn]
+		field_stock.text = str(s.potionStock)
+		field_stock.get_parent().visible = s.potionStock > 0
+		field_memory.text = str(s.memories.back()) if not s.memories.is_empty() else field_copy.opening[1 if s.profile.normalClears > 0 else 0]
+		var intent = str(s.get("intent","")).replace("階段は封印中。門番","階段は封印中。中ボス")
+		field_thought.text = "▶ "+str(field_copy.lines.get(intent,field_copy.lines[""]))
+	if log_view != null and log_count != engine.state.logs.size():
+		log_count = engine.state.logs.size()
+		log_view.clear()
+		for entry in engine.state.logs.slice(0,100):
+			log_view.push_color(Color({"good":"d2e6bc","bad":"f0b4a7","story":"f1dfbd"}.get(entry.type,"ffffff")))
+			log_view.add_text(entry.text+"\n")
+			log_view.pop()
+		log_view.scroll_to_line(0)
+		hold_field_log(log_held)
 func _process(delta: float) -> void:
 	if display_guard != null: display_guard.update_layout()
 	if is_instance_valid(map_view): map_view.pause_effects = animation_paused or overlay != null or (display_guard != null and display_guard.blocked)
@@ -859,6 +992,10 @@ func orders_dialog() -> void:
 		live_order_row(list,rule,i+1,"固定%d  自分は%s" % [i+1,labels[i]],width-72,collapsed.get("fixed-"+str(i),true),true)
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE and is_instance_valid(field_controls) and not resolving and overlay == null and not display_guard.blocked and engine.state.phase == "explore":
+		toggle_pause()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and is_instance_valid(overlay) and (overlay.get_meta("cancelable",false) or overlay.get_meta("live_orders",false) or overlay.get_meta("status_view",false)):
 		close_modal(); get_viewport().set_input_as_handled()
 
@@ -1196,6 +1333,9 @@ func ignore_pointer(control: Control) -> void:
 func header_icon(parent: Node,title_text: String,path: String,callback: Callable) -> void:
 	var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="'+path+'" stroke="#e2c887" fill="none" stroke-width="1.5"/></svg>'
 	var image = Image.new(); image.load_svg_from_string(svg); var b = button(parent,"",callback); b.icon = ImageTexture.create_from_image(image); b.custom_minimum_size = Vector2(44,44); b.tooltip_text = title_text
+	if title_text == "旅の記録" and is_instance_valid(map_view):
+		b.mouse_entered.connect(hold_field_log.bind(true))
+		b.mouse_exited.connect(hold_field_log.bind(false))
 
 func confirm_augment(id: String,acquire: Callable,after: Callable) -> void:
 	var box = modal("オーグメントの確認"); text(box,engine.augments[id].name+"をこの旅のオーグメントに選びますか？",21); var choices = row(box); button(choices,"選び直す",func(): reward_screen(true,after)); button(choices,"この記憶を選ぶ",func(): close_modal(); acquire.call())
