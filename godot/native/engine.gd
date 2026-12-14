@@ -902,7 +902,8 @@ func choose_plan(observer: Callable = Callable()) -> Dictionary:
 				var flags = state if rule.target == "self" else targets[0].get("control",{})
 				if theme().used.has(id) or id == "mend" and flags.get("mended",false) or id == "warp" and flags.get("warped",false): observer.call(i,"used")
 			if rule.target == "enemy":
-				var command = plan_enemy(rule,targets[0],observer.is_valid())
+				# Only lower-priority diagnostics must suppress enemy bookkeeping.
+				var command = plan_enemy(rule,targets[0],not action.is_empty())
 				if not command.is_empty(): next_action = {"control":command}
 			elif rule.effect.kind == "skill":
 				if Skills.can_run(self,id): next_action = {"skill":id,"exit":id == "homeward"}
@@ -938,7 +939,7 @@ func choose_plan(observer: Callable = Callable()) -> Dictionary:
 				if next == null: next = seek(func(p): return in_range.call(p) and not state.visited[p.y][p.x],blocked)
 				if next != null: next_action = {"next":next}
 			else:
-				var cache_key = str(targets.map(func(target): return [target.x,target.y]))
+				var cache_key = targets.map(func(target): return pos(target)) if observer.is_valid() else null
 				var next
 				if observer.is_valid() and route_cache.has(cache_key): next = route_cache[cache_key]
 				else:
@@ -1000,12 +1001,7 @@ func tick() -> bool:
 	if state.steps >= 1000 and not state.directiveSafety.timeoutNotified:
 		state.directiveSafety.timeoutNotified = true
 		log_line("この階で1000ターン経過。以後は指示より階段への進行を優先します。ボスがいれば通常戦闘を続けます。","story")
-	if rule_check.is_valid():
-		var live_state = state
-		state = live_state.duplicate(true)
-		choose_plan(rule_check)
-		state = live_state
-	var plan = choose_plan()
+	var plan = choose_plan(rule_check)
 	var rule_index = plan.get("ruleIndex")
 	if rule_action.is_valid() and rule_index != null and (plan.has("control") or plan.has("enemy") or plan.has("wait") or plan.has("skill") or plan.has("next") and not trap_active("snare") and buff("root") <= 0): rule_action.call(rule_index)
 	state.intent = plan.get("intent","")

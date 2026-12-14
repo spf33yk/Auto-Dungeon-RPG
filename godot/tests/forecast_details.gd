@@ -7,6 +7,20 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	# Observers may inspect lower rows but must not affect any real turn or RNG.
 	var live = E.new(); live.new_game(808); live.state.augmentStarted = true; live.begin()
+	# Once a wait wins, inspecting a lower enemy move must leave control absent.
+	var probe = E.new(); probe.state = live.state.duplicate(true)
+	probe.state.items = []
+	var foe = probe.state.enemies[0]
+	foe.x = probe.state.player.x; foe.y = probe.state.player.y; foe.period = 1
+	foe.erase("control"); probe.state.enemies = [foe]
+	for key in ["target:self","target:enemy","action:wait","action:explore-all"]: probe.grant_card(key)
+	probe.state.orders = [E.make_rule("self",[],"action","wait"),E.make_rule("enemy",[],"action","explore-all")]
+	var seen = []
+	var plan = probe.choose_plan(func(i,event): seen.append([i,event]))
+	check(plan.get("wait",false) and seen.has([1,"matched"]) and not foe.has("control"),"Lower enemy diagnostic leaves control absent")
+	probe.state.orders.reverse()
+	probe.choose_plan(func(_i,_event): pass)
+	check(foe.has("control") and not foe.control.visited.is_empty(),"First enemy plan records movement history")
 	var observed = E.new(); observed.state = live.state.duplicate(true)
 	var checks = [0]; observed.rule_check = func(_i,_reason): checks[0] += 1
 	observed.rule_action = func(_i): pass; observed.chest_pickup = func(): pass
