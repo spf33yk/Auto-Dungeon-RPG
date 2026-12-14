@@ -90,6 +90,10 @@ var touch_controls: bool = false
 var exp_bar: ProgressBar
 var reward_skills_open: bool = false
 func _ready() -> void:
+	# Keep the render target at Full HD. Scale the controls independently.
+	set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	size = Vector2(1440,810)
+	scale = Vector2.ONE * (4.0/3.0)
 	verify = "--verify" in OS.get_cmdline_user_args()
 	if OS.has_feature("web"): verify = verify or bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('verify') === '1'"))
 	for sound in Values.read_json("res://config/sounds.json"): sound_paths[sound.id] = load(sound.path)
@@ -177,7 +181,7 @@ func build_theme() -> void:
 	for arrow in ["increment","increment_highlight","increment_pressed","decrement","decrement_highlight","decrement_pressed"]:
 		var arrow_image = Image.create(1,1,false,Image.FORMAT_RGBA8); skin.set_icon(arrow,"VScrollBar",ImageTexture.create_from_image(arrow_image))
 	theme = skin
-func clear_screen() -> void:
+func clear_screen(inset: int = 16) -> void:
 	field_controls = null
 	forecast_selector = null; forecast_button = null; forecast_values = []; forecast_deltas = []
 	running = false; animation_paused = false; overlay_was_running = false; resolving = false; accumulator = 0.0
@@ -185,7 +189,7 @@ func clear_screen() -> void:
 		if not voices.has(child) and child != music and child != display_guard: remove_child(child); child.queue_free()
 	var background = ColorRect.new(); background.color = Color("07100e"); background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); background.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(background)
 	var margin = MarginContainer.new(); margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left","top","right","bottom"]: margin.add_theme_constant_override("margin_"+side,16)
+	for side in ["left","top","right","bottom"]: margin.add_theme_constant_override("margin_"+side,inset)
 	add_child(margin)
 	root = VBoxContainer.new(); root.add_theme_constant_override("separation",10); margin.add_child(root)
 	map_view = null; hud = null; log_view = null; forecast_label = null; overlay = null
@@ -211,7 +215,7 @@ func select(parent: Node,labels: Array,selected: int,callback: Callable) -> Opti
 func title_screen() -> void:
 	forecast_baseline.reset(); forecast = {}
 	presentation_preview = false
-	clear_screen(); play_music("opening")
+	clear_screen(0); play_music("opening")
 	var saved = store.restore(); var later = not saved.is_empty() and saved.profile.get("trueEnding",false)
 	var aspect = AspectRatioContainer.new(); aspect.ratio = 16.0/9; aspect.stretch_mode = AspectRatioContainer.STRETCH_FIT; aspect.size_flags_vertical = Control.SIZE_EXPAND_FILL; root.add_child(aspect)
 	var stage = Control.new(); aspect.add_child(stage)
@@ -476,7 +480,7 @@ func placed_touch_menu(card: Control,source: Dictionary) -> void:
 	menu.id_pressed.connect(func(id):
 		if id == 0: return_card(source)
 		elif id == 1: toggle_condition_join(source.row,source.index))
-	menu.popup_hide.connect(menu.queue_free); menu.position = Vector2i(card.global_position+Vector2(0,card.size.y)); menu.popup()
+	menu.popup_hide.connect(menu.queue_free); menu.position = Vector2i(card.get_global_rect().position+Vector2(0,card.get_global_rect().size.y)); menu.popup()
 func forward_alternate(node: Node,card: Control) -> void:
 	for child in node.get_children():
 		if child is LineEdit: child.context_menu_enabled = false
@@ -486,7 +490,7 @@ func forward_alternate(node: Node,card: Control) -> void:
 		forward_alternate(child,card)
 func rule_editor(parent: Node,index: int,rule: Dictionary) -> void:
 	var visual = TrayView.new(); visual.priority = index+1; visual.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; parent.add_child(visual)
-	var card_width = minf(194,(get_viewport_rect().size.x-495+8*(rule.conditions.size()+3))/(rule.conditions.size()+2))
+	var card_width = minf(194,(self.size.x-495+8*(rule.conditions.size()+3))/(rule.conditions.size()+2))
 	var destination = func(data):
 		var kind = str(data.card).split(":")[0]
 		return {"row":index,"slot":"target" if kind == "target" else "condition" if kind == "condition" else "effect","index":rule.conditions.size()}
@@ -735,7 +739,7 @@ func modal(title_text: String) -> VBoxContainer:
 	if overlay != null: remove_child(overlay); overlay.queue_free()
 	overlay = ColorRect.new(); overlay.color = Color(0,0,0,.84); overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(overlay)
 	var center = CenterContainer.new(); center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); overlay.add_child(center)
-	var frame = PanelContainer.new(); frame.custom_minimum_size = Vector2(minf(860,get_viewport_rect().size.x-64),0); center.add_child(frame)
+	var frame = PanelContainer.new(); frame.custom_minimum_size = Vector2(minf(860,self.size.x-64),0); center.add_child(frame)
 	var dark = ColorRect.new(); dark.color = Color(.025,.04,.035,.96); dark.mouse_filter = Control.MOUSE_FILTER_IGNORE; frame.add_child(dark)
 	var box = column(frame); var head = row(box); text(head,title_text,27).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button(head,"×",close_modal).custom_minimum_size = Vector2(42,42)
@@ -757,7 +761,7 @@ func confirm(message: String,action: Callable,title: String = "確認",accept: S
 	cancel.grab_focus()
 	overlay.set_meta("cancelable",true)
 func options(category: int = 0) -> void:
-	var box = modal("オプション"); overlay.set_meta("cancelable",true); box.get_parent().custom_minimum_size = Vector2(minf(1040,get_viewport_rect().size.x-50),minf(570,get_viewport_rect().size.y-50))
+	var box = modal("オプション"); overlay.set_meta("cancelable",true); box.get_parent().custom_minimum_size = Vector2(minf(1040,self.size.x-50),minf(570,self.size.y-50))
 	var content = row(box); content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var nav = column(content); nav.custom_minimum_size.x = 190
 	for i in 5: button(nav,["画面","音声","遊び方","セーブ","終了"][i],func(): options(i)).alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -835,13 +839,13 @@ func update_map_settings() -> void:
 	if map_view != null:
 		map_view.zoom = settings.zoom; map_view.brightness = settings.get("brightness",50); map_view.minimap_size = settings.get("minimap","medium"); map_view.shake_enabled = settings.get("shake",true)
 func status_dialog() -> void:
-	var box = modal("この旅の状態"); box.get_parent().custom_minimum_size = Vector2(minf(1120,get_viewport_rect().size.x-64),minf(640,get_viewport_rect().size.y-64)); var body = row(box); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; equipment_screen(body,true)
+	var box = modal("この旅の状態"); box.get_parent().custom_minimum_size = Vector2(minf(1120,self.size.x-64),minf(640,self.size.y-64)); var body = row(box); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; equipment_screen(body,true)
 	overlay.set_meta("status_view",true)
 func orders_dialog() -> void:
 	var box = modal("探索指示")
 	overlay.set_meta("live_orders",true)
-	var width = minf(1120,get_viewport_rect().size.x-64)
-	box.get_parent().custom_minimum_size = Vector2(width,minf(640,get_viewport_rect().size.y-64))
+	var width = minf(1120,self.size.x-64)
+	box.get_parent().custom_minimum_size = Vector2(width,minf(640,self.size.y-64))
 	text(box,"探索中は閲覧のみ。変更は準備中に行えます。",15)
 	var list = scroll(box); list.name = "LiveOrders"
 	for i in engine.state.orders.size():
@@ -1073,7 +1077,7 @@ func connect_tab(main: Control,selected: Control) -> void:
 	if not is_instance_valid(main) or not is_instance_valid(selected): return
 	var shader = Shader.new(); shader.code = "shader_type canvas_item; varying vec2 local_position; uniform vec2 opening; void vertex(){local_position=VERTEX;} void fragment(){COLOR=texture(TEXTURE,UV)*COLOR;if(local_position.y<5.0 && local_position.x>opening.x && local_position.x<opening.y){COLOR.a=0.0;}}"
 	var material = ShaderMaterial.new(); material.shader = shader
-	material.set_shader_parameter("opening",Vector2(selected.global_position.x-main.global_position.x+3,selected.global_position.x-main.global_position.x+selected.size.x-3)); main.material = material
+	material.set_shader_parameter("opening",Vector2((selected.global_position.x-main.global_position.x)/scale.x+3,(selected.global_position.x-main.global_position.x)/scale.x+selected.size.x-3)); main.material = material
 func meter(parent: Node,value: float,maximum: float,color: Color) -> ProgressBar:
 	var bar = ProgressBar.new(); bar.custom_minimum_size.y = 13; bar.show_percentage = false; bar.max_value = maximum; bar.value = value; parent.add_child(bar)
 	var image = load(ART+"hp.png").get_image(); image.resize(int(image.get_width()*14.0/image.get_height()),14,Image.INTERPOLATE_LANCZOS)
@@ -1169,7 +1173,7 @@ func letter_document(after: Callable,index: int = 0) -> void:
 	heading.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE); heading.offset_top = 22
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var center = CenterContainer.new(); center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); overlay.add_child(center)
-	var paper = AspectRatioContainer.new(); paper.ratio = .66; paper.custom_minimum_size = Vector2(minf(430,get_viewport_rect().size.y*.60),minf(650,get_viewport_rect().size.y-70)); center.add_child(paper)
+	var paper = AspectRatioContainer.new(); paper.ratio = .66; paper.custom_minimum_size = Vector2(minf(430,self.size.y*.60),minf(650,self.size.y-70)); center.add_child(paper)
 	var image = TextureRect.new(); image.texture = load("res://assets/art/ui/will-document-v1/parchment.png"); image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; paper.add_child(image)
 	var page = Button.new(); page.flat = true; page.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); image.add_child(page)
 	setup_reading_input(page)
@@ -1177,7 +1181,7 @@ func letter_document(after: Callable,index: int = 0) -> void:
 	page.pressed.connect(func():
 		if caption.is_complete(): letter_document(after,index+1)
 		else: caption.finish())
-	var close = button(overlay,"×",func(): close_modal(); after.call()); close.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT); close.position = Vector2(get_viewport_rect().size.x-58,14); close.size = Vector2(44,44)
+	var close = button(overlay,"×",func(): close_modal(); after.call()); close.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT); close.position = Vector2(self.size.x-58,14); close.size = Vector2(44,44)
 
 func small_icon(parent: Node,path: String,pixels: int) -> TextureRect:
 	var icon = TextureRect.new(); icon.texture = load(ART+path); icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; icon.custom_minimum_size = Vector2.ONE*pixels; parent.add_child(icon); return icon
@@ -1199,7 +1203,7 @@ func confirm_augment(id: String,acquire: Callable,after: Callable) -> void:
 func video_player(parent: Node,id: String,looping: bool = false) -> VideoStreamPlayer:
 	var movie = VideoStreamPlayer.new(); movie.expand = true; movie.stream = load("res://assets/art/godot-media-v1/"+id+".ogv"); movie.loop = looping; movie.volume_db = -80; movie.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); movie.mouse_filter = Control.MOUSE_FILTER_IGNORE; parent.add_child(movie); movie.play(); return movie
 func play_film(id: String,after: Callable) -> void:
-	clear_screen(); var center = AspectRatioContainer.new(); center.ratio = 16.0/9; center.stretch_mode = AspectRatioContainer.STRETCH_FIT; center.size_flags_vertical = Control.SIZE_EXPAND_FILL; root.add_child(center)
+	clear_screen(0); var center = AspectRatioContainer.new(); center.ratio = 16.0/9; center.stretch_mode = AspectRatioContainer.STRETCH_FIT; center.size_flags_vertical = Control.SIZE_EXPAND_FILL; root.add_child(center)
 	var stage = Control.new(); center.add_child(stage); var movie = video_player(stage,id)
 	var advance = func():
 		if movie.get_meta("finished",false): return

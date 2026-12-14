@@ -73,7 +73,7 @@ func run() -> void:
 	check(view.page == 1 and view.find_child("ForecastRow3",true,false) != null,"Next page preserves original row indices")
 	check(game.engine.state == input,"Comparison and paging never change game/RNG")
 	var frame = view.get_parent().get_parent().get_global_rect()
-	check(frame.position.x >= -1 and frame.position.y >= -1 and frame.end.x <= game.size.x+1 and frame.end.y <= game.size.y+1,"Forecast frame fits viewport")
+	check(frame.position.x >= -1 and frame.position.y >= -1 and frame.end.x <= game.get_global_rect().size.x+1 and frame.end.y <= game.get_global_rect().size.y+1,"Forecast frame fits viewport")
 	view.find_child("RevealForecastRow3",true,false).pressed.emit(); await process_frame; await process_frame; await process_frame
 	check(game.overlay == null and game.selected_row == 3 and not game.collapsed[3] and game.tab == 0,"Confirm button opens matching preparation row")
 	check(game.engine.state == input,"Revealing an order preserves state/RNG")

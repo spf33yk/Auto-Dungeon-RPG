@@ -31,12 +31,12 @@ func run() -> void:
 		var before = game.engine.state.duplicate(true)
 		game.reward_screen(false,func(): completed += 1); await process_frame; await process_frame; await process_frame
 		var box = nodes(game.overlay,"RewardContent")[0]
-		within(box.get_parent(),Rect2(Vector2.ZERO,game.size),"Reward frame fits with %d owned" % owned_count)
+		within(box.get_parent(),Rect2(Vector2.ZERO,game.get_global_rect().size),"Reward frame fits with %d owned" % owned_count)
 		var sc = nodes(game.overlay,"RewardCandidatesScroll")[0]
 		check(sc.get_h_scroll_bar().max_value <= sc.size.x+1,"No horizontal candidate scrolling")
 		var choices = nodes(game.overlay,"RewardCandidate")
 		check(choices.size() == 8,"All eight candidates remain available")
-		var reroll = nodes(game.overlay,"RewardReroll")[0]; within(reroll,Rect2(Vector2.ZERO,game.size),"Reroll remains visible")
+		var reroll = nodes(game.overlay,"RewardReroll")[0]; within(reroll,Rect2(Vector2.ZERO,game.get_global_rect().size),"Reroll remains visible")
 		choices[-1].grab_focus(); await process_frame; await process_frame
 		within(choices[-1],sc.get_global_rect(),"Keyboard scrolls last row into view")
 		check(game.engine.state == before,"Viewing and keyboard navigation preserve rewards and RNG")
@@ -56,7 +56,7 @@ func run() -> void:
 	game.reward_skills_open = true
 	var before = game.engine.state.duplicate(true)
 	game.reward_screen(true,func(): completed += 1); await process_frame; await process_frame; await process_frame
-	within(nodes(game.overlay,"RewardContent")[0].get_parent(),Rect2(Vector2.ZERO,game.size),"Augment frame fits with skills expanded")
+	within(nodes(game.overlay,"RewardContent")[0].get_parent(),Rect2(Vector2.ZERO,game.get_global_rect().size),"Augment frame fits with skills expanded")
 	check(nodes(game.overlay,"OwnedSkillsScroll").size() == 1,"Owned skill drawer exists")
 	var skill_scroll = nodes(game.overlay,"OwnedSkillsScroll")[0]
 	check(skill_scroll.get_v_scroll_bar().max_value <= skill_scroll.size.y+1,"All six skills per theme fit without unnecessary scroll")

@@ -20,18 +20,22 @@ func run() -> void:
 	var game = load("res://scenes/game.tscn").instantiate(); root.add_child(game); await process_frame
 	check(root.content_scale_size == Vector2i(1920,1080),"Full HD base resolution")
 	check(root.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_KEEP,"Preserve 16:9")
-	check(is_equal_approx(game.size.y,800.0) and absf(game.size.x/game.size.y-16.0/9.0)<.001,"Readable 16:9 layout")
+	check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_VIEWPORT and root.content_scale_factor == 1.0,"Fixed rendering resolution")
+	check(game.get_global_rect().size.is_equal_approx(Vector2(1920,1080)),"Full HD game bounds")
+	await process_frame
+	check(game.title_menu.get_parent().get_global_rect().size.is_equal_approx(Vector2(1920,1080)),"Title fills game")
+	check(is_equal_approx(game.size.y,810.0) and absf(game.size.x/game.size.y-16.0/9.0)<.001,"Readable 16:9 layout")
 	check(game.verify and not game.music.playing,"Verification is silent")
 	game.verification_prepare(); await process_frame; await process_frame
 	for tab in 3:
-		game.tab = tab; game.prepare_screen(); await process_frame; await process_frame; check_screen(game,game.size)
+		game.tab = tab; game.prepare_screen(); await process_frame; await process_frame; check_screen(game,game.get_global_rect().size)
 	for category in 5:
-		game.options(category); await process_frame; await process_frame; check_screen(game.overlay,game.size); game.close_modal()
+		game.options(category); await process_frame; await process_frame; check_screen(game.overlay,game.get_global_rect().size); game.close_modal()
 	for open_list in [game.records,game.presets,game.exchange]:
 		open_list.call(); await process_frame; await process_frame
 		var sc = game.overlay.find_children("*","ScrollContainer",true,false)[0]
 		check(sc.size.y >= 260,"List has usable height: "+str(open_list))
-		check_screen(game.overlay,game.size); game.close_modal()
+		check_screen(game.overlay,game.get_global_rect().size); game.close_modal()
 	game.settings.contrast = true; game.build_theme()
 	check(game.theme.get_color("font_color","Label") == Color.WHITE,"High contrast applied")
 	game.reset_settings(0)
@@ -43,15 +47,15 @@ func run() -> void:
 	for i in 121:
 		check(book.motion.frames[i]["7"].p.slice(0,18) == rear,"Rear cover moved at frame "+str(i)); book.motion.show_frame(i)
 	for section in ["","monsters","equipment","cards","augments"]:
-		book.navigate(section); book.motion.playing = false; book.turn.active = false; book.turn.hide(); book.pages.show(); book.busy = false; await process_frame; await process_frame; check_screen(book,game.size)
+		book.navigate(section); book.motion.playing = false; book.turn.active = false; book.turn.hide(); book.pages.show(); book.busy = false; await process_frame; await process_frame; check_screen(book,game.get_global_rect().size)
 	book.close_book(); book.motion._process(2.1); await process_frame; check(game.overlay == null,"Closing releases overlay")
 	for i in 5:
-		game.letter_document(func(): pass,i); await process_frame; await process_frame; check_screen(game.overlay,game.size); game.close_modal()
-	game.engine.state.augmentOffer = {"choices":["map-reader","leech","ripen"],"source":"opening"}; game.reward_screen(true,func(): pass); await process_frame; await process_frame; check_screen(game.overlay,game.size)
-	game.confirm_augment("map-reader",func(): pass,func(): pass); await process_frame; check_screen(game.overlay,game.size)
-	game.engine.state.cardOffer = {"categories":{"action":["action:stairs"]},"choices":["action:stairs"]}; game.reward_screen(false,func(): pass); await process_frame; await process_frame; check_screen(game.overlay,game.size)
-	game.engine.state.cardOffer.selectedKind = "action"; game.reward_screen(false,func(): pass); await process_frame; await process_frame; check_screen(game.overlay,game.size)
-	game.engine.state.cardOffer = null; game.engine.state.augmentOffer = null; game.engine.state.phase = "explore"; game.exploration_screen(false); await process_frame; check(game.map_view.size == game.size,"Map fills viewport"); check(game.map_view.get_index() == game.root.get_parent().get_index()-1,"Map is above solid backdrop and below HUD"); check_screen(game,game.size)
+		game.letter_document(func(): pass,i); await process_frame; await process_frame; check_screen(game.overlay,game.get_global_rect().size); game.close_modal()
+	game.engine.state.augmentOffer = {"choices":["map-reader","leech","ripen"],"source":"opening"}; game.reward_screen(true,func(): pass); await process_frame; await process_frame; check_screen(game.overlay,game.get_global_rect().size)
+	game.confirm_augment("map-reader",func(): pass,func(): pass); await process_frame; check_screen(game.overlay,game.get_global_rect().size)
+	game.engine.state.cardOffer = {"categories":{"action":["action:stairs"]},"choices":["action:stairs"]}; game.reward_screen(false,func(): pass); await process_frame; await process_frame; check_screen(game.overlay,game.get_global_rect().size)
+	game.engine.state.cardOffer.selectedKind = "action"; game.reward_screen(false,func(): pass); await process_frame; await process_frame; check_screen(game.overlay,game.get_global_rect().size)
+	game.engine.state.cardOffer = null; game.engine.state.augmentOffer = null; game.engine.state.phase = "explore"; game.exploration_screen(false); await process_frame; check(game.map_view.size == game.size,"Map fills viewport"); check(game.map_view.get_index() == game.root.get_parent().get_index()-1,"Map is above solid backdrop and below HUD"); check_screen(game,game.get_global_rect().size)
 	var controls = game.field_controls
 	check(controls.get_node("Pause").text == "探索を再開","Paused label")
 	game.engine.state.hp = 1; game.engine.state.potionStock = 1; game.update_exploration()
@@ -71,9 +75,9 @@ func run() -> void:
 	check(view.mist.visible,"Fog preview enables mist")
 	check(view.lighting.material.get_shader_parameter("shade_stops") == load("res://native/atmosphere.gd").shade_stops(view.brightness),"Brightness drives lighting shader")
 	check(JSON.stringify(game.engine.state) == before_render,"Fog rendering preserves discovery and RNG")
-	game.engine.state.phase = "cleared"; game.clear_floor(); await process_frame; await process_frame; check_screen(game.overlay,game.size)
+	game.engine.state.phase = "cleared"; game.clear_floor(); await process_frame; await process_frame; check_screen(game.overlay,game.get_global_rect().size)
 	game.engine.grant_card("action:avoid-traps"); check(game.engine.state.unlockedOrders.has("avoid-traps"),"Special action unlock follows ownership")
-	game.character_preview(); await process_frame; await process_frame; check_screen(game.overlay,game.size); game.close_modal()
+	game.character_preview(); await process_frame; await process_frame; check_screen(game.overlay,game.get_global_rect().size); game.close_modal()
 	game.title_screen(); game.title_menu.hide(); var transition = load("res://native/end_transition.gd").new(); transition.game = game; game.add_child(transition); await process_frame
 	transition._process(7.1); check(transition.burned and not transition.black.visible,"TRUE END burn starts at 7 seconds")
 	transition._process(3.6); check(not transition.flame.visible and not transition.outgoing.visible,"TRUE END overlay clears")
@@ -90,7 +94,7 @@ func run() -> void:
 		if child is Label and child.text == "クリック・タップ・Enterで進む":
 			hint_found = true
 			check(child.size.x >= game.size.x*.9 and child.autowrap_mode == TextServer.AUTOWRAP_OFF,"Story advance hint stays on one centered line")
-			check(child.get_global_rect().end.y <= game.size.y and child.size.y <= 30,"Story advance hint stays inside viewport")
+			check(child.get_global_rect().end.y <= game.get_global_rect().size.y and child.size.y <= 30,"Story advance hint stays inside viewport")
 	check(hint_found,"Story advance hint exists")
 	game.queue_free(); await process_frame
 	if failures == 0: print("NATIVE_APPEARANCE_PASS all tabs, 5 settings, 121 cover frames, 5 codices, 5 letter pages, rewards, full map, clear")
