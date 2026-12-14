@@ -1102,12 +1102,14 @@ func update_safety(before: Vector2i,kills: int,items: int,used: int,plan: Dictio
 		safety.bypassUntil = state.steps+21
 		log_line("10ターン進展がないため、20ターンは指示より基本行動を優先します。","story")
 func reinforce() -> void:
-	if state.get("debugNoReinforcements",false) or state.steps < 300 or (state.steps-300)%60 != 0 or state.enemies.size() >= 16: return
+	if state.phase != "explore" or state.augmentOffer != null: return
+	if state.get("debugUsed",false) and state.get("debugNoReinforcements",false): return
+	if state.steps < 300 or (state.steps-300)%60 != 0 or state.enemies.size() >= 16: return
 	var cells = []
 	for y in range(35):
 		for x in range(47):
 			var p = {"x":x,"y":y}
-			if walk(p) and distance(p,state.player) >= 6 and not can_see(p) and not occupied(p) and p != state.stairs and not state.traps.any(func(t): return pos(t) == pos(p)): cells.append(p)
+			if walk(p) and distance(p,state.player) >= 6 and not can_see(p) and not occupied(p) and pos(p) != pos(state.stairs) and not state.traps.any(func(t): return pos(t) == pos(p)) and not state.obstacles.any(func(o): return pos(o) == pos(p)): cells.append(p)
 	if cells.is_empty(): return
 	var p = random_pick(cells)
 	var base = floor_enemy(zone_index(),int(rng()*2))
@@ -1119,6 +1121,7 @@ func reinforce() -> void:
 	spawn_enemy(base,p)
 	state.enemies.back().aggro = true
 	state.enemies.back().reinforcement = true
+	state.enemies.back().reinforcementTier = tier
 	log_line("遠くで、新たな足音が響いた。長居は危険だ。","bad")
 func ascend() -> bool:
 	if state.phase != "cleared": return false

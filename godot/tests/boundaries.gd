@@ -50,6 +50,29 @@ func _initialize() -> void:
 	var before = e.state.duplicate(true)
 	e.stats(); e.visible_enemies(); e.enemy_attack(e.state.enemies[0]); e.enemy_defense(e.state.enemies[0])
 	if e.state != before: fail("Reading enemy abilities changed journey state",e.state,before); return
+	# A blocked wave must not consume RNG, even when called outside tick.
+	for reason in ["prepare","offer","occupied"]:
+		e.state = base.duplicate(true)
+		e.state.steps = 300
+		if reason == "prepare": e.state.phase = "prepare"
+		if reason == "offer": e.state.augmentOffer = {"choices":["moon"]}
+		if reason == "occupied":
+			e.state.grid = e.state.grid.duplicate(true)
+			for row in e.state.grid: row.fill(0)
+			e.state.grid[20][20] = 1
+			e.state.obstacles = [{"x":20,"y":20}]
+		before = e.state.duplicate(true)
+		e.reinforce()
+		if e.state != before: fail("Blocked reinforcement: "+reason,e.state,before); return
+	var turns = 0
+	for c in d.interactions:
+		e.events.clear(); e.state = base.duplicate(true)
+		e.state.merge(c.patch.duplicate(true),true)
+		for i in c.expected.size():
+			e.tick(); turns += 1
+			if not matches(e.state,c.expected[i]):
+				fail("Interaction mismatch: "+c.name+" turn "+str(i+1),e.state,c.expected[i]); return
+	print("INTERACTIONS_PASS ",turns)
 	for c in d.skills:
 		e.events.clear(); e.state = base.duplicate(true); e.grant_card("skill:"+c.id); setup_skill(e.state,c); e.tick()
 		if not matches(e.state,c.expected): fail("Skill boundary mismatch: "+c.id+" / "+str(c.enemy)+" / "+c.variant,e.state,c.expected); return
