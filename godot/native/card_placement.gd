@@ -3,7 +3,7 @@ static func actor_can_use(target: String,effect: Dictionary) -> bool:
 	if target == "self": return true
 	if target != "enemy": return false
 	return not effect.id in ["trap-step","treasure-bet","homeward"] if effect.kind == "skill" else effect.id in ["wait","retreat","frontier","explore-all"]
-static func commit(engine,rows: Array) -> bool:
+static func commit(engine,rows: Array,preview: bool = false) -> bool:
 	if not rows.all(func(r): return engine.valid_rule(r)): return false
 	var skills = []
 	for rule in rows:
@@ -11,8 +11,9 @@ static func commit(engine,rows: Array) -> bool:
 			if skills.has(rule.effect.id): return false
 			skills.append(rule.effect.id)
 	if rows.filter(func(r): return not r.get("disabled",false)).size() > 2+engine.state.levels.commandSlots: return false
+	if preview: return true
 	engine.state.orders = rows; engine.state.mode = "custom"; return true
-static func place(engine,source: Dictionary,destination: Dictionary) -> bool:
+static func place(engine,source: Dictionary,destination: Dictionary,preview: bool = false) -> bool:
 	if engine.state.phase != "prepare" or not destination.get("row") is int: return false
 	var rows = engine.state.orders.duplicate(true); var ri = destination.row
 	if ri < 0 or ri >= rows.size(): return false
@@ -49,7 +50,7 @@ static func place(engine,source: Dictionary,destination: Dictionary) -> bool:
 		elif slot == "target": var value = from.target; from.target = dest.target; dest.target = value
 		else: var value = from.effect; from.effect = dest.effect; dest.effect = value
 	else: return false
-	return commit(engine,rows)
+	return commit(engine,rows,preview)
 static func remove(engine,source: Dictionary) -> bool:
 	if engine.state.phase != "prepare": return false
 	var rows = engine.state.orders.duplicate(true); var ri = int(source.get("row",-1))

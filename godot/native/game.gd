@@ -2,6 +2,22 @@ extends Control
 const Core = preload("res://native/engine.gd")
 const Store = preload("res://native/storage.gd")
 const MapView = preload("res://native/map_view.gd")
+class FeedbackButton extends Button:
+	var fade: Tween
+	func _ready() -> void:
+		mouse_entered.connect(feedback.bind(false))
+		mouse_exited.connect(feedback.bind(false))
+		button_down.connect(feedback.bind(true))
+		button_up.connect(feedback.bind(false))
+	func feedback(down: bool) -> void:
+		if fade: fade.kill()
+		if disabled:
+			self_modulate = Color.WHITE
+			return
+		var tint = Color(.78,.75,.72) if down else Color(1.16,1.10,1.02) if is_hovered() else Color.WHITE
+		fade = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		fade.tween_property(self,"self_modulate",tint,.045 if down else .12)
+
 const Placement = preload("res://native/card_placement.gd")
 const ReturnZone = preload("res://native/card_return.gd")
 const CardView = preload("res://native/card_view.gd")
@@ -123,17 +139,26 @@ func build_theme() -> void:
 		if settings.contrast:
 			skin.set_color("font_outline_color",control,Color.BLACK)
 			skin.set_constant("outline_size",control,2)
+	var face = load(ART+"button-gray-dark.svg").get_image()
+	face.resize(240,37,Image.INTERPOLATE_LANCZOS)
+	var face_texture = ImageTexture.create_from_image(face)
+	var ring = StyleBoxFlat.new()
+	ring.draw_center = false
+	ring.border_color = Color.WHITE if settings.contrast else Color("ffe5a1")
+	ring.set_border_width_all(2)
+	ring.set_corner_radius_all(7)
 	for control in ["Button","OptionButton"]:
-		for state_name in ["normal","hover","pressed","focus","disabled"]:
+		skin.set_stylebox("focus",control,ring)
+		skin.set_color("font_focus_color",control,Color("fff5d6"))
+		skin.set_color("font_pressed_color",control,Color.WHITE)
+		for state_name in ["normal","hover","pressed","hover_pressed","disabled"]:
 			var box = StyleBoxTexture.new()
-			var image = load(ART+"button-gray-dark.svg").get_image()
-			image.resize(240,37,Image.INTERPOLATE_LANCZOS)
-			box.texture = ImageTexture.create_from_image(image)
+			box.texture = face_texture
 			for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:
 				box.set_texture_margin(side,12)
 				box.set_content_margin(side,12 if side in [SIDE_LEFT,SIDE_RIGHT] else 6)
 			box.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-			box.modulate_color = Color(1.25,1.25,1.25) if state_name in ["hover","focus"] else Color(0.5,0.5,0.5) if state_name == "disabled" else Color.WHITE
+			box.modulate_color = Color(1.14,1.14,1.14) if state_name == "hover" else Color(1.25,1.10,.86) if state_name in ["pressed","hover_pressed"] else Color(0.5,0.5,0.5) if state_name == "disabled" else Color.WHITE
 			skin.set_stylebox(state_name,control,box)
 	var frame = StyleBoxTexture.new()
 	var image = load(ART+"window.png").get_image()
@@ -167,7 +192,7 @@ func clear_screen() -> void:
 func text(parent: Node,value: String,font_size: int = 18) -> Label:
 	var label = Label.new(); label.text = value; label.add_theme_font_size_override("font_size",font_size); label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; parent.add_child(label); return label
 func button(parent: Node,value: String,callback: Callable,disabled: bool = false) -> Button:
-	var b = Button.new(); b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; b.text = value; b.custom_minimum_size.y = 36; b.disabled = disabled; parent.add_child(b)
+	var b = FeedbackButton.new(); b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; b.text = value; b.custom_minimum_size.y = 36; b.disabled = disabled; parent.add_child(b)
 	b.pressed.connect(func(): sound(); callback.call())
 	b.mouse_entered.connect(func(): if not b.disabled: sound("ui-focus"))
 	return b
@@ -431,6 +456,7 @@ func configure_placed(card: Control,index: int,slot: String,condition_index: int
 		if condition.id in ["hp-below","hp-above"]: card.drag_caption = ("自分" if condition.get("subject","self") == "self" else "敵")+" HP "+str(condition.value)+card.definition.unit
 		elif card.definition.has("param"): card.drag_caption = card.definition.name.split("指定")[0]+str(condition.value)+card.definition.unit
 	card.drag_enabled = true; card.drop_enabled = true
+	card.accepts_card = func(data): return Placement.place(engine,data,source,true)
 	card.chosen.connect(func():
 		select_placed(card,source)
 		if touch_controls: placed_touch_menu(card,source))
@@ -461,8 +487,11 @@ func forward_alternate(node: Node,card: Control) -> void:
 func rule_editor(parent: Node,index: int,rule: Dictionary) -> void:
 	var visual = TrayView.new(); visual.priority = index+1; visual.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; parent.add_child(visual)
 	var card_width = minf(194,(get_viewport_rect().size.x-495+8*(rule.conditions.size()+3))/(rule.conditions.size()+2))
-	visual.card_dropped.connect(func(data):
-		var card_kind = str(data.card).split(":")[0]; place_card(data,{"row":index,"slot":"target" if card_kind == "target" else "condition" if card_kind == "condition" else "effect","index":rule.conditions.size()}))
+	var destination = func(data):
+		var kind = str(data.card).split(":")[0]
+		return {"row":index,"slot":"target" if kind == "target" else "condition" if kind == "condition" else "effect","index":rule.conditions.size()}
+	visual.accepts_card = func(data): return Placement.place(engine,data,destination.call(data),true)
+	visual.card_dropped.connect(func(data): place_card(data,destination.call(data)))
 	visual.row_dropped.connect(func(from):
 		var before = engine.state.orders.duplicate(true)
 		if Placement.move_row(engine,from,index): undo.append(before); redo.clear(); forecast = {}; prepare_screen())

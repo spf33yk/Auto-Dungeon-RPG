@@ -19,7 +19,20 @@ var drag_caption: String = ""
 var selected: bool = false
 var drop_hover: bool = false
 var drop_enabled: bool = false
-var hovered: bool = false
+var accepts_card: Callable
+var light := 0.0:
+	set(value):
+		light = value
+		queue_redraw()
+var fade: Tween
+func highlight(active: bool) -> void:
+	if fade: fade.kill()
+	fade = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	fade.tween_property(self,"light",1.0 if active and not unavailable else 0.0,.12)
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END and drop_hover:
+		drop_hover = false
+		queue_redraw()
 var texture: Texture2D
 var icon: Texture2D
 func _ready() -> void:
@@ -27,8 +40,8 @@ func _ready() -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	texture = load(ROOT+"card-"+("alternative" if alternative else str(definition.get("kind","target")))+".png")
 	icon = load(ROOT+"kind-"+str(definition.get("kind","target"))+".png")
-	mouse_entered.connect(func(): hovered = true; queue_redraw())
-	mouse_exited.connect(func(): hovered = false; drop_hover = false; queue_redraw())
+	mouse_entered.connect(func(): highlight(true))
+	mouse_exited.connect(func(): highlight(false); drop_hover = false; queue_redraw())
 	placed_badge = Label.new(); placed_badge.text = "配置中"; placed_badge.add_theme_color_override("font_color",Color("ffefad")); placed_badge.add_theme_font_size_override("font_size",12); placed_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; placed_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; placed_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE; var badge_style = StyleBoxFlat.new(); badge_style.bg_color = Color("123d35"); badge_style.border_color = Color("c5a95d"); badge_style.set_border_width_all(1); placed_badge.add_theme_stylebox_override("normal",badge_style); add_child(placed_badge)
 	if unavailable:
 		var shader = Shader.new(); shader.code = "shader_type canvas_item; void fragment(){ vec4 c=texture(TEXTURE,UV)*COLOR; float g=dot(c.rgb,vec3(.299,.587,.114)); COLOR=vec4(vec3(g)*.65,c.a); }"
@@ -55,7 +68,7 @@ func _draw() -> void:
 	var ratio = minf(size.x/texture.get_width(),size.y/texture.get_height())
 	var dimensions = texture.get_size()*ratio
 	var origin = (size-dimensions)*0.5
-	draw_texture_rect(texture,Rect2(origin,dimensions),false,Color(1.2,1.2,1.2) if hovered and not unavailable else Color.WHITE)
+	draw_texture_rect(texture,Rect2(origin,dimensions),false,Color(1.35,1.35,1.35) if drop_hover else Color.WHITE.lerp(Color(1.22,1.22,1.22),light))
 	if selected or drop_hover:
 		draw_texture_rect(DROP_OUTLINE,Rect2(origin,dimensions),false)
 	var font = get_theme_default_font()
@@ -86,6 +99,10 @@ func _can_drop_data(_at_position: Vector2,data) -> bool:
 	var compatible = drop_enabled and data is Dictionary and data.has("card")
 	if compatible:
 		var kind = str(data.card).split(":")[0]; compatible = kind == definition.kind or (kind in ["skill","action"] and definition.kind in ["skill","action"])
-	drop_hover = compatible; queue_redraw(); return compatible
+	if compatible and accepts_card.is_valid(): compatible = accepts_card.call(data)
+	if drop_hover != compatible:
+		drop_hover = compatible
+		queue_redraw()
+	return compatible
 func _drop_data(_at_position: Vector2,data) -> void:
 	drop_hover = false; queue_redraw(); card_dropped.emit(data)

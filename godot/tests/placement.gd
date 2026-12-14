@@ -9,6 +9,10 @@ func _initialize() -> void:
 		if op.has("unlock"): e.state.abilities.append(op.unlock); result = true
 		elif op.has("remove"): result = Placement.remove(e,op.remove)
 		elif op.has("move"): result = Placement.move_row(e,op.move[0],op.move[1])
-		else: result = Placement.place(e,op.source,op.destination)
+		else:
+			var before = e.state.duplicate(true)
+			var preview = Placement.place(e,op.source,op.destination,true)
+			if preview != op.result or before != e.state: push_error("Preview differs at "+str(i)); quit(1); return
+			result = Placement.place(e,op.source,op.destination)
 		if result != op.result or e.state.orders != op.orders: push_error("Placement differs at "+str(i)); quit(1); return
 	print("NATIVE_PLACEMENT_PARITY_PASS ",reference.ops.size()); quit(0)
