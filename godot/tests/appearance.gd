@@ -18,6 +18,7 @@ func check_screen(node: Node,viewport_size: Vector2) -> void:
 func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	var game = load("res://scenes/game.tscn").instantiate(); root.add_child(game); await process_frame
+	check(is_equal_approx(root.oversampling_override,game.scale.x),"Glyphs rasterized at full canvas scale")
 	check(root.content_scale_size == Vector2i(1920,1080),"Full HD base resolution")
 	check(root.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_KEEP,"Preserve 16:9")
 	check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_VIEWPORT and root.content_scale_factor == 1.0,"Fixed rendering resolution")

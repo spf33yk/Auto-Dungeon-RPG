@@ -2,6 +2,7 @@ extends Control
 signal hit_fired(event: Dictionary)
 const Character = preload("res://native/character_view.gd")
 const Presentation = preload("res://native/map_presentation.gd")
+const Accents = preload("res://native/combat_accents.gd")
 const Effect = preload("res://native/effect_presentation.gd")
 const Feedback = preload("res://native/combat_feedback.gd")
 const Atmosphere = preload("res://native/atmosphere.gd")
@@ -192,6 +193,7 @@ func draw_overlay() -> void:
 			var center = resolve_effect(f.target)
 			if center == null: continue
 			var definition = fx_data.skills[id]; var bounds = Effect.box(definition,center,fx_data)
+			Accents.cast(foreground,center,id,definition,elapsed-f.time)
 			foreground.draw_texture_rect_region(atlases[definition.theme],bounds,Rect2(Vector2(frame.index,definition.row)*128,Vector2.ONE*128),Color(1,1,1,frame.opacity))
 
 	draw_enemy_attacks()
@@ -359,6 +361,7 @@ func draw_contact_effects() -> void:
 				if e.target != null and is_same(entry.actor,e.target): center = entry.center; break
 		center -= direction*64*.18
 		var boss_defeat = e.target != null and e.target.get("boss",false) and e.target.hp <= 0
+		Accents.contact(foreground,center,direction,age,e.hero,boss_defeat or e.get("critical",false),e.id)
 		var skill_hit = e.get("impact","") == "skill"; var spark_time = 240.0 if boss_defeat else 140.0 if skill_hit else 105.0 if e.speed >= 2 else 4000.0/60
 		if age >= 0 and age < spark_time:
 			var points = PackedVector2Array(); var radius = (14 if boss_defeat else 9 if skill_hit else 6)*(1-age/spark_time*.35)
@@ -418,9 +421,11 @@ func draw_boss_warnings() -> void:
 	for enemy in engine.state.enemies:
 		if not enemy.has("bossCast") or not engine.can_see(enemy) or not engine.data.bossSkills.has(enemy.baseId): continue
 		var skill = engine.data.bossSkills[enemy.baseId]; var color = Color("8be3ef") if skill.pattern == "ring" else Color("f2aa7e") if skill.pattern == "tile" else Color("f1d77d")
+		var pulse = .5+.5*cos(elapsed*TAU*1.4)
 		for cell in Effect.warning_tiles(engine.state,enemy,engine.data.bossSkills):
 			if not engine.can_see(cell): continue
-			var bounds = Rect2(Vector2(cell.x,cell.y)*64+Vector2(3,3),Vector2(58,58)); color.a = .11; foreground.draw_rect(bounds,color); color.a = .8; foreground.draw_rect(bounds,color,false,2)
+			var bounds = Rect2(Vector2(cell.x,cell.y)*64+Vector2(3,3),Vector2(58,58)); color.a = .10+.09*pulse; foreground.draw_rect(bounds,color); color.a = .70+.28*pulse; foreground.draw_rect(bounds,color,false,2)
+			Accents.warning(foreground,bounds,color,pulse)
 		color.a = 1; var font = get_theme_default_font(); var label = skill.name+" あと"+str(maxi(0,enemy.bossCast.releaseAt-engine.state.steps))+"ターン"; var width = font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x; var at = Vector2((enemy.x+.5)*64-width/2,(enemy.y-1)*64-52)
 		for shift in [Vector2(-2,0),Vector2(2,0),Vector2(0,-2),Vector2(0,2)]: foreground.draw_string(font,at+shift,label,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("111716"))
 		foreground.draw_string(font,at,label,HORIZONTAL_ALIGNMENT_LEFT,-1,13,color)

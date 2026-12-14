@@ -104,6 +104,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	size = Vector2(1440,810)
 	scale = Vector2.ONE * (4.0/3.0)
+	# Rasterize glyphs at the final canvas scale, including custom card text.
+	get_viewport().oversampling_override = scale.x
 	verify = "--verify" in OS.get_cmdline_user_args()
 	if OS.has_feature("web"): verify = verify or bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('verify') === '1'"))
 	for sound in Values.read_json("res://config/sounds.json"): sound_paths[sound.id] = load(sound.path)
@@ -1396,7 +1398,7 @@ func combat_preview(actor: String = "mukuro",scenario: String = "enemy") -> void
 	for y in 35:
 		for x in 47: s.grid[y][x] = 1 if x > 0 and y > 0 and x < 46 and y < 34 else 0; s.seen[y][x] = true
 	engine.spawn_enemy(engine.data.monsters[0],{"x":6,"y":5}); engine.spawn_enemy(engine.enemies_by_id["boss-b20"],{"x":8,"y":5}); s.enemies[1].boss = true
-	exploration_screen(false); map_view.set_actor(actor); map_view.set_process(false)
+	exploration_screen(false); rest_panel.hide(); map_view.set_actor(actor); map_view.set_process(false)
 	var hits = [{"x":6,"y":5,"hero":false,"damage":7,"impact":"melee","source":{"x":5,"y":5}}]; var roster = s.enemies.duplicate()
 	if scenario == "hero": hits = [{"x":5,"y":5,"hero":true,"damage":4,"impact":"melee","source":{"x":6,"y":5}}]
 	elif scenario == "boss":
