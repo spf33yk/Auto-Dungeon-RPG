@@ -1,5 +1,14 @@
 # 現行の検証と課題
 
+## Godot通しプレイ・性能・公開環境
+
+2026-12-14。対象 badf3f6cfb6f0531d45f5c82bcc54b7890f0a2bc。検証専用データ、無音。ゲーム仕様・保存形式の変更なし。
+
+- ローカルのWeb書き出し、node scripts/godot.mjs test、node scripts/update-assets.js --check 成功。強化なしで既存版の操作を再生し、計10,319操作の比較対象が一致。B25から初周→2周目TRUE ENDまで direct（419917）は2,498→2,130ターン、control（9112424）は2,813→2,308ターン。loot（1001）は170ターンで敗北。v16保存460地点の移行、予測15ケースも合格。固定例であり勝率の推定には使わない。
+- Windows、Godot 4.7.2 Compatibility、RTX 2080 Ti、1280×800、Dummy音声・--verify。verification_prepare（808）で predict を10/20/30試行の順に各1回計測。3.70/7.34/11.16秒、いずれも100％・中央値68ターン。4倍速で探索画面開始後からB25クリアまで7.24秒、68ターン。process_frame 間隔2,055件の中央値3.01ms、95パーセンタイル5.67ms、最大79.62ms、50ms超1件。単一環境の実測。予測待ちの短縮と長いフレームの発生条件の調査が改善候補。
+- GitHub Game tests 49206567267、Publish game 49206567246 成功。配信差分の確認のため公開ルートと /godot/ を検査。両deploy-version.jsonは対象SHA・公開実行番号と一致。主要ファイルHTTP 200、max-age=600。WASM 39,514,754 bytes、PCK 67,178,960 bytes。個別取得で約1.79秒と6.56秒（起動時間ではない）。JSとWASMはローカル出力と同一、HTMLはPCKサイズ値のみ差。公開PCKのnative配下72項目が一致。ローカルは未追跡node_2d.tscn由来の2項目と生成データ等に差があり、全体のバイナリ一致は未確認。
+- 公開ブラウザ1280×720、?verify=1。既存版タイトル、Godotタイトル→検証用準備→10試行（100％、68ターン、残HP44％）→1倍から4倍→B25クリア（68ターン、HP25/57）→B24へ進む→再読込→LoadGameでB24・Lv.2復元を確認。確認範囲のコンソールエラーなし。公開版の手動通し、旧キャッシュ保持端末、低性能機・実機タッチ、音声、長時間のメモリ推移は未確認。
+
 ## Godot画面と操作の比較
 
 2026-12-14。ac7e21fと本節を含む差分。既存版のindex.html・仕様・提供画像を基準にGodot 4.7.2、Dummy音声・--verifyで確認。1280×800、960×540で各36場面を描画。タイトル・準備3タブ・設定5カテゴリ・図鑑5画面・遺書5ページ・報酬・探索・クリア・敗北・霧・戦闘・両エンド等。記録の表示高さ消失を発見し、記録・プリセット・再抽選の一覧領域を確保。appearance、tempo、game、inline_editor、placement、characters、presentation、combat_map、effect_map、live_orders、equipment_ui、extensions_ui、rewards_ui、codex_details、forecast_details、save_import_ui、touch成功。演出待ち中のダイアログ復帰修正後はappearanceとtempoを再実行。両主人公の0.5倍、121コマの裏表紙固定、72演出例、字幕の改行固定、ポーション残数を検査。配信URL検査・差分検査成功。既存版ソース、企画、通常の旅の保存形式は変更なし。配信設定変更なしのため公開版の手動比較は省略。全解像度の画素一致、実機タッチ、音量、ブラウザ固有の描画は未確認。
