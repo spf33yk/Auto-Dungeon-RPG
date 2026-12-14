@@ -307,9 +307,13 @@ func line_of_sight(a: Dictionary,b: Dictionary) -> bool:
 func can_see(p: Dictionary) -> bool:
 	return maxi(absi(p.x-state.player.x),absi(p.y-state.player.y)) <= radius() and line_of_sight(state.player,p)
 func reveal() -> void:
-	for y in range(maxi(0,state.player.y-radius()),mini(35,state.player.y+radius()+1)):
-		for x in range(maxi(0,state.player.x-radius()),mini(47,state.player.x+radius()+1)):
-			if can_see({"x":x,"y":y}): state.seen[y][x] = true
+	# Discovery is permanent for this floor. Enemy visibility below stays live.
+	var sight = radius()
+	var player = state.player
+	for y in range(maxi(0,player.y-sight),mini(35,player.y+sight+1)):
+		var row = state.seen[y]
+		for x in range(maxi(0,player.x-sight),mini(47,player.x+sight+1)):
+			if not row[x] and line_of_sight(player,{"x":x,"y":y}): row[x] = true
 	state.visited[state.player.y][state.player.x] = true
 	for e in state.enemies:
 		if can_see(e): register(state.profile.monsters,e.baseId)
@@ -1078,8 +1082,7 @@ func tick() -> bool:
 func discovered(matrix: Array) -> int:
 	var count = 0
 	for line in matrix:
-		for value in line:
-			if value: count += 1
+		count += line.count(true)
 	return count
 func update_safety(before: Vector2i,kills: int,items: int,used: int,plan: Dictionary,progressed: bool = false) -> void:
 	var safety = state.directiveSafety

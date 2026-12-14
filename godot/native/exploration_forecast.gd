@@ -1,13 +1,23 @@
 extends RefCounted
 const Core = preload("res://native/engine.gd")
 # Disposable engine copies only. A caller supplies frame yielding and cancellation.
-static func simulate(input: Dictionary,samples: int = 10,cancelled: Callable = Callable(),yield_task: Callable = Callable(),progress: Callable = Callable()) -> Dictionary:
+static func simulate(input: Dictionary,samples: int = 10,cancelled: Callable = Callable(),yield_task: Callable = Callable(),progress: Callable = Callable(),cache: Dictionary = {}) -> Dictionary:
 	var runs = []; var rows = []
 	for i in input.orders.size():
 		var rule = input.orders[i]
 		rows.append({"index":i,"disabled":rule.get("disabled",false),"matched":0,"executed":0,"lowerPriority":0,"noTarget":0,"used":0})
-	if progress.is_valid(): progress.call(0,samples)
-	for sample in samples:
+	# Seeds depend on sample index only. Retain complete runs, never a live engine.
+	if cache.get("input") != input:
+		cache.input = input.duplicate(true)
+		cache.trials = []
+	var trials = cache.trials
+	var reused = mini(samples,trials.size())
+	for i in reused:
+		runs.append(trials[i].run)
+		for index in rows.size():
+			for event in trials[i].events[index]: rows[index][event] += 1
+	if progress.is_valid(): progress.call(reused,samples)
+	for sample in range(reused,samples):
 		if cancelled.is_valid() and cancelled.call(): return {}
 		var simulation = Core.new(); simulation.state = input.duplicate(true)
 		var s = simulation.state
@@ -38,6 +48,7 @@ static func simulate(input: Dictionary,samples: int = 10,cancelled: Callable = C
 				slice_start = Time.get_ticks_usec()
 		stop_observing(simulation)
 		runs.append({"phase":s.phase,"turns":s.turn-start,"hpRatio":maxf(0,s.hp)/simulation.max_hp(),"chests":chests[0]})
+		trials.append({"run":runs.back(),"events":trial_events})
 		for index in rows.size():
 			for event in trial_events[index]: rows[index][event] += 1
 		if progress.is_valid(): progress.call(sample+1,samples)

@@ -961,7 +961,7 @@ func predict() -> void:
 	refresh_forecast_display()
 	forecast_baseline.result = forecast_baseline.results.get(samples,{})
 	if forecast_baseline.result.is_empty():
-		var baseline_result = await preload("res://native/exploration_forecast.gd").simulate(forecast_baseline.input,samples,cancelled,forecast_yield,progress)
+		var baseline_result = await preload("res://native/exploration_forecast.gd").simulate(forecast_baseline.input,samples,cancelled,forecast_yield,progress,forecast_baseline.baseline_cache)
 		if not cancelled.call() and not baseline_result.is_empty():
 			forecast_baseline.result = baseline_result; forecast_baseline.results[samples] = baseline_result
 	var current_result = {}
@@ -969,7 +969,7 @@ func predict() -> void:
 		if original == forecast_baseline.input: current_result = forecast_baseline.result.duplicate(true)
 		else:
 			var current_cancelled = func(): return cancelled.call() or engine.state != original
-			current_result = await preload("res://native/exploration_forecast.gd").simulate(original,samples,current_cancelled,forecast_yield,progress)
+			current_result = await preload("res://native/exploration_forecast.gd").simulate(original,samples,current_cancelled,forecast_yield,progress,forecast_baseline.edited_cache)
 	forecasting = false
 	if not cancelled.call() and engine.state == original:
 		forecast = current_result; forecast_input = original

@@ -3,9 +3,12 @@ extends RefCounted
 var input: Dictionary = {}
 var result: Dictionary = {}
 var results: Dictionary = {}
+var baseline_cache: Dictionary = {}
+var edited_cache: Dictionary = {}
 var context: String = ""
 var generation: int = 0
 func reset() -> void:
+	baseline_cache = {}; edited_cache = {}
 	input = {}; result = {}; results = {}; context = ""; generation += 1
 func capture(state: Dictionary) -> bool:
 	var key = str(state.seed)+":"+str(state.floor)+":"+str(state.profile.runs)
